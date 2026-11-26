@@ -277,7 +277,7 @@ let contextMenuEl = null;
 const els = {
   sidebar: $("sidebar"), mobileMenuBtn: $("mobileMenuBtn"), sidebarCloseBtn: $("sidebarCloseBtn"), sidebarOverlay: $("sidebarOverlay"),
   loginPanel: $("loginPanel"), appPanel: $("appPanel"), loginForm: $("loginForm"), passwordInput: $("passwordInput"), loginMessage: $("loginMessage"), logoutBtn: $("logoutBtn"), refreshBtn: $("refreshBtn"), listBtn: $("listBtn"), calendarBtn: $("calendarBtn"), listView: $("listView"), calendarView: $("calendarView"), requestsBody: $("requestsBody"), calendarGrid: $("calendarGrid"), monthTitle: $("monthTitle"), calendarMonthSummary: $("calendarMonthSummary"), calendarTodayBtn: $("calendarTodayBtn"), calendarCreateDayBtn: $("calendarCreateDayBtn"), calendarDayAgenda: $("calendarDayAgenda"), calendarSelectedDateTitle: $("calendarSelectedDateTitle"), calendarSelectedDateSummary: $("calendarSelectedDateSummary"), calendarSelectedEvents: $("calendarSelectedEvents"), prevMonth: $("prevMonth"), nextMonth: $("nextMonth"), searchInput: $("searchInput"), statusFilter: $("statusFilter"), installerFilter: $("installerFilter"), dateFrom: $("dateFrom"), dateTo: $("dateTo"), clearFiltersBtn: $("clearFiltersBtn"), message: $("message"), statTotal: $("statTotal"), statNew: $("statNew"), statToday: $("statToday"), statWork: $("statWork"), statVolume: $("statVolume"), statFiltered: $("statFiltered"), bulkToolbar: $("bulkToolbar"), bulkSelectedCount: $("bulkSelectedCount"), bulkSelectAll: $("bulkSelectAll"), bulkDeleteBtn: $("bulkDeleteBtn"), bulkStatusSelect: $("bulkStatusSelect"), bulkApplyStatusBtn: $("bulkApplyStatusBtn"), bulkInstallerSelect: $("bulkInstallerSelect"), bulkApplyInstallerBtn: $("bulkApplyInstallerBtn"), bulkExportBtn: $("bulkExportBtn"),
-  dialog: $("requestDialog"), dialogTitle: $("dialogTitle"), requestFormError: $("requestFormError"), copyRequestTopBtn: $("copyRequestTopBtn"), editRequestTopBtn: $("editRequestTopBtn"), editClientTopBtn: $("editClientTopBtn"), editClientBox: $("editClientBox"), editRequestBox: $("editRequestBox"), editName: $("editName"), editPhone: $("editPhone"), editClientSuggestions: $("editClientSuggestions"), editClientHint: $("editClientHint"), editDate: $("editDate"), editTime: $("editTime"), editStatus: $("editStatus"), editM2: $("editM2"), editResponsible: $("editResponsible"), editCompany: $("editCompany"), editDirection: $("editDirection"), editAutoFields: $("editAutoFields"), editAuto: $("editAuto"), editFilm: $("editFilm"), editAutoServices: $("editAutoServices"), editAddServiceBtn: $("editAddServiceBtn"), editAutoTotal: $("editAutoTotal"), editService: $("editService"), editAddress: $("editAddress"), editAdminComment: $("editAdminComment"), saveRequestBtn: $("saveRequestBtn"), cancelRequestBtn: $("cancelRequestBtn"), cancelReason: $("cancelReason"), requestHistoryBox: $("requestHistoryBox"), requestAutosaveStatus: $("requestAutosaveStatus"), requestCommentsBox: $("requestCommentsBox"), requestCommentText: $("requestCommentText"), addRequestCommentBtn: $("addRequestCommentBtn"), activityBody: $("activityBody"), requestGoogleCalendarBox: $("requestGoogleCalendarBox"), requestGoogleCreateBtn: $("requestGoogleCreateBtn"), requestGoogleOpenLink: $("requestGoogleOpenLink"), requestGoogleStatus: $("requestGoogleStatus"), exportBtn: $("exportBtn"),
+  dialog: $("requestDialog"), dialogTitle: $("dialogTitle"), requestFormError: $("requestFormError"), copyRequestTopBtn: $("copyRequestTopBtn"), editRequestTopBtn: $("editRequestTopBtn"), editClientTopBtn: $("editClientTopBtn"), editClientBox: $("editClientBox"), editRequestBox: $("editRequestBox"), editName: $("editName"), editPhone: $("editPhone"), editClientSuggestions: $("editClientSuggestions"), editClientHint: $("editClientHint"), editDate: $("editDate"), editTime: $("editTime"), editStatus: $("editStatus"), editPaymentStatus: $("editPaymentStatus"), editPaymentMethod: $("editPaymentMethod"), editPaymentMethodLabel: $("editPaymentMethodLabel"), editM2: $("editM2"), editResponsible: $("editResponsible"), editCompany: $("editCompany"), editDirection: $("editDirection"), editAutoFields: $("editAutoFields"), editAuto: $("editAuto"), editFilm: $("editFilm"), editAutoServices: $("editAutoServices"), editAddServiceBtn: $("editAddServiceBtn"), editAutoTotal: $("editAutoTotal"), editService: $("editService"), editAddress: $("editAddress"), editAdminComment: $("editAdminComment"), saveRequestBtn: $("saveRequestBtn"), cancelRequestBtn: $("cancelRequestBtn"), cancelReason: $("cancelReason"), requestHistoryBox: $("requestHistoryBox"), requestAutosaveStatus: $("requestAutosaveStatus"), requestCommentsBox: $("requestCommentsBox"), requestCommentText: $("requestCommentText"), addRequestCommentBtn: $("addRequestCommentBtn"), activityBody: $("activityBody"), requestGoogleCalendarBox: $("requestGoogleCalendarBox"), requestGoogleCreateBtn: $("requestGoogleCreateBtn"), requestGoogleOpenLink: $("requestGoogleOpenLink"), requestGoogleStatus: $("requestGoogleStatus"), exportBtn: $("exportBtn"),
   clientsBody: $("clientsBody"), objectsBody: $("objectsBody"), installersBody: $("installersBody"), trashBody: $("trashBody"), historyBody: $("historyBody"), historySearchInput: $("historySearchInput"), clearHistoryLocalBtn: $("clearHistoryLocalBtn"), filesBody: $("filesBody"), filesSearchInput: $("filesSearchInput"), filesTypeFilter: $("filesTypeFilter"),
   quickAddBtn: $("quickAddBtn"), quickAddDialog: $("quickAddDialog"), quickSaveBtn: $("quickSaveBtn"), quickFormError: $("quickFormError"), quickName: $("quickName"), quickCompany: $("quickCompany"), quickPhone: $("quickPhone"), quickClientHint: $("quickClientHint"), quickClientSuggestions: $("quickClientSuggestions"), quickGoogleSync: $("quickGoogleSync"), quickDirection: $("quickDirection"), quickAutoFields: $("quickAutoFields"), quickAuto: $("quickAuto"), quickFilm: $("quickFilm"), quickAutoServices: $("quickAutoServices"), quickAddServiceBtn: $("quickAddServiceBtn"), quickAutoTotal: $("quickAutoTotal"), quickService: $("quickService"), quickServiceLabel: $("quickServiceLabel"), quickM2Label: $("quickM2Label"), quickAddressLabel: $("quickAddressLabel"), editServiceLabel: $("editServiceLabel"), quickDate: $("quickDate"), quickTime: $("quickTime"), quickM2: $("quickM2"), quickAddress: $("quickAddress"), quickComment: $("quickComment"),
   reportDialog: $("reportDialog"), reportTitle: $("reportTitle"), reportDateFrom: $("reportDateFrom"), reportDateTo: $("reportDateTo"), reportStatus: $("reportStatus"), reportFormat: $("reportFormat"), reportAllInstallers: $("reportAllInstallers"), reportInstallersFieldset: $("reportInstallersFieldset"), downloadReportBtn: $("downloadReportBtn"), payrollOptions: $("payrollOptions"), payrollSplitMode: $("payrollSplitMode"), payrollStatusMode: $("payrollStatusMode"), payrollSettingsBody: $("payrollSettingsBody"), savePayrollSettingsBtn: $("savePayrollSettingsBtn"), previewPayrollBtn: $("previewPayrollBtn"), reportPreview: $("reportPreview"),
@@ -1703,6 +1703,9 @@ function openRequest(id) {
   els.editDate.value = f["Дата записи"] || "";
   els.editTime.value = f["Время записи"] || "";
   els.editStatus.value = f["Статус"] || "Новая заявка";
+  if (els.editPaymentStatus) els.editPaymentStatus.value = f["Статус оплаты"] || "";
+  if (els.editPaymentMethod) els.editPaymentMethod.value = f["Способ оплаты"] || "";
+  updatePaymentMethodUI();
   els.editM2.value = f["Итоговый м2"] || f["м2"] || "";
   els.editResponsible.value = f["Ответственный"] || "";
   if (els.editName) els.editName.value = f["Имя клиента"] || "";
@@ -1853,6 +1856,10 @@ function validateRequestBeforeSave() {
   if (els.editPhone && String(els.editPhone.value || "").trim() && digitsOnly(els.editPhone.value).length < 10) { errors.push("Телефон заполнен не полностью. Укажите номер в формате +7..."); fields.push(els.editPhone); }
   need(els.editDate, "Дата записи");
   need(els.editTime, "Время записи");
+  if (els.editPaymentStatus?.value === "Оплачен" && !els.editPaymentMethod?.value) {
+    errors.push("Выберите способ оплаты: наличная или безналичная.");
+    if (els.editPaymentMethod) fields.push(els.editPaymentMethod);
+  }
   const serviceCheck = validateServiceRows("edit");
   errors.push(...serviceCheck.errors);
   fields.push(...serviceCheck.fields);
@@ -1876,6 +1883,8 @@ function currentEditFields() {
     "Дата записи": els.editDate.value,
     "Время записи": els.editTime.value,
     "Статус": els.editStatus.value,
+    "Статус оплаты": els.editPaymentStatus?.value || "",
+    "Способ оплаты": els.editPaymentStatus?.value === "Оплачен" ? (els.editPaymentMethod?.value || "") : "",
     "Имя клиента": els.editName?.value.trim() || "",
     "Телефон": formatRussianPhone(els.editPhone?.value || ""),
     "Итоговый м2": direction === "auto" ? "" : els.editM2.value,
@@ -2080,8 +2089,15 @@ function currentUserName() {
 function setAutosaveStatus(text) {
   if (els.requestAutosaveStatus) els.requestAutosaveStatus.textContent = text || "";
 }
+function updatePaymentMethodUI() {
+  const paid = els.editPaymentStatus?.value === "Оплачен";
+  if (!paid && els.editPaymentMethod) els.editPaymentMethod.value = "";
+  if (els.editPaymentMethodLabel) els.editPaymentMethodLabel.hidden = !paid;
+  if (els.editPaymentMethod) els.editPaymentMethod.disabled = !paid;
+}
 function initRequestAutosave() {
-  const targets = [els.editName, els.editPhone, els.editDate, els.editTime, els.editStatus, els.editM2, els.editResponsible, els.editCompany, els.editDirection, els.editAuto, els.editFilm, els.editService, els.editAddress, els.editAdminComment, els.editAutoServices];
+  if (els.editPaymentStatus) els.editPaymentStatus.addEventListener("change", updatePaymentMethodUI);
+  const targets = [els.editName, els.editPhone, els.editDate, els.editTime, els.editStatus, els.editPaymentStatus, els.editPaymentMethod, els.editM2, els.editResponsible, els.editCompany, els.editDirection, els.editAuto, els.editFilm, els.editService, els.editAddress, els.editAdminComment, els.editAutoServices];
   targets.forEach((el) => {
     if (!el) return;
     el.addEventListener("input", scheduleRequestAutosave);
@@ -2416,6 +2432,9 @@ function resetRequestDialogForCreate(prefill = {}) {
   if (els.editDate) els.editDate.value = prefill?.date || today();
   if (els.editTime) els.editTime.value = prefill?.time || "10:00";
   if (els.editStatus) els.editStatus.value = "Новая заявка";
+  if (els.editPaymentStatus) els.editPaymentStatus.value = "Не оплачен";
+  if (els.editPaymentMethod) els.editPaymentMethod.value = "";
+  updatePaymentMethodUI();
   if (els.editDirection) els.editDirection.value = direction;
   if (els.editM2) els.editM2.value = direction === "auto" ? "" : (prefill?.m2 || "");
   if (els.editResponsible) els.editResponsible.value = direction === "auto" ? AUTO_DEFAULT_RESPONSIBLE : "";

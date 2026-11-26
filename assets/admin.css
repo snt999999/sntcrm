@@ -700,3 +700,6 @@ body.access-staff #cancelRequestBtn{display:none!important;pointer-events:none!i
 .calendar-online-label{display:inline-block;white-space:nowrap;font-size:10px!important;font-weight:800!important;line-height:1.2;margin-left:4px;padding:2px 5px;border-radius:5px;background:#e0ecff;color:#1e40af;vertical-align:middle;}
 .is-online-confirmed .calendar-online-label{background:#15803d!important;color:white!important;}
 .calendar-event-chip .calendar-online-label{margin:3px 1px 0;}
+
+/* Статус и способ оплаты заказа в карточке заявки */
+#editPaymentMethodLabel[hidden]{display:none!important}

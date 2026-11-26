@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="СОЛНЦАНЕТ" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="assets/admin.css?v=booking-calendar-v2-20261110" />
+  <link rel="stylesheet" href="assets/admin.css?v=payment-status-20261126-v1" />
 
   <script>
     (function(){
@@ -450,6 +450,8 @@
         <label>Дата записи<input id="editDate" type="date" /></label>
         <label>Время записи<input id="editTime" type="time" /></label>
         <label>Статус<select id="editStatus"><option>Новая заявка</option><option>Связались</option><option>Замер</option><option>Согласовано</option><option>В работе</option><option>Выполнено</option><option>Оплачено</option><option>Отказ</option><option>Отменена</option></select></label>
+        <label>Статус оплаты<select id="editPaymentStatus"><option value="">Не указано</option><option value="Не оплачен">Не оплачен</option><option value="Оплачен">Оплачен</option></select></label>
+        <label id="editPaymentMethodLabel" hidden>Способ оплаты<select id="editPaymentMethod" disabled><option value="">Выберите способ оплаты</option><option value="Наличная">Наличная</option><option value="Безналичная">Безналичная</option></select></label>
         <label>Направление<select id="editDirection"><option value="architecture">Архитектура</option><option value="auto">Авто</option></select></label>
         <label>Итоговый м²<input id="editM2" type="number" step="0.01" /></label>
         <label>Ответственный<input id="editResponsible" /></label>
@@ -614,7 +616,7 @@
   </dialog>
 
   <script src="assets/ekb-streets.js?v=20260902-client-suggest-fix-v1"></script>
-  <script src="assets/admin.js?v=request-card-clean-20261110-v1"></script>
+  <script src="assets/admin.js?v=payment-status-20261126-v1"></script>
   <script src="assets/pwa.js?v=20260902-client-suggest-fix-v1"></script>
 </body>
 </html>
