@@ -917,7 +917,41 @@ function parseAutoServices(value) { if (Array.isArray(value)) return value; if (
 function fieldsFromZayavka(row) { const client = row.clients || row.client || {}; const old = { ...oldFieldsFrom(row.meta) }; const fields = { ...old }; fields["Имя клиента"] = fields["Имя клиента"] ?? client.name ?? ""; fields["Телефон"] = fields["Телефон"] ?? client.phone ?? ""; fields["Компания"] = fields["Компания"] ?? row.meta?.company ?? ""; fields["Направление"] = row.direction || fields["Направление"] || "Архитектура"; fields["Статус"] = row.status || fields["Статус"] || "Новая заявка"; fields["Услуга"] = row.service || fields["Услуга"] || ""; fields["Дата записи"] = row.visit_date || fields["Дата записи"] || ""; fields["Время записи"] = String(row.visit_time || fields["Время записи"] || "").slice(0,5); fields["Адрес"] = row.address ?? fields["Адрес"] ?? ""; fields["Итоговый м2"] = fields["Итоговый м2"] ?? amountString(row.total_m2); fields["м2"] = fields["м2"] ?? amountString(row.total_m2); fields["Пленка"] = fields["Пленка"] ?? row.material ?? ""; fields["Плёнка"] = fields["Плёнка"] ?? row.material ?? ""; fields["Авто услуги"] = fields["Авто услуги"] ?? JSON.stringify(row.auto_services || []); fields["Общая стоимость"] = fields["Общая стоимость"] ?? amountString(row.total_amount); fields["Комментарий клиента"] = row.client_comment ?? fields["Комментарий клиента"] ?? ""; fields["Комментарий администратора"] = row.admin_comment ?? fields["Комментарий администратора"] ?? ""; fields["Google Calendar Event ID"] = row.calendar_event_id ?? fields["Google Calendar Event ID"] ?? ""; fields["Cal Booking ID"] = row.external_id ?? fields["Cal Booking ID"] ?? ""; if (row.deleted_at) { fields["Удалено"] = true; fields["Дата удаления"] = fields["Дата удаления"] || row.deleted_at; fields["Причина отмены"] = fields["Причина отмены"] || row.deleted_reason || ""; } return fields; }
 function normRecord(row) { return { id: String(row.id), fields: fieldsFromZayavka(row) }; }
 async function findClientByPhone(env, phone) { const norm = normalizePhone(phone); if (!norm) return null; const data = await sbFetch(env, `/rest/v1/clients?select=*&phone_norm=eq.${encodeURIComponent(norm)}&deleted_at=is.null&limit=1`); return asArr(data)[0] || null; }
-async function upsertClient(env, fields) { const phone = cleanText(fields["Телефон"] || fields.phone || "", 80); const norm = normalizePhone(phone); if (!norm) throw new Error("Телефон клиента обязателен"); const existing = await findClientByPhone(env, phone); const payload = { name: cleanText(fields["Имя клиента"] || fields.name || existing?.name || "Клиент", 180), phone: phone || norm, source: cleanText(fields["Источник"] || existing?.source || "CRM", 120), comment: cleanText(fields["Комментарий клиента"] || existing?.comment || "", 2000), admin_comment: cleanText(fields["Комментарий администратора"] || existing?.admin_comment || "", 2000), deleted_at: null }; if (existing?.id) { const updated = await sbFetch(env, `/rest/v1/clients?id=eq.${encodeURIComponent(existing.id)}&select=*`, { method: "PATCH", headers: { "Prefer": "return=representation" }, body: JSON.stringify(payload) }); return asArr(updated)[0] || existing; } try { const created = await sbFetch(env, `/rest/v1/clients?select=*`, { method: "POST", headers: { "Prefer": "return=representation" }, body: JSON.stringify(payload) }); return asArr(created)[0]; } catch (e) { const again = await findClientByPhone(env, phone); if (again) return again; throw e; } }
+async function upsertClient(env, fields, currentClient = null) {
+  const noPhone = fields["Нет номера"] === true;
+  const phone = noPhone ? "" : cleanText(fields["Телефон"] || fields.phone || "", 80);
+  const norm = normalizePhone(phone);
+  if (!noPhone && (!/^7\d{10}$/.test(norm))) throw Object.assign(new Error("Введите корректный телефон или отметьте «Нет номера»"), {status:400});
+  // При отсутствии телефона НЕЛЬЗЯ искать клиента по ФИО: однофамильцы не должны объединяться.
+  // Также нельзя обнулять телефон общего клиента, связанного с другими заявками.
+  const existing = noPhone
+    ? (currentClient?.id && !normalizePhone(currentClient.phone || "") ? currentClient : null)
+    : await findClientByPhone(env, phone);
+  const payload = {
+    name: cleanText(fields["Имя клиента"] || fields.name || existing?.name || "Клиент", 180),
+    phone: noPhone ? "" : phone,
+    source: cleanText(fields["Источник"] || existing?.source || "CRM", 120),
+    comment: cleanText(fields["Комментарий клиента"] || existing?.comment || "", 2000),
+    admin_comment: cleanText(fields["Комментарий администратора"] || existing?.admin_comment || "", 2000),
+    deleted_at: null
+  };
+  if (existing?.id) {
+    const updated = await sbFetch(env, `/rest/v1/clients?id=eq.${encodeURIComponent(existing.id)}&select=*`, {
+      method: "PATCH", headers: { "Prefer": "return=representation" }, body: JSON.stringify(payload)
+    });
+    return asArr(updated)[0] || existing;
+  }
+  try {
+    const created = await sbFetch(env, `/rest/v1/clients?select=*`, {
+      method: "POST", headers: { "Prefer": "return=representation" }, body: JSON.stringify(payload)
+    });
+    return asArr(created)[0];
+  } catch (error) {
+    // Повторная попытка поиска допустима только по реальному номеру.
+    if (!noPhone) { const again = await findClientByPhone(env, phone); if (again) return again; }
+    throw error;
+  }
+}
 function fieldsToZayavkaPayload(fields, oldMeta = {}) { const merged = mergeOldFields(oldMeta, fields);
   if (Object.prototype.hasOwnProperty.call(fields,"Статус оплаты") || Object.prototype.hasOwnProperty.call(fields,"Способ оплаты")) {
     const paymentStatus = String(merged["Статус оплаты"] ?? "");
@@ -944,7 +978,7 @@ async function onRequestPost(context) {
   const auth = checkAdmin(request, env); if (!auth.ok) return json(auth.body, auth.status);
   let body; try { body = await request.json(); } catch (_) { return json({ ok: false, error: "Invalid JSON" }, 400); }
   const fields = body.fields || {};
-  if (!fields["Имя клиента"] || !fields["Телефон"]) return json({ ok: false, error: "Имя клиента и телефон обязательны" }, 400);
+  if (!fields["Имя клиента"] || (!fields["Телефон"] && fields["Нет номера"] !== true)) return json({ ok: false, error: "Укажите ФИО, телефон или отметьте «Нет номера»" }, 400);
   const bonusType = String(fields["Надбавка тип"] || 'none');
   const bonusValue = Number(String(fields["Надбавка размер"] || 0).replace(',', '.'));
   const bonusTarget = String(fields["Надбавка получатель"] || 'all');
@@ -2494,7 +2528,41 @@ function enrichCalendarFields(fields = {}) {
 function fieldsFromZayavka(row) { const client = row.clients || row.client || {}; const old = { ...oldFieldsFrom(row.meta) }; const fields = { ...old }; fields["Имя клиента"] = fields["Имя клиента"] ?? client.name ?? ""; fields["Телефон"] = fields["Телефон"] ?? client.phone ?? ""; fields["Компания"] = fields["Компания"] ?? row.meta?.company ?? ""; fields["Направление"] = row.direction || fields["Направление"] || "Архитектура"; fields["Статус"] = row.status || fields["Статус"] || "Новая заявка"; fields["Услуга"] = row.service || fields["Услуга"] || ""; fields["Дата записи"] = row.visit_date || fields["Дата записи"] || ""; fields["Время записи"] = String(row.visit_time || fields["Время записи"] || "").slice(0,5); fields["Адрес"] = row.address ?? fields["Адрес"] ?? ""; fields["Итоговый м2"] = fields["Итоговый м2"] ?? amountString(row.total_m2); fields["м2"] = fields["м2"] ?? amountString(row.total_m2); fields["Пленка"] = fields["Пленка"] ?? row.material ?? ""; fields["Плёнка"] = fields["Плёнка"] ?? row.material ?? ""; fields["Авто услуги"] = fields["Авто услуги"] ?? JSON.stringify(row.auto_services || []); fields["Общая стоимость"] = fields["Общая стоимость"] ?? amountString(row.total_amount); fields["Комментарий клиента"] = row.client_comment ?? fields["Комментарий клиента"] ?? ""; fields["Комментарий администратора"] = row.admin_comment ?? fields["Комментарий администратора"] ?? ""; fields["Google Calendar Event ID"] = row.calendar_event_id ?? fields["Google Calendar Event ID"] ?? ""; fields["Cal Booking ID"] = row.external_id ?? fields["Cal Booking ID"] ?? ""; if (row.deleted_at) { fields["Удалено"] = true; fields["Дата удаления"] = fields["Дата удаления"] || row.deleted_at; fields["Причина отмены"] = fields["Причина отмены"] || row.deleted_reason || ""; } return fields; }
 function normRecord(row) { return { id: String(row.id), fields: fieldsFromZayavka(row) }; }
 async function findClientByPhone(env, phone) { const norm = normalizePhone(phone); if (!norm) return null; const data = await sbFetch(env, `/rest/v1/clients?select=*&phone_norm=eq.${encodeURIComponent(norm)}&deleted_at=is.null&limit=1`); return asArr(data)[0] || null; }
-async function upsertClient(env, fields) { const phone = cleanText(fields["Телефон"] || fields.phone || "", 80); const norm = normalizePhone(phone); if (!norm) throw new Error("Телефон клиента обязателен"); const existing = await findClientByPhone(env, phone); const payload = { name: cleanText(fields["Имя клиента"] || fields.name || existing?.name || "Клиент", 180), phone: phone || norm, source: cleanText(fields["Источник"] || existing?.source || "CRM", 120), comment: cleanText(fields["Комментарий клиента"] || existing?.comment || "", 2000), admin_comment: cleanText(fields["Комментарий администратора"] || existing?.admin_comment || "", 2000), deleted_at: null }; if (existing?.id) { const updated = await sbFetch(env, `/rest/v1/clients?id=eq.${encodeURIComponent(existing.id)}&select=*`, { method: "PATCH", headers: { "Prefer": "return=representation" }, body: JSON.stringify(payload) }); return asArr(updated)[0] || existing; } try { const created = await sbFetch(env, `/rest/v1/clients?select=*`, { method: "POST", headers: { "Prefer": "return=representation" }, body: JSON.stringify(payload) }); return asArr(created)[0]; } catch (e) { const again = await findClientByPhone(env, phone); if (again) return again; throw e; } }
+async function upsertClient(env, fields, currentClient = null) {
+  const noPhone = fields["Нет номера"] === true;
+  const phone = noPhone ? "" : cleanText(fields["Телефон"] || fields.phone || "", 80);
+  const norm = normalizePhone(phone);
+  if (!noPhone && (!/^7\d{10}$/.test(norm))) throw Object.assign(new Error("Введите корректный телефон или отметьте «Нет номера»"), {status:400});
+  // При отсутствии телефона НЕЛЬЗЯ искать клиента по ФИО: однофамильцы не должны объединяться.
+  // Также нельзя обнулять телефон общего клиента, связанного с другими заявками.
+  const existing = noPhone
+    ? (currentClient?.id && !normalizePhone(currentClient.phone || "") ? currentClient : null)
+    : await findClientByPhone(env, phone);
+  const payload = {
+    name: cleanText(fields["Имя клиента"] || fields.name || existing?.name || "Клиент", 180),
+    phone: noPhone ? "" : phone,
+    source: cleanText(fields["Источник"] || existing?.source || "CRM", 120),
+    comment: cleanText(fields["Комментарий клиента"] || existing?.comment || "", 2000),
+    admin_comment: cleanText(fields["Комментарий администратора"] || existing?.admin_comment || "", 2000),
+    deleted_at: null
+  };
+  if (existing?.id) {
+    const updated = await sbFetch(env, `/rest/v1/clients?id=eq.${encodeURIComponent(existing.id)}&select=*`, {
+      method: "PATCH", headers: { "Prefer": "return=representation" }, body: JSON.stringify(payload)
+    });
+    return asArr(updated)[0] || existing;
+  }
+  try {
+    const created = await sbFetch(env, `/rest/v1/clients?select=*`, {
+      method: "POST", headers: { "Prefer": "return=representation" }, body: JSON.stringify(payload)
+    });
+    return asArr(created)[0];
+  } catch (error) {
+    // Повторная попытка поиска допустима только по реальному номеру.
+    if (!noPhone) { const again = await findClientByPhone(env, phone); if (again) return again; }
+    throw error;
+  }
+}
 function fieldsToZayavkaPayload(fields, oldMeta = {}) { const merged = mergeOldFields(oldMeta, fields);
   if (Object.prototype.hasOwnProperty.call(fields,"Статус оплаты") || Object.prototype.hasOwnProperty.call(fields,"Способ оплаты")) {
     const paymentStatus = String(merged["Статус оплаты"] ?? "");
@@ -2599,6 +2667,8 @@ async function onRequestPost(context) {
   if (!body.id) return json({ ok: false, error: "Record id is required" }, 400);
   const requested = body.fields || {};
   if (!Object.keys(requested).length) return json({ ok: false, error: "Нет данных для сохранения" }, 400);
+  // При отметке «Нет номера» телефон никогда не сохраняется в заявке.
+  if (requested["Нет номера"] === true) requested["Телефон"] = "";
   if (isStaffPassword(auth.password) && isDeleteLikeUpdate(requested)) {
     return json({ ok: false, error: "У этого аккаунта нет прав на удаление. Можно создавать и редактировать, но нельзя удалять." }, 403);
   }
@@ -2627,8 +2697,12 @@ async function onRequestPost(context) {
       }
     }
     const clientFields = { ...oldFields, ...requested };
+    const clientDataChanged = ["Телефон", "Нет номера", "Имя клиента", "Комментарий клиента"].some(k => Object.prototype.hasOwnProperty.call(requested,k));
+    if (clientDataChanged && clientFields["Нет номера"] !== true && !/^7\d{10}$/.test(normalizePhone(clientFields["Телефон"] || ""))) {
+      return json({ok:false,error:"Введите номер телефона или отметьте «Нет номера»"},400);
+    }
     let client = existing.clients || null;
-    if (requested["Телефон"] || requested["Имя клиента"] || requested["Комментарий клиента"] || !existing.client_id) client = await upsertClient(env, clientFields);
+    if (clientDataChanged || !existing.client_id) client = await upsertClient(env, clientFields, existing.clients || null);
     const payload = fieldsToZayavkaPayload(requested, existing.meta || {});
     if (client?.id) payload.client_id = client.id;
     const updated = await sbFetch(env, `/rest/v1/zayavki?id=eq.${encodeURIComponent(body.id)}&select=*`, { method: "PATCH", headers: { "Prefer": "return=representation" }, body: JSON.stringify(payload) });

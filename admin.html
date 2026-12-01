@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="СОЛНЦАНЕТ" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="assets/admin.css?v=multi-payroll-bonus-20261201-v2" />
+  <link rel="stylesheet" href="assets/admin.css?v=no-phone-payroll-20261201-v1" />
 
   <script>
     (function(){
@@ -330,7 +330,7 @@
             <div><span>Средняя ставка</span><b id="installerDetailsStatRate">0 ₽</b></div>
           </section>
           
-          <div class="table-card installer-history-table"><table><thead><tr><th>Дата</th><th>Клиент</th><th>Компания</th><th>Телефон</th><th>Адрес / объект</th><th>Услуга</th><th>м² объекта</th><th>Бригада</th><th>Ставка</th><th>Начислено</th><th>Статус</th><th></th></tr></thead><tbody id="installerDetailsBody"></tbody></table></div>
+          <div class="table-card installer-history-table"><table><thead><tr><th>Дата</th><th>Клиент</th><th>Компания</th><th>Телефон</th><th>Адрес / объект</th><th>Услуга</th><th>м² объекта</th><th>Кол-во чел</th><th>Ставка</th><th>Начислено</th><th></th></tr></thead><tbody id="installerDetailsBody"></tbody></table></div>
         </section>
       </section>
 
@@ -440,7 +440,7 @@
         <div class="section-head compact-section-head"><h3>Карточка клиента</h3><span class="muted-text">ФИО, телефон и компания</span></div>
         <div class="dialog-grid client-edit-grid">
           <label>ФИО клиента<input id="editName" autocomplete="name" placeholder="Имя клиента" /></label>
-          <label>Телефон<input id="editPhone" inputmode="tel" autocomplete="tel" placeholder="+7..." /></label>
+          <div class="client-phone-control"><label>Телефон<input id="editPhone" inputmode="tel" autocomplete="tel" placeholder="+7..." /></label><label class="no-phone-check"><input id="editNoPhone" type="checkbox" /> Нет номера</label></div>
           <label>Компания<input id="editCompany" autocomplete="organization" placeholder="Название компании" /></label>
           <div id="editClientSuggestions" class="quick-client-suggestions wide" hidden></div>
           <div id="editClientHint" class="quick-client-hint wide">Начните вводить ФИО, телефон или компанию — подходящие клиенты появятся списком ниже.</div>
@@ -566,9 +566,9 @@
     <form method="dialog">
       <button class="close" value="cancel">×</button>
       <h2>Быстрая запись по звонку</h2>
-      <p class="modal-note">Заполните минимум: ФИО, телефон, услугу, дату и время. Заявка сразу попадёт в Supabase.</p>
+      <p class="modal-note">Заполните ФИО, телефон (или отметьте «Нет номера»), услугу, дату и время. Заявка попадёт в CRM.</p>
       <div id="quickFormError" class="form-error-banner" hidden></div>
-      <div class="dialog-grid"><label>Фамилия и имя<input id="quickName" placeholder="Иванов Сергей" /></label><label>Компания<input id="quickCompany" placeholder="Например: ООО Ромашка" /></label><label>Телефон<input id="quickPhone" inputmode="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" /></label><div id="quickClientSuggestions" class="quick-client-suggestions wide" hidden></div><div id="quickClientHint" class="quick-client-hint wide">Начните вводить номер — подходящие клиенты появятся списком ниже.</div><label class="wide inline-check quick-google-sync"><input id="quickGoogleSync" type="checkbox" checked /> <span>Дублировать запись в Google Календарь</span></label><label>Направление<select id="quickDirection"><option value="architecture">Архитектура</option><option value="auto">Авто</option></select></label><label id="quickServiceLabel" class="quick-architecture-only" style="display:none">Услуга<select id="quickService"><option>Тонировка балконов и окон</option><option>Тонировка витрин</option><option>Бронирование стекол и витрин</option><option>Декоративные пленки для офисных перегородок</option><option>Замер / консультация</option><option>Другое по архитектуре</option></select></label><section id="quickAutoFields" class="wide auto-fields service-fields" style="display:none">
+      <div class="dialog-grid"><label>Фамилия и имя<input id="quickName" placeholder="Иванов Сергей" /></label><label>Компания<input id="quickCompany" placeholder="Например: ООО Ромашка" /></label><div class="client-phone-control"><label>Телефон<input id="quickPhone" inputmode="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" /></label><label class="no-phone-check"><input id="quickNoPhone" type="checkbox" /> Нет номера</label></div><div id="quickClientSuggestions" class="quick-client-suggestions wide" hidden></div><div id="quickClientHint" class="quick-client-hint wide">Начните вводить номер — подходящие клиенты появятся списком ниже.</div><label class="wide inline-check quick-google-sync"><input id="quickGoogleSync" type="checkbox" checked /> <span>Дублировать запись в Google Календарь</span></label><label>Направление<select id="quickDirection"><option value="architecture">Архитектура</option><option value="auto">Авто</option></select></label><label id="quickServiceLabel" class="quick-architecture-only" style="display:none">Услуга<select id="quickService"><option>Тонировка балконов и окон</option><option>Тонировка витрин</option><option>Бронирование стекол и витрин</option><option>Декоративные пленки для офисных перегородок</option><option>Замер / консультация</option><option>Другое по архитектуре</option></select></label><section id="quickAutoFields" class="wide auto-fields service-fields" style="display:none">
           <h3 id="quickServicesTitle" hidden></h3>
           <div class="dialog-grid auto-only-fields">
             <label>Автомобиль<input id="quickAuto" placeholder="Например: Solaris 2015, BMW X5" /></label>
@@ -623,7 +623,7 @@
   </dialog>
 
   <script src="assets/ekb-streets.js?v=20260902-client-suggest-fix-v1"></script>
-  <script src="assets/admin.js?v=multi-payroll-bonus-20261201-v2"></script>
+  <script src="assets/admin.js?v=no-phone-payroll-20261201-v1"></script>
   <script src="assets/pwa.js?v=20260902-client-suggest-fix-v1"></script>
 </body>
 </html>

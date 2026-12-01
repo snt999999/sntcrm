@@ -278,9 +278,9 @@ let contextMenuEl = null;
 const els = {
   sidebar: $("sidebar"), mobileMenuBtn: $("mobileMenuBtn"), sidebarCloseBtn: $("sidebarCloseBtn"), sidebarOverlay: $("sidebarOverlay"),
   loginPanel: $("loginPanel"), appPanel: $("appPanel"), loginForm: $("loginForm"), passwordInput: $("passwordInput"), loginMessage: $("loginMessage"), logoutBtn: $("logoutBtn"), refreshBtn: $("refreshBtn"), listBtn: $("listBtn"), calendarBtn: $("calendarBtn"), listView: $("listView"), calendarView: $("calendarView"), requestsBody: $("requestsBody"), calendarGrid: $("calendarGrid"), monthTitle: $("monthTitle"), calendarMonthSummary: $("calendarMonthSummary"), calendarTodayBtn: $("calendarTodayBtn"), calendarCreateDayBtn: $("calendarCreateDayBtn"), calendarDayAgenda: $("calendarDayAgenda"), calendarSelectedDateTitle: $("calendarSelectedDateTitle"), calendarSelectedDateSummary: $("calendarSelectedDateSummary"), calendarSelectedEvents: $("calendarSelectedEvents"), prevMonth: $("prevMonth"), nextMonth: $("nextMonth"), searchInput: $("searchInput"), statusFilter: $("statusFilter"), installerFilter: $("installerFilter"), dateFrom: $("dateFrom"), dateTo: $("dateTo"), clearFiltersBtn: $("clearFiltersBtn"), message: $("message"), statTotal: $("statTotal"), statNew: $("statNew"), statToday: $("statToday"), statWork: $("statWork"), statVolume: $("statVolume"), statFiltered: $("statFiltered"), bulkToolbar: $("bulkToolbar"), bulkSelectedCount: $("bulkSelectedCount"), bulkSelectAll: $("bulkSelectAll"), bulkDeleteBtn: $("bulkDeleteBtn"), bulkStatusSelect: $("bulkStatusSelect"), bulkApplyStatusBtn: $("bulkApplyStatusBtn"), bulkInstallerSelect: $("bulkInstallerSelect"), bulkApplyInstallerBtn: $("bulkApplyInstallerBtn"), bulkExportBtn: $("bulkExportBtn"),
-  dialog: $("requestDialog"), dialogTitle: $("dialogTitle"), requestFormError: $("requestFormError"), copyRequestTopBtn: $("copyRequestTopBtn"), editRequestTopBtn: $("editRequestTopBtn"), editClientTopBtn: $("editClientTopBtn"), editClientBox: $("editClientBox"), editRequestBox: $("editRequestBox"), editName: $("editName"), editPhone: $("editPhone"), editClientSuggestions: $("editClientSuggestions"), editClientHint: $("editClientHint"), editDate: $("editDate"), editTime: $("editTime"), editStatus: $("editStatus"), editPaymentStatus: $("editPaymentStatus"), editPaymentMethod: $("editPaymentMethod"), editPaymentMethodLabel: $("editPaymentMethodLabel"), editM2: $("editM2"), editOrderBonusRows: $("editOrderBonusRows"), editOrderBonusAddBtn: $("editOrderBonusAddBtn"), editOrderBonusHelp: $("editOrderBonusHelp"), editOrderBonusPreview: $("editOrderBonusPreview"), requestPayrollBonus: $("requestPayrollBonus"), editResponsible: $("editResponsible"), editCompany: $("editCompany"), editDirection: $("editDirection"), editAutoFields: $("editAutoFields"), editAuto: $("editAuto"), editFilm: $("editFilm"), editAutoServices: $("editAutoServices"), editAddServiceBtn: $("editAddServiceBtn"), editAutoTotal: $("editAutoTotal"), editService: $("editService"), editAddress: $("editAddress"), editAdminComment: $("editAdminComment"), saveRequestBtn: $("saveRequestBtn"), cancelRequestBtn: $("cancelRequestBtn"), cancelReason: $("cancelReason"), requestHistoryBox: $("requestHistoryBox"), requestAutosaveStatus: $("requestAutosaveStatus"), requestCommentsBox: $("requestCommentsBox"), requestCommentText: $("requestCommentText"), addRequestCommentBtn: $("addRequestCommentBtn"), activityBody: $("activityBody"), requestGoogleCalendarBox: $("requestGoogleCalendarBox"), requestGoogleCreateBtn: $("requestGoogleCreateBtn"), requestGoogleOpenLink: $("requestGoogleOpenLink"), requestGoogleStatus: $("requestGoogleStatus"), exportBtn: $("exportBtn"),
+  dialog: $("requestDialog"), dialogTitle: $("dialogTitle"), requestFormError: $("requestFormError"), copyRequestTopBtn: $("copyRequestTopBtn"), editRequestTopBtn: $("editRequestTopBtn"), editClientTopBtn: $("editClientTopBtn"), editClientBox: $("editClientBox"), editRequestBox: $("editRequestBox"), editName: $("editName"), editPhone: $("editPhone"), editNoPhone: $("editNoPhone"), editClientSuggestions: $("editClientSuggestions"), editClientHint: $("editClientHint"), editDate: $("editDate"), editTime: $("editTime"), editStatus: $("editStatus"), editPaymentStatus: $("editPaymentStatus"), editPaymentMethod: $("editPaymentMethod"), editPaymentMethodLabel: $("editPaymentMethodLabel"), editM2: $("editM2"), editOrderBonusRows: $("editOrderBonusRows"), editOrderBonusAddBtn: $("editOrderBonusAddBtn"), editOrderBonusHelp: $("editOrderBonusHelp"), editOrderBonusPreview: $("editOrderBonusPreview"), requestPayrollBonus: $("requestPayrollBonus"), editResponsible: $("editResponsible"), editCompany: $("editCompany"), editDirection: $("editDirection"), editAutoFields: $("editAutoFields"), editAuto: $("editAuto"), editFilm: $("editFilm"), editAutoServices: $("editAutoServices"), editAddServiceBtn: $("editAddServiceBtn"), editAutoTotal: $("editAutoTotal"), editService: $("editService"), editAddress: $("editAddress"), editAdminComment: $("editAdminComment"), saveRequestBtn: $("saveRequestBtn"), cancelRequestBtn: $("cancelRequestBtn"), cancelReason: $("cancelReason"), requestHistoryBox: $("requestHistoryBox"), requestAutosaveStatus: $("requestAutosaveStatus"), requestCommentsBox: $("requestCommentsBox"), requestCommentText: $("requestCommentText"), addRequestCommentBtn: $("addRequestCommentBtn"), activityBody: $("activityBody"), requestGoogleCalendarBox: $("requestGoogleCalendarBox"), requestGoogleCreateBtn: $("requestGoogleCreateBtn"), requestGoogleOpenLink: $("requestGoogleOpenLink"), requestGoogleStatus: $("requestGoogleStatus"), exportBtn: $("exportBtn"),
   clientsBody: $("clientsBody"), objectsBody: $("objectsBody"), installersBody: $("installersBody"), trashBody: $("trashBody"), historyBody: $("historyBody"), historySearchInput: $("historySearchInput"), clearHistoryLocalBtn: $("clearHistoryLocalBtn"), filesBody: $("filesBody"), filesSearchInput: $("filesSearchInput"), filesTypeFilter: $("filesTypeFilter"),
-  quickAddBtn: $("quickAddBtn"), quickAddDialog: $("quickAddDialog"), quickSaveBtn: $("quickSaveBtn"), quickFormError: $("quickFormError"), quickName: $("quickName"), quickCompany: $("quickCompany"), quickPhone: $("quickPhone"), quickClientHint: $("quickClientHint"), quickClientSuggestions: $("quickClientSuggestions"), quickGoogleSync: $("quickGoogleSync"), quickDirection: $("quickDirection"), quickAutoFields: $("quickAutoFields"), quickAuto: $("quickAuto"), quickFilm: $("quickFilm"), quickAutoServices: $("quickAutoServices"), quickAddServiceBtn: $("quickAddServiceBtn"), quickAutoTotal: $("quickAutoTotal"), quickService: $("quickService"), quickServiceLabel: $("quickServiceLabel"), quickM2Label: $("quickM2Label"), quickAddressLabel: $("quickAddressLabel"), editServiceLabel: $("editServiceLabel"), quickDate: $("quickDate"), quickTime: $("quickTime"), quickM2: $("quickM2"), quickAddress: $("quickAddress"), quickComment: $("quickComment"),
+  quickAddBtn: $("quickAddBtn"), quickAddDialog: $("quickAddDialog"), quickSaveBtn: $("quickSaveBtn"), quickFormError: $("quickFormError"), quickName: $("quickName"), quickCompany: $("quickCompany"), quickPhone: $("quickPhone"), quickNoPhone: $("quickNoPhone"), quickClientHint: $("quickClientHint"), quickClientSuggestions: $("quickClientSuggestions"), quickGoogleSync: $("quickGoogleSync"), quickDirection: $("quickDirection"), quickAutoFields: $("quickAutoFields"), quickAuto: $("quickAuto"), quickFilm: $("quickFilm"), quickAutoServices: $("quickAutoServices"), quickAddServiceBtn: $("quickAddServiceBtn"), quickAutoTotal: $("quickAutoTotal"), quickService: $("quickService"), quickServiceLabel: $("quickServiceLabel"), quickM2Label: $("quickM2Label"), quickAddressLabel: $("quickAddressLabel"), editServiceLabel: $("editServiceLabel"), quickDate: $("quickDate"), quickTime: $("quickTime"), quickM2: $("quickM2"), quickAddress: $("quickAddress"), quickComment: $("quickComment"),
   reportDialog: $("reportDialog"), reportTitle: $("reportTitle"), reportDateFrom: $("reportDateFrom"), reportDateTo: $("reportDateTo"), reportStatus: $("reportStatus"), reportFormat: $("reportFormat"), reportAllInstallers: $("reportAllInstallers"), reportInstallersFieldset: $("reportInstallersFieldset"), downloadReportBtn: $("downloadReportBtn"), payrollOptions: $("payrollOptions"), payrollSplitMode: $("payrollSplitMode"), payrollStatusMode: $("payrollStatusMode"), payrollSettingsBody: $("payrollSettingsBody"), savePayrollSettingsBtn: $("savePayrollSettingsBtn"), previewPayrollBtn: $("previewPayrollBtn"), reportPreview: $("reportPreview"),
   clientsSearchInput: $("clientsSearchInput"), clientsDateFrom: $("clientsDateFrom"), clientsDateTo: $("clientsDateTo"), clientsServiceFilter: $("clientsServiceFilter"), clientsFilmFilter: $("clientsFilmFilter"), clientsStatusFilter: $("clientsStatusFilter"), clientsClearFiltersBtn: $("clientsClearFiltersBtn"), clientsStatCount: $("clientsStatCount"), clientsStatRequests: $("clientsStatRequests"), clientsStatM2: $("clientsStatM2"), clientsStatRepeat: $("clientsStatRepeat"),
   objectsSearchInput: $("objectsSearchInput"), objectsDateFrom: $("objectsDateFrom"), objectsDateTo: $("objectsDateTo"), objectsServiceFilter: $("objectsServiceFilter"), objectsStatusFilter: $("objectsStatusFilter"), objectsInstallerFilter: $("objectsInstallerFilter"), objectsM2Min: $("objectsM2Min"), objectsM2Max: $("objectsM2Max"), objectsClearFiltersBtn: $("objectsClearFiltersBtn"), objectsStatCount: $("objectsStatCount"), objectsStatM2: $("objectsStatM2"), objectsStatDone: $("objectsStatDone"), objectsStatWork: $("objectsStatWork"),
@@ -402,6 +402,8 @@ function init() {
     els.editPhone.addEventListener("focus", handleEditPhoneFocus);
     els.editPhone.addEventListener("keydown", handleEditPhoneKeydown);
   }
+  els.editNoPhone?.addEventListener("change", () => { toggleNoPhone("edit"); scheduleRequestAutosave(); });
+  els.quickNoPhone?.addEventListener("change", () => { toggleNoPhone("quick"); markQuickDirty(); });
   if (els.editClientSuggestions) {
     els.editClientSuggestions.addEventListener("click", handleEditClientSuggestionClick);
   }
@@ -575,6 +577,7 @@ function snapshotQuickForm() {
     name: els.quickName?.value || "",
     company: els.quickCompany?.value || "",
     phone: els.quickPhone?.value || "",
+    noPhone: Boolean(els.quickNoPhone?.checked),
     googleSync: Boolean(els.quickGoogleSync?.checked),
     direction: els.quickDirection?.value || "architecture",
     auto: els.quickAuto?.value || "",
@@ -634,6 +637,7 @@ function maybeRestoreQuickDraft(prefill) {
     name: draft.name || "",
     company: draft.company || "",
     phone: draft.phone || "",
+    noPhone: Boolean(draft.noPhone),
     googleSync: draft.googleSync !== false,
     direction: draft.direction || "architecture",
     auto: draft.auto || "",
@@ -1447,7 +1451,7 @@ function showRowContextMenu(event, id) {
     if (action === "copy-request") return copyRequestById(id);
     if (action === "copy-phone") { await navigator.clipboard?.writeText(String(f["Телефон"] || "")); return msg("Телефон скопирован"); }
     if (action === "copy-address") { await navigator.clipboard?.writeText(String(f["Адрес"] || "")); return msg("Адрес скопирован"); }
-    if (action === "client") return openClientCard(clientKeyFromFields(f));
+    if (action === "client") return openClientCard(clientKeyFromFields(f, record.id));
     if (action === "delete") return canDeleteRecords() ? trashRecordById(id) : msg("У вас нет прав на удаление.");
   });
 }
@@ -1722,6 +1726,7 @@ function openRequest(id) {
   els.editResponsible.value = f["Ответственный"] || "";
   if (els.editName) els.editName.value = f["Имя клиента"] || "";
   if (els.editPhone) els.editPhone.value = formatQuickPhoneForTyping(f["Телефон"] || "");
+  setNoPhone("edit", f["Нет номера"] === true || (!String(f["Телефон"] || "").trim()));
   if (els.editCompany) els.editCompany.value = f["Компания"] || "";
   if (els.editDirection) els.editDirection.value = recordDirection(current);
   if (els.editAuto) els.editAuto.value = f["Авто"] || "";
@@ -1763,6 +1768,7 @@ function requestCopyPrefill(record) {
     name: f["Имя клиента"] || "",
     company: f["Компания"] || "",
     phone: f["Телефон"] || "",
+    noPhone: f["Нет номера"] === true || !String(f["Телефон"] || "").trim(),
     direction,
     date: f["Дата записи"] || "",
     time: f["Время записи"] || "",
@@ -1850,8 +1856,8 @@ function validateQuickAddBeforeSave() {
   const fields = [];
   const need = (el, label) => { if (!String(el?.value || "").trim()) { errors.push(`Заполните поле «${label}».`); if (el) fields.push(el); } };
   need(els.quickName, "Фамилия и имя");
-  need(els.quickPhone, "Телефон");
-  if (els.quickPhone && String(els.quickPhone.value || "").trim() && digitsOnly(els.quickPhone.value).length < 10) { errors.push("Телефон заполнен не полностью. Укажите номер в формате +7..."); fields.push(els.quickPhone); }
+  if (!els.quickNoPhone?.checked) need(els.quickPhone, "Телефон");
+  if (!els.quickNoPhone?.checked && els.quickPhone && String(els.quickPhone.value || "").trim() && digitsOnly(els.quickPhone.value).length < 10) { errors.push("Телефон заполнен не полностью. Укажите номер в формате +7..."); fields.push(els.quickPhone); }
   need(els.quickDate, "Дата записи");
   need(els.quickTime, "Время записи");
   const serviceCheck = validateServiceRows("quick");
@@ -1865,8 +1871,8 @@ function validateRequestBeforeSave() {
   const fields = [];
   const need = (el, label) => { if (!String(el?.value || "").trim()) { errors.push(`Заполните поле «${label}».`); if (el) fields.push(el); } };
   need(els.editName, "ФИО клиента");
-  need(els.editPhone, "Телефон");
-  if (els.editPhone && String(els.editPhone.value || "").trim() && digitsOnly(els.editPhone.value).length < 10) { errors.push("Телефон заполнен не полностью. Укажите номер в формате +7..."); fields.push(els.editPhone); }
+  if (!els.editNoPhone?.checked) need(els.editPhone, "Телефон");
+  if (!els.editNoPhone?.checked && els.editPhone && String(els.editPhone.value || "").trim() && digitsOnly(els.editPhone.value).length < 10) { errors.push("Телефон заполнен не полностью. Укажите номер в формате +7..."); fields.push(els.editPhone); }
   need(els.editDate, "Дата записи");
   need(els.editTime, "Время записи");
   const selectedInstallers = [...document.querySelectorAll('[name="installer"]:checked')].map(x => x.value);
@@ -1912,7 +1918,8 @@ function currentEditFields() {
     "Статус оплаты": els.editPaymentStatus?.value || "",
     "Способ оплаты": els.editPaymentStatus?.value === "Оплачен" ? (els.editPaymentMethod?.value || "") : "",
     "Имя клиента": els.editName?.value.trim() || "",
-    "Телефон": formatRussianPhone(els.editPhone?.value || ""),
+    "Нет номера": Boolean(els.editNoPhone?.checked),
+    "Телефон": els.editNoPhone?.checked ? "" : formatRussianPhone(els.editPhone?.value || ""),
     "Итоговый м2": direction === "auto" ? "" : els.editM2.value,
     "Ответственный": direction === "auto" ? (els.editResponsible.value.trim() || AUTO_DEFAULT_RESPONSIBLE) : els.editResponsible.value.trim(),
     "Компания": els.editCompany?.value.trim() || "",
@@ -2033,7 +2040,7 @@ async function trashRecordById(id, reason = "Удалено вручную") {
 }
 async function trashClient(clientKey) {
   if (!canDeleteRecords()) return msg("У вас нет прав на удаление клиентов/заявок.");
-  const list = records.filter((r) => !isTrashRecord(r) && clientKeyFromFields(r.fields || {}) === clientKey);
+  const list = records.filter((r) => !isTrashRecord(r) && clientKeyFromFields(r.fields || {}, r.id) === clientKey);
   if (!list.length) return msg("Активные заявки клиента не найдены");
   if (!confirm(`Перенести в корзину все активные заявки клиента (${list.length})?`)) return;
   for (const record of list) await moveRecordToTrash(record, "Удаление клиента: все заявки клиента перенесены в корзину");
@@ -2256,11 +2263,30 @@ function handlePhoneTypingKeydown(event, input, renderFn) {
     if (typeof renderFn === "function") renderFn();
   }
 }
-function handleQuickPhoneInput() { handlePhoneTypingInput(els.quickPhone, renderQuickClientSuggestions); }
-function handleQuickPhoneFocus() { ensurePhonePrefix(els.quickPhone); renderQuickClientSuggestions(); }
+function toggleNoPhone(scope) {
+  const quick = scope === "quick";
+  const input = quick ? els.quickPhone : els.editPhone;
+  const check = quick ? els.quickNoPhone : els.editNoPhone;
+  if (!input || !check) return;
+  input.disabled = Boolean(check.checked);
+  input.required = !check.checked;
+  if (check.checked) {
+    input.value = "";
+    if (quick) hideQuickClientSuggestions(); else hideEditClientSuggestions();
+  }
+  input.placeholder = check.checked ? "Номер отсутствует" : (quick ? "+7 (___) ___-__-__" : "+7...");
+}
+function setNoPhone(scope, checked) {
+  const check = scope === "quick" ? els.quickNoPhone : els.editNoPhone;
+  if (!check) return;
+  check.checked = Boolean(checked);
+  toggleNoPhone(scope);
+}
+function handleQuickPhoneInput() { if (!els.quickNoPhone?.checked) handlePhoneTypingInput(els.quickPhone, renderQuickClientSuggestions); }
+function handleQuickPhoneFocus() { if (!els.quickNoPhone?.checked) { ensurePhonePrefix(els.quickPhone); renderQuickClientSuggestions(); } }
 function handleQuickPhoneKeydown(event) { handlePhoneTypingKeydown(event, els.quickPhone, renderQuickClientSuggestions); }
-function handleEditPhoneInput() { handlePhoneTypingInput(els.editPhone, renderEditClientSuggestions); }
-function handleEditPhoneFocus() { ensurePhonePrefix(els.editPhone); renderEditClientSuggestions(); }
+function handleEditPhoneInput() { if (!els.editNoPhone?.checked) handlePhoneTypingInput(els.editPhone, renderEditClientSuggestions); }
+function handleEditPhoneFocus() { if (!els.editNoPhone?.checked) { ensurePhonePrefix(els.editPhone); renderEditClientSuggestions(); } }
 function handleEditPhoneKeydown(event) {
   if (event.key === "Escape") return hideEditClientSuggestions();
   handlePhoneTypingKeydown(event, els.editPhone, renderEditClientSuggestions);
@@ -2275,7 +2301,7 @@ function clientSearchValues(scope) {
 }
 function clientSuggestionKey(record) {
   const f = record?.fields || {};
-  const key = clientKeyFromFields(f);
+  const key = clientKeyFromFields(f, record.id);
   if (key && key !== "unknown") return key;
   return [phoneKey(f["Телефон"]), norm(f["Имя клиента"]), norm(f["Компания"])].filter(Boolean).join("|") || String(record?.id || "");
 }
@@ -2395,7 +2421,8 @@ function handleEditClientSuggestionClick(event) {
   const f = record.fields || {};
   if (els.editName) els.editName.value = f["Имя клиента"] || "";
   if (els.editCompany) els.editCompany.value = f["Компания"] || "";
-  if (els.editPhone) els.editPhone.value = formatQuickPhoneForTyping(f["Телефон"] || els.editPhone.value || "");
+  if (els.editPhone) els.editPhone.value = formatQuickPhoneForTyping(f["Телефон"] || "");
+  setNoPhone("edit", Boolean(f["Нет номера"] === true || !String(f["Телефон"] || "").trim()));
   if (els.editAddress && !els.editAddress.value.trim() && (els.editDirection?.value || recordDirection(record)) !== "auto") els.editAddress.value = f["Адрес"] || "";
   if (els.editClientHint) {
     els.editClientHint.classList.remove("is-empty");
@@ -2415,7 +2442,8 @@ function applyQuickClient(record) {
   const f = record.fields || {};
   if (els.quickName) els.quickName.value = f["Имя клиента"] || "";
   if (els.quickCompany) els.quickCompany.value = f["Компания"] || "";
-  if (els.quickPhone) els.quickPhone.value = formatQuickPhoneForTyping(f["Телефон"] || els.quickPhone.value || "");
+  if (els.quickPhone) els.quickPhone.value = formatQuickPhoneForTyping(f["Телефон"] || "");
+  setNoPhone("quick", Boolean(f["Нет номера"] === true || !String(f["Телефон"] || "").trim()));
   if (els.quickAddress && !els.quickAddress.value.trim()) els.quickAddress.value = f["Адрес"] || "";
   if (els.quickClientHint) {
     els.quickClientHint.classList.remove("is-empty");
@@ -2462,6 +2490,7 @@ function resetRequestDialogForCreate(prefill = {}) {
   if (els.editName) els.editName.value = prefill?.name || "";
   if (els.editCompany) els.editCompany.value = prefill?.company || "";
   if (els.editPhone) els.editPhone.value = prefill?.phone ? formatQuickPhoneForTyping(prefill.phone) : "";
+  setNoPhone("edit", Boolean(prefill?.noPhone));
   if (els.editDate) els.editDate.value = prefill?.date || today();
   if (els.editTime) els.editTime.value = prefill?.time || "10:00";
   if (els.editStatus) els.editStatus.value = "Новая заявка";
@@ -2622,7 +2651,8 @@ async function saveQuickAdd() {
       "Направление": isAuto ? "Авто" : "Архитектура",
       "Имя клиента": els.quickName.value.trim(),
       "Компания": els.quickCompany?.value.trim() || "",
-      "Телефон": formatRussianPhone(els.quickPhone.value),
+      "Телефон": els.quickNoPhone?.checked ? "" : formatRussianPhone(els.quickPhone.value),
+      "Нет номера": Boolean(els.quickNoPhone?.checked),
       "Услуга": autoServiceTitle,
       "Дата записи": els.quickDate.value,
       "Время записи": els.quickTime.value,
@@ -2635,7 +2665,7 @@ async function saveQuickAdd() {
       "Общая стоимость": String(autoServicesTotal(autoServices))
     };
     if (isAuto) { record["Авто"] = els.quickAuto?.value.trim() || ""; record["Пленка"] = els.quickFilm?.value.trim() || ""; record["Монтажники"] = AUTO_DEFAULT_INSTALLER; record["Ответственный"] = AUTO_DEFAULT_RESPONSIBLE; }
-    if (!record["Имя клиента"] || !record["Телефон"] || !record["Дата записи"] || !record["Время записи"]) { showFormError("quick", "Заявка не создана", ["Заполните ФИО, телефон, дату и время."], [els.quickName, els.quickPhone, els.quickDate, els.quickTime]); return; }
+    if (!record["Имя клиента"] || (!record["Телефон"] && !record["Нет номера"]) || !record["Дата записи"] || !record["Время записи"]) { showFormError("quick", "Заявка не создана", ["Заполните ФИО, телефон (или отметьте «Нет номера»), дату и время."], [els.quickName, els.quickPhone, els.quickDate, els.quickTime]); return; }
 
     const response = await fetch("/create-zayavka", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-password": pwd() }, body: JSON.stringify({ fields: record }) });
     const data = await response.json();
@@ -2821,7 +2851,7 @@ function renderClients() {
   const rows = sectionRecords({ q: els.clientsSearchInput?.value || "", from: els.clientsDateFrom?.value || "", to: els.clientsDateTo?.value || "", service: els.clientsServiceFilter?.value || "", status: els.clientsStatusFilter?.value || "", film: els.clientsFilmFilter?.value || "" });
   const map = new Map();
   rows.forEach((r) => {
-    const f = r.fields || {}, name = f["Имя клиента"] || "Без имени", company = f["Компания"] || "", phone = f["Телефон"] || "", key = clientKeyFromFields(f);
+    const f = r.fields || {}, name = f["Имя клиента"] || "Без имени", company = f["Компания"] || "", phone = f["Телефон"] || "", key = clientKeyFromFields(f, r.id);
     const item = map.get(key) || { key, name, company, phone, count: 0, last: "", id: r.id, m2: 0, service: "", address: "" };
     item.count++; item.m2 += getM2(f);
     if (String(f["Дата записи"] || "") >= String(item.last || "")) { item.last = f["Дата записи"] || ""; item.id = r.id; item.service = f["Услуга"] || ""; item.address = f["Адрес"] || ""; item.company = f["Компания"] || item.company || ""; }
@@ -2917,8 +2947,7 @@ function renderInstallerDetails() {
   const detailRows = rows.map((r) => {
     const f = r.fields || {};
     const calc = detailsById.get(String(r.id));
-    const status = e(f["Статус"] || "");
-    return `<tr class="clickable-row" data-open-row="${e(r.id)}"><td>${e(f["Дата записи"] || "")}<br><small>${e(f["Время записи"] || "")} · ${e(requestDisplayNumber(r))}</small></td><td><b>${e(f["Имя клиента"] || "—")}</b></td><td>${e(f["Компания"] || "—")}</td><td>${phoneLink(f["Телефон"])}</td><td>${e(f["Адрес"] || "—")}</td><td>${e(f["Услуга"] || "—")}</td><td>${moneyNumber(getM2(f))}</td><td>${e(displayInstallers(f["Монтажники"]) || "—")}</td><td>${calc ? moneyNumber(calc.rate) : "—"}</td><td>${calc ? money(calc.total) : "—"}</td><td class="status-cell"><span class="status" data-status="${status}">${status || "—"}</span></td><td><button class="open-btn" data-open="${e(r.id)}">Открыть / редактировать</button></td></tr>`;
+    return `<tr class="clickable-row" data-open-row="${e(r.id)}"><td>${e(f["Дата записи"] || "")}<br><small>${e(f["Время записи"] || "")} · ${e(requestDisplayNumber(r))}</small></td><td><b>${e(f["Имя клиента"] || "—")}</b></td><td>${e(f["Компания"] || "—")}</td><td>${phoneLink(f["Телефон"])}</td><td>${e(f["Адрес"] || "—")}</td><td>${e(f["Услуга"] || "—")}</td><td>${payrollNumber(getM2(f))}</td><td>${splitInstallers(f["Монтажники"]).length || "—"}</td><td>${calc ? payrollNumber(calc.rate) : "—"}</td><td>${calc ? payrollMoney(calc.total) : "—"}</td><td><button class="open-btn" data-open="${e(r.id)}">Открыть / редактировать</button></td></tr>`;
   });
   const amount = [...detailsById.values()].reduce((s, d) => s + d.total, 0);
   const m2 = rows.reduce((s, r) => s + getM2(r.fields || {}), 0);
@@ -2926,10 +2955,10 @@ function renderInstallerDetails() {
   els.installerDetailsTitle.textContent = `История работ: ${workerLabel(selectedInstaller)}`;
   els.installerDetailsInfo.textContent = `Найдено объектов: ${rows.length}. Можно искать по клиенту, компании, телефону, адресу, услуге, статусу и м².`;
   if (els.installerDetailsStatJobs) els.installerDetailsStatJobs.textContent = rows.length;
-  if (els.installerDetailsStatM2) els.installerDetailsStatM2.textContent = moneyNumber(m2);
-  if (els.installerDetailsStatAmount) els.installerDetailsStatAmount.textContent = money(amount);
-  if (els.installerDetailsStatRate) els.installerDetailsStatRate.textContent = money(rateAvg);
-  els.installerDetailsBody.innerHTML = detailRows.join("") || '<tr><td colspan="12">По этому монтажнику ничего не найдено</td></tr>';
+  if (els.installerDetailsStatM2) els.installerDetailsStatM2.textContent = payrollNumber(m2);
+  if (els.installerDetailsStatAmount) els.installerDetailsStatAmount.textContent = payrollMoney(amount);
+  if (els.installerDetailsStatRate) els.installerDetailsStatRate.textContent = payrollMoney(rateAvg);
+  els.installerDetailsBody.innerHTML = detailRows.join("") || '<tr><td colspan="11">По этому монтажнику ничего не найдено</td></tr>';
   bindActionButtons();
 }
 function renderTrash() { const arr = records.filter(isTrashRecord).sort(sortByDateDesc); els.trashBody.innerHTML = arr.map((r) => { const f = r.fields || {}; return `<tr class="clickable-row" data-open-row="${e(r.id)}"><td>${e(f["Дата записи"] || "")}<br><small>${e(requestDisplayNumber(r))}</small></td><td><b>${e(f["Имя клиента"] || "—")}</b></td><td>${e(f["Компания"] || "—")}</td><td>${phoneLink(f["Телефон"])}</td><td>${e(f["Услуга"] || "")}</td><td>${e(f["Адрес"] || "")}</td><td>${nl2br(f["Причина отмены"] || lastCancelReason(f) || f["Комментарий администратора"] || "")}</td><td class="status-cell"><span class="status" data-status="${e(f["Статус"] || "")}">${e(f["Статус"] || "—")}</span></td><td><button class="open-btn" data-open="${e(r.id)}">Открыть</button> ${isOnlineBookingRecord(r)?'':`<button class="restore-btn" data-restore="${e(r.id)}">Восстановить</button>`}</td></tr>`; }).join("") || '<tr><td colspan="8">Корзина пустая</td></tr>'; bindActionButtons(); }
@@ -3249,7 +3278,7 @@ function payrollRecordsForReport() {
 }
 function getWorkerRate(settings, worker, crewSize, mode) {
   const size = mode === "one-rate-full" ? 1 : Math.min(Math.max(Number(crewSize) || 1, 1), 5);
-  return num(settings.rates?.[worker]?.[size]);
+  return payrollCeil(num(settings.rates?.[worker]?.[size]));
 }
 function buildPayroll(sourceRows = payrollRecordsForReport(), options = {}) {
   const settings = getPayrollSettings();
@@ -3264,12 +3293,12 @@ function buildPayroll(sourceRows = payrollRecordsForReport(), options = {}) {
     const allNames = splitInstallers(f["Монтажники"]);
     const names = allNames.filter((n) => selected.includes(n));
     if (!names.length) return;
-    const totalM2 = getM2(f);
+    const totalM2 = payrollCeil(getM2(f));
     const crewSize = Math.min(Math.max(allNames.length || names.length || 1, 1), 5);
     names.forEach((name) => {
       const shareM2 = totalM2;
       const rate = getWorkerRate(settings, name, crewSize, mode);
-      const amount = moneyNumber(shareM2 * rate);
+      const amount = payrollCeil(shareM2 * rate);
       const orderBonus = calcOrderBonus(f, name, amount, allNames);
       const item = summary[name] || emptyPayrollSummary(name);
       item.jobs++;
@@ -3278,10 +3307,10 @@ function buildPayroll(sourceRows = payrollRecordsForReport(), options = {}) {
       item.orderBonus += orderBonus;
       if (String(f["Дата записи"] || "") >= String(item.last || "")) item.last = f["Дата записи"] || "";
       summary[name] = item;
-      details.push({ id: r.id, date: f["Дата записи"] || "", time: f["Время записи"] || "", client: f["Имя клиента"] || "", company: f["Компания"] || "", phone: f["Телефон"] || "", address: f["Адрес"] || "", service: f["Услуга"] || "", status: f["Статус"] || "", worker: name, workerFull: workerLabel(name), installers: displayInstallers(allNames.join(", ")), crewSize, totalM2, shareM2, rate, amount, orderBonus, total: moneyNumber(amount + orderBonus) });
+      details.push({ id: r.id, date: f["Дата записи"] || "", time: f["Время записи"] || "", client: f["Имя клиента"] || "", company: f["Компания"] || "", phone: f["Телефон"] || "", address: f["Адрес"] || "", service: f["Услуга"] || "", status: f["Статус"] || "", worker: name, workerFull: workerLabel(name), installers: displayInstallers(allNames.join(", ")), crewSize, totalM2, shareM2, rate, amount, orderBonus, total: payrollCeil(amount + orderBonus) });
     });
   });
-  WORKERS.forEach((w) => { const r = settings.rates?.[w] || {}; summary[w].bonus = num(r.bonus); summary[w].advance = num(r.advance); summary[w].comment = r.comment || ""; summary[w].total = summary[w].amount + summary[w].orderBonus + summary[w].bonus - summary[w].advance; });
+  WORKERS.forEach((w) => { const r = settings.rates?.[w] || {}; summary[w].bonus = payrollCeil(num(r.bonus)); summary[w].advance = payrollCeil(num(r.advance)); summary[w].comment = r.comment || ""; summary[w].m2 = payrollCeil(summary[w].m2); summary[w].amount = payrollCeil(summary[w].amount); summary[w].orderBonus = payrollCeil(summary[w].orderBonus); summary[w].total = payrollCeil(summary[w].amount + summary[w].orderBonus + summary[w].bonus - summary[w].advance); });
   return { summary, details, settings, mode };
 }
 function renderPayrollPreview() {
@@ -3289,8 +3318,8 @@ function renderPayrollPreview() {
   const payroll = buildPayroll();
   const summaryRows = WORKERS.map((w) => payroll.summary[w]).filter((x) => x.jobs || x.bonus || x.advance);
   const total = summaryRows.reduce((s, x) => s + x.total, 0);
-  const summaryHtml = summaryRows.length ? `<h3>Итого к выплате: ${money(total)}</h3><div class="table-mini-wrap"><table class="table-mini"><thead><tr><th>Монтажник</th><th>Объектов</th><th>Полный м²</th><th>Начислено</th><th>Надбавки заказов</th><th>Доплата</th><th>Аванс/удерж.</th><th>Итого</th></tr></thead><tbody>${summaryRows.map((x) => `<tr><td><b>${e(workerLabel(x.worker))}</b></td><td>${x.jobs}</td><td>${moneyNumber(x.m2)}</td><td>${money(x.amount)}</td><td>${money(x.orderBonus)}</td><td>${money(x.bonus)}</td><td>${money(x.advance)}</td><td><b>${money(x.total)}</b></td></tr>`).join("")}</tbody></table></div>` : '<p class="modal-note">По выбранным условиям нет работ для расчёта зарплаты.</p>';
-  const detailsHtml = payroll.details.length ? `<h3>Детализация</h3><div class="table-mini-wrap"><table class="table-mini"><thead><tr><th>Дата</th><th>Заявка</th><th>Клиент</th><th>Компания</th><th>Объект</th><th>Бригада</th><th>Монтажник</th><th>Общий м²</th><th>Ставка</th><th>Базовая оплата</th><th>Надбавка</th><th>Итого</th></tr></thead><tbody>${payroll.details.slice(0, 120).map((d) => `<tr><td>${e(d.date)}</td><td>${e(requestDisplayNumber(d.id))}</td><td>${e(d.client)}</td><td>${e(d.company || "—")}</td><td>${e(d.address)}</td><td>${d.crewSize}</td><td>${e(d.workerFull)}</td><td>${moneyNumber(d.shareM2)}</td><td>${moneyNumber(d.rate)}</td><td>${money(d.amount)}</td><td>${money(d.orderBonus)}</td><td>${money(d.total)}</td></tr>`).join("")}</tbody></table></div>` : "";
+  const summaryHtml = summaryRows.length ? `<h3>Итого к выплате: ${payrollMoney(total)}</h3><div class="table-mini-wrap"><table class="table-mini"><thead><tr><th>Монтажник</th><th>Объектов</th><th>Полный м²</th><th>Начислено</th><th>Надбавки заказов</th><th>Доплата</th><th>Аванс/удерж.</th><th>Итого</th></tr></thead><tbody>${summaryRows.map((x) => `<tr><td><b>${e(workerLabel(x.worker))}</b></td><td>${x.jobs}</td><td>${payrollNumber(x.m2)}</td><td>${payrollMoney(x.amount)}</td><td>${payrollMoney(x.orderBonus)}</td><td>${payrollMoney(x.bonus)}</td><td>${payrollMoney(x.advance)}</td><td><b>${payrollMoney(x.total)}</b></td></tr>`).join("")}</tbody></table></div>` : '<p class="modal-note">По выбранным условиям нет работ для расчёта зарплаты.</p>';
+  const detailsHtml = payroll.details.length ? `<h3>Детализация</h3><div class="table-mini-wrap"><table class="table-mini"><thead><tr><th>Дата</th><th>Заявка</th><th>Клиент</th><th>Компания</th><th>Объект</th><th>Кол-во чел</th><th>Монтажник</th><th>Общий м²</th><th>Ставка</th><th>Базовая оплата</th><th>Надбавка</th><th>Итого</th></tr></thead><tbody>${payroll.details.slice(0, 120).map((d) => `<tr><td>${e(d.date)}</td><td>${e(requestDisplayNumber(d.id))}</td><td>${e(d.client)}</td><td>${e(d.company || "—")}</td><td>${e(d.address)}</td><td>${d.crewSize}</td><td>${e(d.workerFull)}</td><td>${payrollNumber(d.shareM2)}</td><td>${payrollNumber(d.rate)}</td><td>${payrollMoney(d.amount)}</td><td>${payrollMoney(d.orderBonus)}</td><td>${payrollMoney(d.total)}</td></tr>`).join("")}</tbody></table></div>` : "";
   els.reportPreview.innerHTML = summaryHtml + detailsHtml;
 }
 function downloadPayrollReport() {
@@ -3303,9 +3332,9 @@ function downloadPayrollReport() {
 function downloadPayrollCsvReport() {
   const { summary, details, settings, mode } = buildPayroll();
   const summaryRows = WORKERS.map((w) => summary[w]).filter((x) => x.jobs || x.bonus || x.advance);
-  const summaryTable = { title: "Сводка к выплате", headers: ["Сотрудник", "Кратко", "Объектов", "Полный м²", "Начислено", "Надбавки заказов", "Доплата", "Аванс/удержание", "Итого к выплате", "Комментарий"], rows: summaryRows.map((x) => [workerLabel(x.worker), x.worker, x.jobs, moneyNumber(x.m2), moneyNumber(x.amount), moneyNumber(x.orderBonus), moneyNumber(x.bonus), moneyNumber(x.advance), moneyNumber(x.total), x.comment]) };
-  const detailsTable = { title: "Детализация по объектам", headers: ["Дата", "Время", "Заявка", "Клиент", "Компания", "Телефон", "Адрес", "Услуга", "Статус", "Бригада, чел", "Монтажник", "Все монтажники", "Общий м² объекта", "Полный м² каждому", "Ставка по бригаде", "Базовая оплата", "Надбавка заказа", "К выплате за заказ"], rows: details.map((d) => [d.date, d.time, requestDisplayNumber(d.id), d.client, d.company || "", d.phone, d.address, d.service, d.status, d.crewSize, d.workerFull, d.installers, moneyNumber(d.totalM2), moneyNumber(d.shareM2), moneyNumber(d.rate), moneyNumber(d.amount), moneyNumber(d.orderBonus), moneyNumber(d.total)]) };
-  const ratesTable = { title: "Ставки за м²", headers: ["Сотрудник", "1 чел", "2 чел", "3 чел", "4 чел", "5 чел", "Доплата", "Аванс/удержание", "Комментарий"], rows: WORKER_PROFILES.map((w) => { const r = settings.rates[w.key] || {}; return [w.full, r[1], r[2], r[3], r[4], r[5], r.bonus, r.advance, r.comment || ""]; }) };
+  const summaryTable = { title: "Сводка к выплате", headers: ["Сотрудник", "Кратко", "Объектов", "Полный м²", "Начислено", "Надбавки заказов", "Доплата", "Аванс/удержание", "Итого к выплате", "Комментарий"], rows: summaryRows.map((x) => [workerLabel(x.worker), x.worker, x.jobs, payrollCeil(x.m2), payrollCeil(x.amount), payrollCeil(x.orderBonus), payrollCeil(x.bonus), payrollCeil(x.advance), payrollCeil(x.total), x.comment]) };
+  const detailsTable = { title: "Детализация по объектам", headers: ["Дата", "Время", "Заявка", "Клиент", "Компания", "Телефон", "Адрес", "Услуга", "Кол-во чел", "Монтажник", "Все монтажники", "Общий м² объекта", "Полный м² каждому", "Ставка по бригаде", "Базовая оплата", "Надбавка заказа", "К выплате за заказ"], rows: details.map((d) => [d.date, d.time, requestDisplayNumber(d.id), d.client, d.company || "", d.phone, d.address, d.service, d.crewSize, d.workerFull, d.installers, payrollCeil(d.totalM2), payrollCeil(d.shareM2), payrollCeil(d.rate), payrollCeil(d.amount), payrollCeil(d.orderBonus), payrollCeil(d.total)]) };
+  const ratesTable = { title: "Ставки за м²", headers: ["Сотрудник", "1 чел", "2 чел", "3 чел", "4 чел", "5 чел", "Доплата", "Аванс/удержание", "Комментарий"], rows: WORKER_PROFILES.map((w) => { const r = settings.rates[w.key] || {}; return [w.full, payrollCeil(r[1]), payrollCeil(r[2]), payrollCeil(r[3]), payrollCeil(r[4]), payrollCeil(r[5]), payrollCeil(r.bonus), payrollCeil(r.advance), r.comment || ""]; }) };
   const metaTable = { title: "Параметры отчёта", headers: ["Параметр", "Значение"], rows: [["Период", `${els.reportDateFrom.value} — ${els.reportDateTo.value}`], ["Метод расчёта", payrollModeText(mode)], ["Статусы", payrollStatusText(els.payrollStatusMode?.value || settings.statusMode)], ["Создан", dateTimeY()]] };
   const lines = [];
   [metaTable, ratesTable, summaryTable, detailsTable].forEach((tbl) => { lines.push([tbl.title].join(";")); lines.push(tbl.headers.join(";")); tbl.rows.forEach((row) => lines.push(row.map(csvCell).join(";"))); lines.push(""); });
@@ -3336,12 +3365,12 @@ function buildPayrollWorkbookData() {
       phone: String(f["Телефон"] || ""),
       address: String(f["Адрес"] || ""),
       service: String(f["Услуга"] || ""),
-      m2: moneyNumber(getM2(f)),
+      m2: payrollCeil(getM2(f)),
       installers: installers.map(workerLabel).filter(Boolean).join(", "),
       comment: String(f["Комментарий администратора"] || f["Комментарий"] || ""),
       orderBonuses: getOrderBonuses(f),
       orderBonusType: getOrderBonuses(f)[0]?.type || "none",
-      orderBonusValue: getOrderBonuses(f)[0]?.value || 0,
+      orderBonusValue: payrollCeil(getOrderBonuses(f)[0]?.value || 0),
       orderBonusTarget: getOrderBonuses(f)[0]?.target || "all"
     };
   });
@@ -3350,12 +3379,12 @@ function buildPayrollWorkbookData() {
   rows.forEach((r,index) => {
     const f=r.fields||{}, crew=splitInstallers(f["Монтажники"]);
     if (!crew.length) return;
-    const m2=getM2(f);
+    const m2=payrollCeil(getM2(f));
     getOrderBonuses(f).forEach(bonus => {
       crew.filter(worker=>workers.includes(worker)).forEach(worker => {
-        const base=moneyNumber(m2*getWorkerRate(settings,worker,crew.length,mode));
+        const base=payrollCeil(m2*getWorkerRate(settings,worker,crew.length,mode));
         const amount=calcOneOrderBonus(bonus,worker,base,crew);
-        if (amount) bonusRows.push({id:String(r.id||""),worker,workerFull:workerLabel(worker),type:bonus.type,value:bonus.value,amount,orderIndex:index});
+        if (amount) bonusRows.push({id:String(r.id||""),worker,workerFull:workerLabel(worker),type:bonus.type,value:payrollCeil(bonus.value),amount,orderIndex:index});
       });
     });
   });
@@ -3387,11 +3416,11 @@ function buildPayrollSpreadsheetXml(data) {
     <Style ss:ID="SubTitle"><Font ss:FontName="Arial" ss:Size="10" ss:Color="#4B5563"/><Alignment ss:WrapText="1"/></Style>
     <Style ss:ID="Header"><Interior ss:Color="#0B7A75" ss:Pattern="Solid"/><Font ss:FontName="Arial" ss:Size="10" ss:Bold="1" ss:Color="#FFFFFF"/><Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#334155"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders></Style>
     <Style ss:ID="Cell"><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/></Borders><Alignment ss:Vertical="Top" ss:WrapText="1"/></Style>
-    <Style ss:ID="Editable"><Interior ss:Color="#FFF7ED" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#FDBA74"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#FDBA74"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#FDBA74"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#FDBA74"/></Borders><Alignment ss:Vertical="Top" ss:WrapText="1"/></Style>
-    <Style ss:ID="Formula"><Interior ss:Color="#EFF6FF" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#BFDBFE"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#BFDBFE"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#BFDBFE"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#BFDBFE"/></Borders><Alignment ss:Vertical="Top" ss:WrapText="1"/></Style>
+    <Style ss:ID="Editable"><NumberFormat ss:Format="0.00"/><Interior ss:Color="#FFF7ED" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#FDBA74"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#FDBA74"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#FDBA74"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#FDBA74"/></Borders><Alignment ss:Vertical="Top" ss:WrapText="1"/></Style>
+    <Style ss:ID="Formula"><NumberFormat ss:Format="0.00"/><Interior ss:Color="#EFF6FF" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#BFDBFE"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#BFDBFE"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#BFDBFE"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#BFDBFE"/></Borders><Alignment ss:Vertical="Top" ss:WrapText="1"/></Style>
     <Style ss:ID="Money"><NumberFormat ss:Format="# ##0 ₽"/><Alignment ss:Horizontal="Right"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/></Borders></Style>
     <Style ss:ID="Number"><NumberFormat ss:Format="0.00"/><Alignment ss:Horizontal="Right"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/></Borders></Style>
-    <Style ss:ID="Kpi"><Interior ss:Color="#F1F5F9" ss:Pattern="Solid"/><Font ss:FontName="Arial" ss:Bold="1" ss:Size="11"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders></Style>
+    <Style ss:ID="Kpi"><NumberFormat ss:Format="0.00"/><Interior ss:Color="#F1F5F9" ss:Pattern="Solid"/><Font ss:FontName="Arial" ss:Bold="1" ss:Size="11"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders></Style>
     <Style ss:ID="Warn"><Interior ss:Color="#FEF2F2" ss:Pattern="Solid"/><Font ss:FontName="Arial" ss:Color="#991B1B" ss:Bold="1"/><Alignment ss:WrapText="1"/></Style>
   </Styles>`;
   const sheets = [
@@ -3410,22 +3439,21 @@ function buildPayrollRatesSheet(data) {
     const r = data.settings.rates?.[w.key] || {};
     rows.push(xRow([
       xCell(w.key, "Cell"), xCell(w.full, "Cell"),
-      xCell(num(r[1]), "Editable", "Number"), xCell(num(r[2]), "Editable", "Number"), xCell(num(r[3]), "Editable", "Number"), xCell(num(r[4]), "Editable", "Number"), xCell(num(r[5]), "Editable", "Number"),
-      xCell(num(r.bonus), "Editable", "Number"), xCell(num(r.advance), "Editable", "Number"), xCell(r.comment || "", "Editable")
+      xCell(payrollCeil(num(r[1])), "Editable", "Number"), xCell(payrollCeil(num(r[2])), "Editable", "Number"), xCell(payrollCeil(num(r[3])), "Editable", "Number"), xCell(payrollCeil(num(r[4])), "Editable", "Number"), xCell(payrollCeil(num(r[5])), "Editable", "Number"),
+      xCell(payrollCeil(num(r.bonus)), "Editable", "Number"), xCell(payrollCeil(num(r.advance)), "Editable", "Number"), xCell(r.comment || "", "Editable")
     ]));
   });
   return xWorksheet("Ставки", [16, 24, 12, 12, 12, 12, 12, 14, 18, 36], rows, 1);
 }
 function buildPayrollMainSheet(data) {
   const rows = [];
-  rows.push(xRow(["ID", "Дата", "Время", "Статус", "Клиент", "Компания", "Телефон", "Адрес / объект", "Услуга", "Общий м²", "Монтажники", "Кол-во монтажников", "Комментарий", "Первая надбавка: тип", "Размер", "Кому", "Все надбавки заказа"].map((h) => xCell(h, "Header"))));
+  rows.push(xRow(["ID", "Дата", "Время", "Клиент", "Компания", "Телефон", "Адрес / объект", "Услуга", "Общий м²", "Монтажники", "Кол-во чел", "Комментарий", "Первая надбавка: тип", "Размер", "Кому", "Все надбавки заказа"].map((h) => xCell(h, "Header"))));
   for (let i = 0; i < data.maxRows; i++) {
     const r = data.mainRows[i] || {};
     rows.push(xRow([
       xCell(r.id || "", "Editable"),
       xCell(r.date || "", "Editable"),
       xCell(r.time || "", "Editable"),
-      xCell(r.status || "", "Editable"),
       xCell(r.client || "", "Editable"),
       xCell(r.company || "", "Editable"),
       xCell(r.phone || "", "Editable"),
@@ -3441,7 +3469,7 @@ function buildPayrollMainSheet(data) {
       xCell((r.orderBonuses||[]).map(b=>`${b.target==='all'?'Вся бригада':workerLabel(b.target)}: ${b.value}${b.type==='percent'?'%':' ₽'}`).join('; '), "Cell")
     ]));
   }
-  return xWorksheet("Монтажи", [12, 12, 10, 18, 24, 24, 18, 42, 28, 12, 46, 14, 46, 18, 14, 20, 45], rows, 1);
+  return xWorksheet("Монтажи", [12, 12, 10, 24, 24, 18, 42, 28, 12, 46, 14, 46, 18, 14, 20, 45], rows, 1);
 }
 function buildPayrollBonusesSheet(data) {
   const rows=[];
@@ -3451,7 +3479,7 @@ function buildPayrollBonusesSheet(data) {
     if(!b){rows.push(xRow([xCell("", "Editable"),xCell("", "Editable"),xCell("", "Editable"),xCell("", "Editable"),xCell(0,"Editable","Number"),xCell(0,"Editable","Number")]));continue;}
     const key=b.id+"|"+b.worker;
     const employeeRow=data.employeeDataStartRow+b.orderIndex;
-    const formula=b.type==='percent'?`=ROUND('${xlSheet(b.workerFull)}'!R${employeeRow}C14*RC[-1]/100,2)`:null;
+    const formula=b.type==='percent'?`=${payrollExcelUp(`'${xlSheet(b.workerFull)}'!R${employeeRow}C13*RC[-1]/100`)}`:null;
     rows.push(xRow([xCell(key,"Cell"),xCell(b.id,"Cell"),xCell(b.workerFull,"Cell"),xCell(b.type,"Cell"),xCell(b.value,"Editable","Number"), formula?xCell(0,"Formula","Number",formula):xCell(b.amount,"Editable","Number")]));
   }
   return xWorksheet("Надбавки",[45,38,27,17,13,16],rows,1);
@@ -3468,17 +3496,17 @@ function buildPayrollSummarySheet(data) {
     rows.push(xRow([
       xCell(full, "Cell"),
       xCell(0, "Formula", "Number", `=COUNTIF('${sh}'!R${start}C2:R${end}C2,"<>")`),
-      xCell(0, "Formula", "Number", `=SUM('${sh}'!R${start}C12:R${end}C12)`),
+      xCell(0, "Formula", "Number", `=SUM('${sh}'!R${start}C11:R${end}C11)`),
+      xCell(0, "Formula", "Number", `=SUM('${sh}'!R${start}C13:R${end}C13)`),
       xCell(0, "Formula", "Number", `=SUM('${sh}'!R${start}C14:R${end}C14)`),
       xCell(0, "Formula", "Number", `=SUM('${sh}'!R${start}C15:R${end}C15)`),
-      xCell(0, "Formula", "Number", `=SUM('${sh}'!R${start}C16:R${end}C16)`),
       xCell(0, "Formula", "Number", `='Ставки'!R${rateRow}C8`),
       xCell(0, "Formula", "Number", `='Ставки'!R${rateRow}C9`),
-      xCell(0, "Formula", "Number", `=RC[-5]+RC[-4]+RC[-3]+RC[-2]-RC[-1]`),
+      xCell(0, "Formula", "Number", `=${payrollExcelUp("RC[-5]+RC[-4]+RC[-3]+RC[-2]-RC[-1]")}`),
       xCell("", "Formula", "String", `='Ставки'!R${rateRow}C10`)
     ]));
   });
-  rows.push(xRow([xCell("ИТОГО", "Kpi"), xCell(0, "Kpi", "Number", `=SUM(R[-${data.workers.length}]C:R[-1]C)`), xCell(0, "Kpi", "Number", `=SUM('Монтажи'!R${data.mainDataStartRow}C10:R${data.mainDataStartRow+data.maxRows-1}C10)`), xCell(0, "Kpi", "Number", `=SUM(R[-${data.workers.length}]C:R[-1]C)`), xCell(0, "Kpi", "Number", `=SUM(R[-${data.workers.length}]C:R[-1]C)`), xCell(0, "Kpi", "Number", `=SUM(R[-${data.workers.length}]C:R[-1]C)`), xCell(0, "Kpi", "Number", `=SUM(R[-${data.workers.length}]C:R[-1]C)`), xCell(0, "Kpi", "Number", `=SUM(R[-${data.workers.length}]C:R[-1]C)`), xCell(0, "Kpi", "Number", `=SUM(R[-${data.workers.length}]C:R[-1]C)`), xCell("", "Kpi")]));
+  rows.push(xRow([xCell("ИТОГО", "Kpi"), xCell(0, "Kpi", "Number", `=SUM(R[-${data.workers.length}]C:R[-1]C)`), xCell(0, "Kpi", "Number", `=SUM('Монтажи'!R${data.mainDataStartRow}C9:R${data.mainDataStartRow+data.maxRows-1}C9)`), xCell(0, "Kpi", "Number", `=SUM(R[-${data.workers.length}]C:R[-1]C)`), xCell(0, "Kpi", "Number", `=SUM(R[-${data.workers.length}]C:R[-1]C)`), xCell(0, "Kpi", "Number", `=SUM(R[-${data.workers.length}]C:R[-1]C)`), xCell(0, "Kpi", "Number", `=SUM(R[-${data.workers.length}]C:R[-1]C)`), xCell(0, "Kpi", "Number", `=SUM(R[-${data.workers.length}]C:R[-1]C)`), xCell(0, "Kpi", "Number", `=SUM(R[-${data.workers.length}]C:R[-1]C)`), xCell("", "Kpi")]));
   return xWorksheet("Сводка", [28, 12, 14, 16, 18, 20, 14, 18, 18, 32], rows, 1);
 }
 function buildPayrollEmployeeSheet(data, workerKey) {
@@ -3492,22 +3520,22 @@ function buildPayrollEmployeeSheet(data, workerKey) {
   rows.push(xRow(["Объектов", "Полный м²", "Начислено", "Надбавки заказов", "Корректировки", "Доплата", "Аванс", "Итого"].map((h) => xCell(h, "Header"))));
   rows.push(xRow([
     xCell(0, "Formula", "Number", `=COUNTIF(R${start}C2:R${end}C2,"<>")`),
-    xCell(0, "Formula", "Number", `=SUM(R${start}C12:R${end}C12)`),
+    xCell(0, "Formula", "Number", `=SUM(R${start}C11:R${end}C11)`),
+    xCell(0, "Formula", "Number", `=SUM(R${start}C13:R${end}C13)`),
     xCell(0, "Formula", "Number", `=SUM(R${start}C14:R${end}C14)`),
     xCell(0, "Formula", "Number", `=SUM(R${start}C15:R${end}C15)`),
-    xCell(0, "Formula", "Number", `=SUM(R${start}C16:R${end}C16)`),
     xCell(0, "Formula", "Number", `='Ставки'!R${rateRow}C8`),
     xCell(0, "Formula", "Number", `='Ставки'!R${rateRow}C9`),
-    xCell(0, "Formula", "Number", `=RC[-5]+RC[-4]+RC[-3]+RC[-2]-RC[-1]`)
+    xCell(0, "Formula", "Number", `=${payrollExcelUp("RC[-5]+RC[-4]+RC[-3]+RC[-2]-RC[-1]")}`)
   ]));
   rows.push(xRow([xCell("", "Cell")], 6));
-  rows.push(xRow(["№", "ID", "Дата", "Статус", "Клиент", "Компания", "Телефон", "Адрес", "Услуга", "Общий м²", "Бригада", "Полный м²", "Ставка", "Начислено", "Надбавка заказа", "Корректировка", "Итого", "Комментарий"].map((h) => xCell(h, "Header"))));
+  rows.push(xRow(["№", "ID", "Дата", "Клиент", "Компания", "Телефон", "Адрес", "Услуга", "Общий м²", "Кол-во чел", "Полный м²", "Ставка", "Начислено", "Надбавка заказа", "Корректировка", "Итого", "Комментарий"].map((h) => xCell(h, "Header"))));
   for (let i = 0; i < data.maxRows; i++) {
     const mainRow = data.mainDataStartRow + i;
     const test = workerInMainFormula(full, key, mainRow);
-    const rateIndex = `MAX(1,MIN(5,'Монтажи'!R${mainRow}C12))`;
-    const m2Formula = `=IF(${test},'Монтажи'!R${mainRow}C10,"")`;
-    const bonusFormula = `=IF(RC[-13]="","",SUMIF('Надбавки'!R2C1:R${data.maxBonusRows+1}C1,RC[-13]&"|"&"${xlFormulaText(key)}",'Надбавки'!R2C6:R${data.maxBonusRows+1}C6))`;
+    const rateIndex = `MAX(1,MIN(5,'Монтажи'!R${mainRow}C11))`;
+    const m2Formula = `=IF(${test},'Монтажи'!R${mainRow}C9,"")`;
+    const bonusFormula = `=IF(RC[-12]="","",SUMIF('Надбавки'!R2C1:R${data.maxBonusRows+1}C1,RC[-12]&"|"&"${xlFormulaText(key)}",'Надбавки'!R2C6:R${data.maxBonusRows+1}C6))`;
     rows.push(xRow([
       xCell(0, "Formula", "Number", `=IF(RC[1]="","",ROW()-${start - 1})`),
       xCell("", "Formula", "String", `=IF(${test},'Монтажи'!R${mainRow}C1,"")`),
@@ -3517,22 +3545,21 @@ function buildPayrollEmployeeSheet(data, workerKey) {
       xCell("", "Formula", "String", `=IF(${test},'Монтажи'!R${mainRow}C6,"")`),
       xCell("", "Formula", "String", `=IF(${test},'Монтажи'!R${mainRow}C7,"")`),
       xCell("", "Formula", "String", `=IF(${test},'Монтажи'!R${mainRow}C8,"")`),
-      xCell("", "Formula", "String", `=IF(${test},'Монтажи'!R${mainRow}C9,"")`),
-      xCell(0, "Formula", "Number", `=IF(${test},'Монтажи'!R${mainRow}C10,"")`),
-      xCell(0, "Formula", "Number", `=IF(${test},'Монтажи'!R${mainRow}C12,"")`),
+      xCell(0, "Formula", "Number", `=IF(${test},'Монтажи'!R${mainRow}C9,"")`),
+      xCell(0, "Formula", "Number", `=IF(${test},'Монтажи'!R${mainRow}C11,"")`),
       xCell(0, "Formula", "Number", m2Formula),
-      xCell(0, "Formula", "Number", `=IF(RC[-11]="","",INDEX('Ставки'!R2C3:R${WORKERS.length+1}C7,MATCH("${xlFormulaText(full)}",'Ставки'!R2C2:R${WORKERS.length+1}C2,0),${rateIndex}))`),
-      xCell(0, "Formula", "Number", `=IF(RC[-12]="","",RC[-2]*RC[-1])`),
+      xCell(0, "Formula", "Number", `=IF(RC[-10]="","",INDEX('Ставки'!R2C3:R${WORKERS.length+1}C7,MATCH("${xlFormulaText(full)}",'Ставки'!R2C2:R${WORKERS.length+1}C2,0),${rateIndex}))`),
+      xCell(0, "Formula", "Number", `=IF(RC[-11]="","",${payrollExcelUp("RC[-2]*RC[-1]")})`),
       xCell(0, "Formula", "Number", bonusFormula),
       xCell(0, "Editable", "Number"),
-      xCell(0, "Formula", "Number", `=IF(RC[-15]="","",RC[-3]+RC[-2]+RC[-1])`),
+      xCell(0, "Formula", "Number", `=IF(RC[-14]="","",${payrollExcelUp("RC[-3]+RC[-2]+RC[-1]")})`),
       xCell("", "Editable")
     ]));
   }
-  return xWorksheet(full, [8, 12, 12, 16, 24, 24, 18, 42, 28, 12, 10, 12, 12, 14, 16, 16, 14, 16, 32], rows, 5);
+  return xWorksheet(full, [8, 12, 12, 24, 24, 18, 42, 28, 12, 10, 12, 12, 14, 16, 16, 14, 16, 32], rows, 5);
 }
 function workerInMainFormula(full, key, mainRow) {
-  return `OR(ISNUMBER(SEARCH(\"${xlFormulaText(full)}\",'Монтажи'!R${mainRow}C11)),ISNUMBER(SEARCH(\"${xlFormulaText(key)}\",'Монтажи'!R${mainRow}C11)))`;
+  return `OR(ISNUMBER(SEARCH(\"${xlFormulaText(full)}\",'Монтажи'!R${mainRow}C10)),ISNUMBER(SEARCH(\"${xlFormulaText(key)}\",'Монтажи'!R${mainRow}C10)))`;
 }
 function xWorksheet(name, widths, rows, freezeRow = 0) {
   const cols = widths.map((w) => `<Column ss:Width="${Number(w) * 6}"/>`).join("");
@@ -3600,19 +3627,19 @@ function getOrderBonuses(f = {}) {
 function calcOneOrderBonus(bonus, worker, basePay, crew) {
   const {type,value,target} = bonus;
   if (!value || (target !== "all" && canonicalWorker(target) !== worker)) return 0;
-  if (type === "percent") return moneyNumber(basePay * value / 100);
+  if (type === "percent") return payrollCeil(basePay * payrollCeil(value) / 100);
   if (type !== "fixed") return 0;
-  if (target !== "all") return moneyNumber(value);
+  if (target !== "all") return payrollCeil(value);
   const members = Array.isArray(crew) ? crew : [];
   const size = Math.max(members.length || Number(crew) || 1, 1);
-  const cents = Math.round(value * 100);
+  const cents = Math.ceil(value * 100 - 1e-9);
   const centsEach = Math.floor(cents / size);
   const rest = cents - centsEach * size;
   const index = Math.max(members.indexOf(worker), 0);
   return (centsEach + (index < rest ? 1 : 0)) / 100;
 }
 function calcOrderBonus(f,worker,basePay,crew) {
-  return moneyNumber(getOrderBonuses(f).reduce((sum,b)=>sum+calcOneOrderBonus(b,worker,basePay,crew),0));
+  return payrollCeil(getOrderBonuses(f).reduce((sum,b)=>sum+calcOneOrderBonus(b,worker,basePay,crew),0));
 }
 function selectedBonusInstallers() {return [...document.querySelectorAll('[name="installer"]:checked')].map(x=>x.value);}
 function setOrderBonusRows(rows) {
@@ -3692,6 +3719,12 @@ function renderOrderBonusPreview() {
 
 function num(value) { return Number(String(value || 0).replace(",", ".")) || 0; }
 function moneyNumber(value) { return Math.round((Number(value) || 0) * 100) / 100; }
+// Отчёт по зарплате: только в большую сторону до двух знаков после запятой.
+function payrollCeil(value) { const n = Number(value); return Number.isFinite(n) ? Math.ceil(n * 100 - 1e-9) / 100 : 0; }
+function payrollNumber(value) { return payrollCeil(value).toLocaleString("ru-RU", {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function payrollMoney(value) { return payrollNumber(value) + " ₽"; }
+function payrollExcelUp(expr) { return `-INT(-(${expr})*100)/100`; }
+
 function money(value) { return moneyNumber(value).toLocaleString("ru-RU") + " ₽"; }
 function norm(value) { return String(value || "").toLowerCase().replace(/ё/g, "е").trim(); }
 function fieldText(value) {
@@ -4963,9 +4996,10 @@ async function createCalendarLead(id) {
 
 
 /* v24: закреплённая панель, глобальный поиск и карточка клиента */
-function clientKeyFromFields(f = {}) {
+function clientKeyFromFields(f = {}, recordId = "") {
   const phone = phoneKey(f["Телефон"] || "");
   if (phone && phone.length >= 5) return "phone:" + phone;
+  if (recordId) return "no-phone-request:" + recordId;
   const name = norm(f["Имя клиента"] || "");
   const company = norm(f["Компания"] || "");
   return "name:" + [name, company].filter(Boolean).join("|");
@@ -4973,7 +5007,7 @@ function clientKeyFromFields(f = {}) {
 
 function clientRecordsByKey(key) {
   if (!key) return [];
-  return records.filter((r) => clientKeyFromFields(r.fields || {}) === key).sort(sortByDateDesc);
+  return records.filter((r) => clientKeyFromFields(r.fields || {}, r.id) === key).sort(sortByDateDesc);
 }
 
 function clientSummaryFromRows(rows) {
@@ -5063,7 +5097,7 @@ function renderGlobalSearch(allowOpen = true) {
     const hay = norm([r.id, f["Имя клиента"], f["Компания"], f["Телефон"], f["Услуга"], f["Адрес"], f["Статус"], f["Монтажники"], f["Комментарий клиента"], f["Комментарий администратора"]].join(" "));
     if (hay.includes(q)) {
       items.push({ type: "Заявка", title: `${requestDisplayNumber(r)} — ${f["Имя клиента"] || "Без имени"}`, sub: [f["Компания"], f["Телефон"], f["Услуга"], f["Адрес"], f["Статус"]].filter(Boolean).join(" · "), action: "open", id: r.id });
-      const ck = clientKeyFromFields(f);
+      const ck = clientKeyFromFields(f, r.id);
       if (ck && !seenClients.has(ck)) {
         seenClients.add(ck);
         items.push({ type: "Клиент", title: f["Имя клиента"] || f["Компания"] || f["Телефон"] || "Клиент", sub: [f["Компания"], f["Телефон"], "карточка клиента"].filter(Boolean).join(" · "), action: "client", id: ck });
