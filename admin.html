@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="СОЛНЦАНЕТ" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="assets/admin.css?v=order-payroll-bonus-20261201-v1" />
+  <link rel="stylesheet" href="assets/admin.css?v=multi-payroll-bonus-20261201-v2" />
 
   <script>
     (function(){
@@ -469,15 +469,12 @@
         <label class="wide">Адрес<input id="editAddress" /></label>
         <label class="wide">Комментарий администратора<textarea id="editAdminComment"></textarea></label>
       </div>
-      <fieldset><legend>Монтажники</legend><label><input type="checkbox" name="installer" value="Никита П" /> Пахнев Никита</label><label><input type="checkbox" name="installer" value="Андрей Ш" /> Шолохов Андрей</label><label><input type="checkbox" name="installer" value="Никита К" /> Кислов Никита</label><label><input type="checkbox" name="installer" value="Дмитрий П" /> Петухов Дмитрий</label><label><input type="checkbox" name="installer" value="Роман З" /> Зинченко Роман</label></fieldset>
+      <fieldset><legend>Монтажники</legend><label><input type="checkbox" name="installer" value="Никита П" /> Пахнев Никита</label><label><input type="checkbox" name="installer" value="Андрей Ш" /> Шолохов Андрей</label><label><input type="checkbox" name="installer" value="Никита К" /> Кислов Никита</label><label><input type="checkbox" name="installer" value="Дмитрий П" /> Петухов Дмитрий</label><label><input type="checkbox" name="installer" value="Роман З" /> Зинченко Роман</label><label><input type="checkbox" name="installer" value="Сергей Н" /> Никулин Сергей</label></fieldset>
       <section id="requestPayrollBonus" class="request-payroll-bonus">
         <div class="section-head compact-section-head"><h3>Надбавка к зарплате за заказ</h3></div>
-        <div class="dialog-grid">
-          <label>Тип надбавки<select id="editOrderBonusType"><option value="none">Без надбавки</option><option value="percent">Процент, %</option><option value="fixed">Фиксированная сумма, ₽</option></select></label>
-          <label id="editOrderBonusValueLabel" hidden>Размер надбавки<input id="editOrderBonusValue" type="number" min="0" max="10000000" step="0.01" value="0" disabled /></label>
-          <label id="editOrderBonusTargetLabel" hidden>Кому начислить<select id="editOrderBonusTarget" disabled><option value="all">Всей бригаде</option></select></label>
-        </div>
-        <p id="editOrderBonusHelp" class="payroll-bonus-help">Общий м² заказа остаётся неизменным. Надбавка добавляется к зарплате, а не к стоимости заказа.</p>
+        <div id="editOrderBonusRows" class="order-bonus-rows" aria-label="Надбавки монтажникам"></div>
+        <button id="editOrderBonusAddBtn" class="ghost-small order-bonus-add" type="button">+ Добавить надбавку</button>
+        <p id="editOrderBonusHelp" class="payroll-bonus-help">Каждому сотруднику можно назначить свою надбавку в рублях или процентах. Кнопка «+» добавляет отдельную строку. Общий объём м² не делится.</p>
         <div id="editOrderBonusPreview" class="payroll-bonus-preview" aria-live="polite"></div>
       </section>
       <details class="files-box crm-accordion" id="requestFilesDetails" open><summary>Файлы этой заявки</summary><div class="request-file-upload"><input id="requestFileInput" type="file" multiple /><button id="requestUploadBtn" type="button">Загрузить</button><button id="requestFilesRefreshBtn" type="button" class="ghost-small">Обновить список</button><button id="requestCreateForFilesBtn" type="button" class="request-create-files-btn" hidden>Создать заявку и перейти к файлам</button></div><div id="requestFilesBox" class="request-files-box"></div><div id="requestR2FilesBox" class="request-r2-files"></div></details>
@@ -595,7 +592,7 @@
         <label>Статус<select id="reportStatus"><option value="">Все статусы</option><option>Новая заявка</option><option>Связались</option><option>Замер</option><option>Согласовано</option><option>В работе</option><option>Выполнено</option><option>Оплачено</option><option>Отказ</option><option>Отменена</option></select></label>
         <label>Формат<select id="reportFormat"><option value="xls">Excel: монтажи + сводка + сотрудники</option><option value="csv">CSV</option></select></label>
       </div>
-      <fieldset id="reportInstallersFieldset"><legend>Монтажники</legend><label><input type="checkbox" id="reportAllInstallers" checked /> Все монтажники</label><label><input type="checkbox" name="reportInstaller" value="Никита П" /> Пахнев Никита</label><label><input type="checkbox" name="reportInstaller" value="Андрей Ш" /> Шолохов Андрей</label><label><input type="checkbox" name="reportInstaller" value="Никита К" /> Кислов Никита</label><label><input type="checkbox" name="reportInstaller" value="Дмитрий П" /> Петухов Дмитрий</label><label><input type="checkbox" name="reportInstaller" value="Роман З" /> Зинченко Роман</label></fieldset>
+      <fieldset id="reportInstallersFieldset"><legend>Монтажники</legend><label><input type="checkbox" id="reportAllInstallers" checked /> Все монтажники</label><label><input type="checkbox" name="reportInstaller" value="Никита П" /> Пахнев Никита</label><label><input type="checkbox" name="reportInstaller" value="Андрей Ш" /> Шолохов Андрей</label><label><input type="checkbox" name="reportInstaller" value="Никита К" /> Кислов Никита</label><label><input type="checkbox" name="reportInstaller" value="Дмитрий П" /> Петухов Дмитрий</label><label><input type="checkbox" name="reportInstaller" value="Роман З" /> Зинченко Роман</label><label><input type="checkbox" name="reportInstaller" value="Сергей Н" /> Никулин Сергей</label></fieldset>
 
       <section id="payrollOptions" class="payroll-options" style="display:none">
         <h3>Расчёт зарплаты монтажников</h3>
@@ -626,7 +623,7 @@
   </dialog>
 
   <script src="assets/ekb-streets.js?v=20260902-client-suggest-fix-v1"></script>
-  <script src="assets/admin.js?v=order-payroll-bonus-20261201-v1"></script>
+  <script src="assets/admin.js?v=multi-payroll-bonus-20261201-v2"></script>
   <script src="assets/pwa.js?v=20260902-client-suggest-fix-v1"></script>
 </body>
 </html>

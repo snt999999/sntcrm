@@ -868,6 +868,20 @@ return {onRequestPost, onRequest};
 
 __modules['functions/create-zayavka.js']=(()=>{
 'use strict';
+function validateAndNormalizeBonuses(raw) {
+  const allowedTargets=new Set(['all','Никита П','Андрей Ш','Никита К','Дмитрий П','Роман З','Сергей Н']);
+  if(typeof raw!=='string' || raw.length>12000)throw Object.assign(new Error('Некорректный список надбавок'),{status:400});
+  let items;try{items=JSON.parse(raw)}catch{throw Object.assign(new Error('Некорректный список надбавок'),{status:400});}
+  if(!Array.isArray(items)||items.length>30)throw Object.assign(new Error('Допустимо не более 30 надбавок в одной заявке'),{status:400});
+  const normalized=items.map((item,index)=>{
+    const type=String(item?.type||''),target=String(item?.target||''),value=Number(item?.value);
+    if(!['fixed','percent'].includes(type)||!allowedTargets.has(target)||!Number.isFinite(value)||value<=0||value>(type==='percent'?1000:10000000))
+      throw Object.assign(new Error('Проверьте тип, получателя и размер надбавки №'+(index+1)),{status:400});
+    return {type,target,value:Math.round(value*100)/100};
+  });
+  return JSON.stringify(normalized);
+}
+
 const JSON_HEADERS = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
 function json(body, status = 200) { return new Response(JSON.stringify(body, null, 2), { status, headers: JSON_HEADERS }); }
 function parseJson(text) { try { return JSON.parse(text); } catch (_) { return text; } }
@@ -934,8 +948,10 @@ async function onRequestPost(context) {
   const bonusType = String(fields["Надбавка тип"] || 'none');
   const bonusValue = Number(String(fields["Надбавка размер"] || 0).replace(',', '.'));
   const bonusTarget = String(fields["Надбавка получатель"] || 'all');
-  if (!["none", "percent", "fixed"].includes(bonusType) || !Number.isFinite(bonusValue) || bonusValue < 0 || (bonusType !== 'none' && (bonusValue <= 0 || bonusValue > (bonusType === 'percent' ? 1000 : 10000000))) || (bonusTarget !== 'all' && !["Никита П","Андрей Ш","Никита К","Дмитрий П","Роман З"].includes(bonusTarget))) return json({ok:false,error:'Проверьте размер и получателя надбавки.'},400);
-  if (["BebelyaNP", "BebelyaPD", "BebelyaSA"].includes(String(request.headers.get('x-admin-password') || '').trim()) && bonusType !== 'none') return json({ok:false,error:'Изменять зарплатные надбавки могут только руководители.'},403);
+  if (!["none", "percent", "fixed"].includes(bonusType) || !Number.isFinite(bonusValue) || bonusValue < 0 || (bonusType !== 'none' && (bonusValue <= 0 || bonusValue > (bonusType === 'percent' ? 1000 : 10000000))) || (bonusTarget !== 'all' && !["Никита П","Андрей Ш","Никита К","Дмитрий П","Роман З","Сергей Н"].includes(bonusTarget))) return json({ok:false,error:'Проверьте размер и получателя надбавки.'},400);
+  try { if (Object.prototype.hasOwnProperty.call(fields,'Надбавки заказов')) fields['Надбавки заказов']=validateAndNormalizeBonuses(fields['Надбавки заказов']); }
+  catch(error) { return json({ok:false,error:error.message},400); }
+  if (["BebelyaNP", "BebelyaPD", "BebelyaSA"].includes(String(request.headers.get('x-admin-password') || '').trim()) && (bonusType !== 'none' || (fields['Надбавки заказов'] && fields['Надбавки заказов'] !== '[]'))) return json({ok:false,error:'Изменять зарплатные надбавки могут только руководители.'},403);
   try {
     const client = await upsertClient(env, fields);
     const payload = fieldsToZayavkaPayload(fields, {});
@@ -2367,6 +2383,20 @@ return {onRequest};
 
 __modules['functions/update-zayavka.js']=(()=>{
 'use strict';
+function validateAndNormalizeBonuses(raw) {
+  const allowedTargets=new Set(['all','Никита П','Андрей Ш','Никита К','Дмитрий П','Роман З','Сергей Н']);
+  if(typeof raw!=='string' || raw.length>12000)throw Object.assign(new Error('Некорректный список надбавок'),{status:400});
+  let items;try{items=JSON.parse(raw)}catch{throw Object.assign(new Error('Некорректный список надбавок'),{status:400});}
+  if(!Array.isArray(items)||items.length>30)throw Object.assign(new Error('Допустимо не более 30 надбавок в одной заявке'),{status:400});
+  const normalized=items.map((item,index)=>{
+    const type=String(item?.type||''),target=String(item?.target||''),value=Number(item?.value);
+    if(!['fixed','percent'].includes(type)||!allowedTargets.has(target)||!Number.isFinite(value)||value<=0||value>(type==='percent'?1000:10000000))
+      throw Object.assign(new Error('Проверьте тип, получателя и размер надбавки №'+(index+1)),{status:400});
+    return {type,target,value:Math.round(value*100)/100};
+  });
+  return JSON.stringify(normalized);
+}
+
 const JSON_HEADERS = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
 function json(body, status = 200) { return new Response(JSON.stringify(body, null, 2), { status, headers: JSON_HEADERS }); }
 function parseJson(text) { try { return JSON.parse(text); } catch (_) { return text; } }
@@ -2582,15 +2612,19 @@ async function onRequestPost(context) {
       if (requested.__moveToTrash || changed.length) return json({ ok: false, error: "Для изменения статуса, даты, времени и отмены онлайн-записи используйте действия «Подтвердить / Предложить / Отказать» в блоке «Онлайн-заявки»." }, 409);
     }
     const oldFields = fieldsFromZayavka(existing);
-    const bonusKeys = ["Надбавка тип", "Надбавка размер", "Надбавка получатель"];
+    const bonusKeys = ["Надбавка тип", "Надбавка размер", "Надбавка получатель", "Надбавки заказов"];
     if (isStaffPassword(auth.password) && bonusKeys.some(k => Object.prototype.hasOwnProperty.call(requested,k) && String(requested[k] ?? '') !== String(oldFields[k] ?? (k === "Надбавка тип" ? "none" : k === "Надбавка размер" ? "0" : "all")))) {
       return json({ ok:false, error:"Изменять зарплатные надбавки могут только руководители." },403);
     }
     if (!isStaffPassword(auth.password) && bonusKeys.some(k => Object.prototype.hasOwnProperty.call(requested,k))) {
       const bonusType = String(requested["Надбавка тип"] ?? oldFields["Надбавка тип"] ?? "none");
       const bonusVal = Number(String(requested["Надбавка размер"] ?? oldFields["Надбавка размер"] ?? 0).replace(',', '.'));
-      if (!["none","percent","fixed"].includes(bonusType) || !Number.isFinite(bonusVal) || bonusVal < 0 || (bonusType !== 'none' && (bonusVal <= 0 || bonusVal > (bonusType === 'percent' ? 1000 : 10000000))) || !['all','Никита П','Андрей Ш','Никита К','Дмитрий П','Роман З'].includes(String(requested["Надбавка получатель"] ?? oldFields["Надбавка получатель"] ?? 'all')))
+      if (!["none","percent","fixed"].includes(bonusType) || !Number.isFinite(bonusVal) || bonusVal < 0 || (bonusType !== 'none' && (bonusVal <= 0 || bonusVal > (bonusType === 'percent' ? 1000 : 10000000))) || !['all','Никита П','Андрей Ш','Никита К','Дмитрий П','Роман З','Сергей Н'].includes(String(requested["Надбавка получатель"] ?? oldFields["Надбавка получатель"] ?? 'all')))
         return json({ok:false,error:"Некорректный тип или размер надбавки."},400);
+      if (Object.prototype.hasOwnProperty.call(requested,'Надбавки заказов')) {
+        try { requested['Надбавки заказов']=validateAndNormalizeBonuses(requested['Надбавки заказов']); }
+        catch(error) { return json({ok:false,error:error.message},400); }
+      }
     }
     const clientFields = { ...oldFields, ...requested };
     let client = existing.clients || null;

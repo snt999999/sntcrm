@@ -23,7 +23,8 @@ const WORKER_PROFILES = [
   { key: "Андрей Ш", full: "Шолохов Андрей", aliases: ["Андрей Ш", "Шолохов Андрей", "Шолохов"], defaultRates: { 1: 500, 2: 300, 3: 250, 4: 250, 5: 250 } },
   { key: "Дмитрий П", full: "Петухов Дмитрий", aliases: ["Дмитрий П", "Петухов Дмитрий", "Петухов"], defaultRates: { 1: 400, 2: 200, 3: 200, 4: 200, 5: 200 } },
   { key: "Роман З", full: "Зинченко Роман", aliases: ["Роман З", "Зинченко Роман", "Зинченко"], defaultRates: { 1: 400, 2: 200, 3: 200, 4: 200, 5: 200 } },
-  { key: "Никита К", full: "Кислов Никита", aliases: ["Никита К", "Кислов Никита", "Кислов"], defaultRates: { 1: 500, 2: 250, 3: 200, 4: 200, 5: 200 } }
+  { key: "Никита К", full: "Кислов Никита", aliases: ["Никита К", "Кислов Никита", "Кислов"], defaultRates: { 1: 500, 2: 250, 3: 200, 4: 200, 5: 200 } },
+  { key: "Сергей Н", full: "Никулин Сергей", aliases: ["Сергей Н", "Никулин Сергей", "Никулин"], defaultRates: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } }
 ];
 const WORKERS = WORKER_PROFILES.map((w) => w.key);
 const WORKER_BY_KEY = Object.fromEntries(WORKER_PROFILES.map((w) => [w.key, w]));
@@ -277,7 +278,7 @@ let contextMenuEl = null;
 const els = {
   sidebar: $("sidebar"), mobileMenuBtn: $("mobileMenuBtn"), sidebarCloseBtn: $("sidebarCloseBtn"), sidebarOverlay: $("sidebarOverlay"),
   loginPanel: $("loginPanel"), appPanel: $("appPanel"), loginForm: $("loginForm"), passwordInput: $("passwordInput"), loginMessage: $("loginMessage"), logoutBtn: $("logoutBtn"), refreshBtn: $("refreshBtn"), listBtn: $("listBtn"), calendarBtn: $("calendarBtn"), listView: $("listView"), calendarView: $("calendarView"), requestsBody: $("requestsBody"), calendarGrid: $("calendarGrid"), monthTitle: $("monthTitle"), calendarMonthSummary: $("calendarMonthSummary"), calendarTodayBtn: $("calendarTodayBtn"), calendarCreateDayBtn: $("calendarCreateDayBtn"), calendarDayAgenda: $("calendarDayAgenda"), calendarSelectedDateTitle: $("calendarSelectedDateTitle"), calendarSelectedDateSummary: $("calendarSelectedDateSummary"), calendarSelectedEvents: $("calendarSelectedEvents"), prevMonth: $("prevMonth"), nextMonth: $("nextMonth"), searchInput: $("searchInput"), statusFilter: $("statusFilter"), installerFilter: $("installerFilter"), dateFrom: $("dateFrom"), dateTo: $("dateTo"), clearFiltersBtn: $("clearFiltersBtn"), message: $("message"), statTotal: $("statTotal"), statNew: $("statNew"), statToday: $("statToday"), statWork: $("statWork"), statVolume: $("statVolume"), statFiltered: $("statFiltered"), bulkToolbar: $("bulkToolbar"), bulkSelectedCount: $("bulkSelectedCount"), bulkSelectAll: $("bulkSelectAll"), bulkDeleteBtn: $("bulkDeleteBtn"), bulkStatusSelect: $("bulkStatusSelect"), bulkApplyStatusBtn: $("bulkApplyStatusBtn"), bulkInstallerSelect: $("bulkInstallerSelect"), bulkApplyInstallerBtn: $("bulkApplyInstallerBtn"), bulkExportBtn: $("bulkExportBtn"),
-  dialog: $("requestDialog"), dialogTitle: $("dialogTitle"), requestFormError: $("requestFormError"), copyRequestTopBtn: $("copyRequestTopBtn"), editRequestTopBtn: $("editRequestTopBtn"), editClientTopBtn: $("editClientTopBtn"), editClientBox: $("editClientBox"), editRequestBox: $("editRequestBox"), editName: $("editName"), editPhone: $("editPhone"), editClientSuggestions: $("editClientSuggestions"), editClientHint: $("editClientHint"), editDate: $("editDate"), editTime: $("editTime"), editStatus: $("editStatus"), editPaymentStatus: $("editPaymentStatus"), editPaymentMethod: $("editPaymentMethod"), editPaymentMethodLabel: $("editPaymentMethodLabel"), editM2: $("editM2"), editOrderBonusType: $("editOrderBonusType"), editOrderBonusValue: $("editOrderBonusValue"), editOrderBonusTarget: $("editOrderBonusTarget"), editOrderBonusValueLabel: $("editOrderBonusValueLabel"), editOrderBonusTargetLabel: $("editOrderBonusTargetLabel"), editOrderBonusHelp: $("editOrderBonusHelp"), editOrderBonusPreview: $("editOrderBonusPreview"), requestPayrollBonus: $("requestPayrollBonus"), editResponsible: $("editResponsible"), editCompany: $("editCompany"), editDirection: $("editDirection"), editAutoFields: $("editAutoFields"), editAuto: $("editAuto"), editFilm: $("editFilm"), editAutoServices: $("editAutoServices"), editAddServiceBtn: $("editAddServiceBtn"), editAutoTotal: $("editAutoTotal"), editService: $("editService"), editAddress: $("editAddress"), editAdminComment: $("editAdminComment"), saveRequestBtn: $("saveRequestBtn"), cancelRequestBtn: $("cancelRequestBtn"), cancelReason: $("cancelReason"), requestHistoryBox: $("requestHistoryBox"), requestAutosaveStatus: $("requestAutosaveStatus"), requestCommentsBox: $("requestCommentsBox"), requestCommentText: $("requestCommentText"), addRequestCommentBtn: $("addRequestCommentBtn"), activityBody: $("activityBody"), requestGoogleCalendarBox: $("requestGoogleCalendarBox"), requestGoogleCreateBtn: $("requestGoogleCreateBtn"), requestGoogleOpenLink: $("requestGoogleOpenLink"), requestGoogleStatus: $("requestGoogleStatus"), exportBtn: $("exportBtn"),
+  dialog: $("requestDialog"), dialogTitle: $("dialogTitle"), requestFormError: $("requestFormError"), copyRequestTopBtn: $("copyRequestTopBtn"), editRequestTopBtn: $("editRequestTopBtn"), editClientTopBtn: $("editClientTopBtn"), editClientBox: $("editClientBox"), editRequestBox: $("editRequestBox"), editName: $("editName"), editPhone: $("editPhone"), editClientSuggestions: $("editClientSuggestions"), editClientHint: $("editClientHint"), editDate: $("editDate"), editTime: $("editTime"), editStatus: $("editStatus"), editPaymentStatus: $("editPaymentStatus"), editPaymentMethod: $("editPaymentMethod"), editPaymentMethodLabel: $("editPaymentMethodLabel"), editM2: $("editM2"), editOrderBonusRows: $("editOrderBonusRows"), editOrderBonusAddBtn: $("editOrderBonusAddBtn"), editOrderBonusHelp: $("editOrderBonusHelp"), editOrderBonusPreview: $("editOrderBonusPreview"), requestPayrollBonus: $("requestPayrollBonus"), editResponsible: $("editResponsible"), editCompany: $("editCompany"), editDirection: $("editDirection"), editAutoFields: $("editAutoFields"), editAuto: $("editAuto"), editFilm: $("editFilm"), editAutoServices: $("editAutoServices"), editAddServiceBtn: $("editAddServiceBtn"), editAutoTotal: $("editAutoTotal"), editService: $("editService"), editAddress: $("editAddress"), editAdminComment: $("editAdminComment"), saveRequestBtn: $("saveRequestBtn"), cancelRequestBtn: $("cancelRequestBtn"), cancelReason: $("cancelReason"), requestHistoryBox: $("requestHistoryBox"), requestAutosaveStatus: $("requestAutosaveStatus"), requestCommentsBox: $("requestCommentsBox"), requestCommentText: $("requestCommentText"), addRequestCommentBtn: $("addRequestCommentBtn"), activityBody: $("activityBody"), requestGoogleCalendarBox: $("requestGoogleCalendarBox"), requestGoogleCreateBtn: $("requestGoogleCreateBtn"), requestGoogleOpenLink: $("requestGoogleOpenLink"), requestGoogleStatus: $("requestGoogleStatus"), exportBtn: $("exportBtn"),
   clientsBody: $("clientsBody"), objectsBody: $("objectsBody"), installersBody: $("installersBody"), trashBody: $("trashBody"), historyBody: $("historyBody"), historySearchInput: $("historySearchInput"), clearHistoryLocalBtn: $("clearHistoryLocalBtn"), filesBody: $("filesBody"), filesSearchInput: $("filesSearchInput"), filesTypeFilter: $("filesTypeFilter"),
   quickAddBtn: $("quickAddBtn"), quickAddDialog: $("quickAddDialog"), quickSaveBtn: $("quickSaveBtn"), quickFormError: $("quickFormError"), quickName: $("quickName"), quickCompany: $("quickCompany"), quickPhone: $("quickPhone"), quickClientHint: $("quickClientHint"), quickClientSuggestions: $("quickClientSuggestions"), quickGoogleSync: $("quickGoogleSync"), quickDirection: $("quickDirection"), quickAutoFields: $("quickAutoFields"), quickAuto: $("quickAuto"), quickFilm: $("quickFilm"), quickAutoServices: $("quickAutoServices"), quickAddServiceBtn: $("quickAddServiceBtn"), quickAutoTotal: $("quickAutoTotal"), quickService: $("quickService"), quickServiceLabel: $("quickServiceLabel"), quickM2Label: $("quickM2Label"), quickAddressLabel: $("quickAddressLabel"), editServiceLabel: $("editServiceLabel"), quickDate: $("quickDate"), quickTime: $("quickTime"), quickM2: $("quickM2"), quickAddress: $("quickAddress"), quickComment: $("quickComment"),
   reportDialog: $("reportDialog"), reportTitle: $("reportTitle"), reportDateFrom: $("reportDateFrom"), reportDateTo: $("reportDateTo"), reportStatus: $("reportStatus"), reportFormat: $("reportFormat"), reportAllInstallers: $("reportAllInstallers"), reportInstallersFieldset: $("reportInstallersFieldset"), downloadReportBtn: $("downloadReportBtn"), payrollOptions: $("payrollOptions"), payrollSplitMode: $("payrollSplitMode"), payrollStatusMode: $("payrollStatusMode"), payrollSettingsBody: $("payrollSettingsBody"), savePayrollSettingsBtn: $("savePayrollSettingsBtn"), previewPayrollBtn: $("previewPayrollBtn"), reportPreview: $("reportPreview"),
@@ -292,6 +293,8 @@ const els = {
   clientCardDialog: $("clientCardDialog"), clientCardTitle: $("clientCardTitle"), clientCardSubtitle: $("clientCardSubtitle"), clientCardEditBtn: $("clientCardEditBtn"), clientCardQuickBtn: $("clientCardQuickBtn"), clientCardStatRequests: $("clientCardStatRequests"), clientCardStatM2: $("clientCardStatM2"), clientCardStatDone: $("clientCardStatDone"), clientCardStatLast: $("clientCardStatLast"), clientCardInfo: $("clientCardInfo"), clientCardAddresses: $("clientCardAddresses"), clientCardRequestsBody: $("clientCardRequestsBody"), clientCardFiles: $("clientCardFiles"), clientCardComments: $("clientCardComments")
 };
 
+const MAX_ORDER_BONUS_ROWS = 30;
+let orderBonusRows = [];
 const STAFF_ALLOWED_SECTIONS = new Set(["requests", "calendar", "clients", "objects", "files"]);
 const CALENDAR_CREATE_START_HOUR = 8;
 const CALENDAR_CREATE_END_HOUR = 21;
@@ -360,8 +363,12 @@ function init() {
   if (els.editDirection) els.editDirection.addEventListener("change", updateEditDirectionUI);
   if (els.quickAddServiceBtn) els.quickAddServiceBtn.addEventListener("click", () => addAutoServiceRow("quick"));
   if (els.editAddServiceBtn) els.editAddServiceBtn.addEventListener("click", () => addAutoServiceRow("edit"));
-  [els.editOrderBonusType, els.editOrderBonusTarget].filter(Boolean).forEach(el => el.addEventListener("change", updateOrderBonusUI));
-  if (els.editOrderBonusValue) els.editOrderBonusValue.addEventListener("input", renderOrderBonusPreview);
+  if (els.editOrderBonusAddBtn) els.editOrderBonusAddBtn.addEventListener("click", addOrderBonusRow);
+  if (els.editOrderBonusRows) {
+    els.editOrderBonusRows.addEventListener("input", handleOrderBonusRowInput);
+    els.editOrderBonusRows.addEventListener("change", handleOrderBonusRowInput);
+    els.editOrderBonusRows.addEventListener("click", handleOrderBonusRowClick);
+  }
   if (els.editM2) els.editM2.addEventListener("input", renderOrderBonusPreview);
   document.querySelectorAll('[name="installer"]').forEach(el => el.addEventListener("change", updateOrderBonusUI));
   if (els.topReportsBtn) els.topReportsBtn.addEventListener("click", () => openReport("payroll"));
@@ -1728,14 +1735,7 @@ function openRequest(id) {
   let names = splitInstallers(f["Монтажники"]);
   if (recordDirection(current) === "auto" && !names.length) names = [AUTO_DEFAULT_INSTALLER];
   document.querySelectorAll('[name="installer"]').forEach((c) => c.checked = names.includes(c.value));
-  if (els.editOrderBonusType) els.editOrderBonusType.value = getOrderBonus(f).type;
-  if (els.editOrderBonusValue) els.editOrderBonusValue.value = getOrderBonus(f).value;
-  updateOrderBonusUI();
-  if (els.editOrderBonusTarget) {
-    const target = getOrderBonus(f).target;
-    if ([...els.editOrderBonusTarget.options].some(o => o.value === target)) els.editOrderBonusTarget.value = target;
-  }
-  renderOrderBonusPreview();
+  setOrderBonusRows(getOrderBonuses(f));
   const onlineRecord = Boolean(f["Источник"] === "С сайта" || f["Тип записи"]);
   els.editStatus.disabled = onlineRecord;
   els.editDate.disabled = onlineRecord;
@@ -1869,12 +1869,19 @@ function validateRequestBeforeSave() {
   if (els.editPhone && String(els.editPhone.value || "").trim() && digitsOnly(els.editPhone.value).length < 10) { errors.push("Телефон заполнен не полностью. Укажите номер в формате +7..."); fields.push(els.editPhone); }
   need(els.editDate, "Дата записи");
   need(els.editTime, "Время записи");
-  const bonusType = els.editOrderBonusType?.value || "none";
-  const bonusValue = Number(els.editOrderBonusValue?.value || 0);
-  if (bonusType !== "none" && (!Number.isFinite(bonusValue) || bonusValue <= 0 || bonusValue > (bonusType === "percent" ? 1000 : 10000000))) {
-    errors.push("Укажите надбавку больше нуля (до 1000% или 10 000 000 ₽).");
-    if (els.editOrderBonusValue) fields.push(els.editOrderBonusValue);
-  }
+  const selectedInstallers = [...document.querySelectorAll('[name="installer"]:checked')].map(x => x.value);
+  orderBonusRows.forEach((bonus, i) => {
+    const max = bonus.type === "percent" ? 1000 : 10000000;
+    if (!["percent", "fixed"].includes(bonus.type) || !Number.isFinite(Number(bonus.value)) || Number(bonus.value) <= 0 || Number(bonus.value) > max) {
+      errors.push(`Надбавка №${i + 1}: укажите сумму больше нуля (до 1000% или 10 000 000 ₽).`);
+      fields.push(els.editOrderBonusRows?.querySelector(`[data-bonus-index="${i}"] [data-bonus-field="value"]`));
+    }
+    if (bonus.target !== "all" && !selectedInstallers.includes(bonus.target)) {
+      errors.push(`Надбавка №${i + 1}: получатель не выбран среди монтажников заказа.`);
+      fields.push(els.editOrderBonusRows?.querySelector(`[data-bonus-index="${i}"] [data-bonus-field="target"]`));
+    }
+    if (bonus.target === "all" && !selectedInstallers.length) errors.push(`Надбавка №${i + 1}: сначала выберите монтажников.`);
+  });
   if (els.editPaymentStatus?.value === "Оплачен" && !els.editPaymentMethod?.value) {
     errors.push("Выберите способ оплаты: наличная или безналичная.");
     if (els.editPaymentMethod) fields.push(els.editPaymentMethod);
@@ -1913,12 +1920,16 @@ function currentEditFields() {
     "Адрес": direction === "auto" ? "" : els.editAddress.value.trim(),
     "Комментарий администратора": els.editAdminComment.value.trim(),
     "Монтажники": selectedInstallers.join(", "),
-    "Надбавка тип": els.editOrderBonusType?.value || "none",
-    "Надбавка размер": els.editOrderBonusType?.value === "none" ? "0" : (els.editOrderBonusValue?.value || "0"),
-    "Надбавка получатель": direction === "auto" ? "all" : (els.editOrderBonusTarget?.value || "all"),
     "Авто услуги": JSON.stringify(autoServices),
     "Общая стоимость": String(autoServicesTotal(autoServices))
   };
+  if (hasFullAccess()) {
+    fields["Надбавки заказов"] = JSON.stringify(orderBonusRows.map(b => ({type:b.type, value:Number(b.value), target:b.target})));
+    // Old single-bonus keys are explicitly neutralized when saving the upgraded list.
+    fields["Надбавка тип"] = "none";
+    fields["Надбавка размер"] = "0";
+    fields["Надбавка получатель"] = "all";
+  }
   if (direction === "auto") {
     fields["Авто"] = els.editAuto?.value.trim() || "";
     fields["Пленка"] = els.editFilm?.value.trim() || "";
@@ -2469,11 +2480,8 @@ function resetRequestDialogForCreate(prefill = {}) {
   renderAutoServiceRows("edit", copiedServices || (prefill?.service ? [{ name: prefill.service, price: prefill?.price || "" }] : [{ name: "", material: "", price: "" }]));
   updateEditDirectionUI();
   document.querySelectorAll('[name="installer"]').forEach((c) => c.checked = false);
-  if (els.editOrderBonusType) els.editOrderBonusType.value = "none";
-  if (els.editOrderBonusValue) els.editOrderBonusValue.value = "0";
-  if (els.editOrderBonusTarget) els.editOrderBonusTarget.value = "all";
   if (direction === "auto") document.querySelector('[name="installer"][value="Роман З"]')?.click();
-  updateOrderBonusUI();
+  setOrderBonusRows([]);
   if (els.requestFilesBox) els.requestFilesBox.innerHTML = '<div class="create-before-files-note"><b>Файлы можно добавить после создания заявки</b><span>Нажмите кнопку рядом с загрузкой файлов: «Создать заявку и перейти к файлам». После сохранения заявка откроется уже с активной загрузкой фото, видео, PDF и других файлов.</span></div>';
   if (els.requestHistoryBox) els.requestHistoryBox.innerHTML = '<p class="muted-text">История появится после создания заявки.</p>';
   if (els.requestCommentsBox) els.requestCommentsBox.innerHTML = '<p class="muted-text">Комментарии можно добавлять после создания заявки.</p>';
@@ -3037,9 +3045,14 @@ function autoRecordServices(f) {
   const parsed = parseAutoServices(f["Авто услуги"], f["Общая стоимость"] || f["Стоимость"] || "", f["Услуга"] || "");
   return parsed.filter((x) => String(x.name || x.price || "").trim());
 }
+function autoOrderBonuses(f, base) {
+  const members = splitInstallers(f["Монтажники"]);
+  const crew = members.length ? members : [AUTO_DEFAULT_INSTALLER];
+  return moneyNumber(crew.reduce((sum, worker) => sum + calcOrderBonus(f, worker, worker === AUTO_DEFAULT_INSTALLER ? base : 0, crew), 0));
+}
 function autoRecordPay(f) {
   const base = autoServicesPayTotal(autoRecordServices(f));
-  return moneyNumber(base + calcOrderBonus(f, AUTO_DEFAULT_INSTALLER, base, [AUTO_DEFAULT_INSTALLER]));
+  return moneyNumber(base + autoOrderBonuses(f, base));
 }
 function renderAutoPayrollPreview() {
   const rows = autoReportRows();
@@ -3063,7 +3076,7 @@ function buildAutoPayrollWorkbookData(rows) {
     const services = autoRecordServices(f);
     const orderTotal = num(f["Общая стоимость"] || f["Стоимость"]) || autoServicesTotal(services);
     const basePay = autoServicesPayTotal(services);
-    const orderBonus = calcOrderBonus(f, AUTO_DEFAULT_INSTALLER, basePay, [AUTO_DEFAULT_INSTALLER]);
+    const orderBonus = autoOrderBonuses(f, basePay);
     const payTotal = moneyNumber(basePay + orderBonus);
     return {
       id: String(r.id || ""),
@@ -3078,7 +3091,7 @@ function buildAutoPayrollWorkbookData(rows) {
       servicesText: services.map((s) => `${s.name || "Услуга"}${s.material ? ` (${s.material})` : ""}${s.price ? ` — ${moneyNumber(num(s.price))} ₽` : ""}`).join("; "),
       address: String(f["Адрес"] || ""),
       status: String(f["Статус"] || ""),
-      installer: workerLabel(AUTO_DEFAULT_INSTALLER),
+      installer: displayInstallers(f["Монтажники"] || AUTO_DEFAULT_INSTALLER),
       orderTotal,
       basePay,
       orderBonus,
@@ -3326,13 +3339,28 @@ function buildPayrollWorkbookData() {
       m2: moneyNumber(getM2(f)),
       installers: installers.map(workerLabel).filter(Boolean).join(", "),
       comment: String(f["Комментарий администратора"] || f["Комментарий"] || ""),
-      orderBonusType: getOrderBonus(f).type,
-      orderBonusValue: getOrderBonus(f).value,
-      orderBonusTarget: getOrderBonus(f).target
+      orderBonuses: getOrderBonuses(f),
+      orderBonusType: getOrderBonuses(f)[0]?.type || "none",
+      orderBonusValue: getOrderBonuses(f)[0]?.value || 0,
+      orderBonusTarget: getOrderBonuses(f)[0]?.target || "all"
     };
   });
   const workers = selected.length ? selected : WORKERS;
+  const bonusRows = [];
+  rows.forEach((r,index) => {
+    const f=r.fields||{}, crew=splitInstallers(f["Монтажники"]);
+    if (!crew.length) return;
+    const m2=getM2(f);
+    getOrderBonuses(f).forEach(bonus => {
+      crew.filter(worker=>workers.includes(worker)).forEach(worker => {
+        const base=moneyNumber(m2*getWorkerRate(settings,worker,crew.length,mode));
+        const amount=calcOneOrderBonus(bonus,worker,base,crew);
+        if (amount) bonusRows.push({id:String(r.id||""),worker,workerFull:workerLabel(worker),type:bonus.type,value:bonus.value,amount,orderIndex:index});
+      });
+    });
+  });
   const maxRows = Math.max(mainRows.length + 100, 300);
+  const maxBonusRows = Math.max(bonusRows.length + 30, 100);
   return {
     generatedAt: dateTimeY(),
     from: els.reportDateFrom.value || "",
@@ -3343,6 +3371,8 @@ function buildPayrollWorkbookData() {
     settings,
     workers,
     mainRows,
+    bonusRows,
+    maxBonusRows,
     maxRows,
     mainHeaderRow: 1,
     mainDataStartRow: 2,
@@ -3367,6 +3397,7 @@ function buildPayrollSpreadsheetXml(data) {
   const sheets = [
     buildPayrollRatesSheet(data),
     buildPayrollMainSheet(data),
+    buildPayrollBonusesSheet(data),
     buildPayrollSummarySheet(data),
     ...data.workers.map((w) => buildPayrollEmployeeSheet(data, w))
   ];
@@ -3387,7 +3418,7 @@ function buildPayrollRatesSheet(data) {
 }
 function buildPayrollMainSheet(data) {
   const rows = [];
-  rows.push(xRow(["ID", "Дата", "Время", "Статус", "Клиент", "Компания", "Телефон", "Адрес / объект", "Услуга", "Общий м²", "Монтажники", "Кол-во монтажников", "Комментарий", "Тип надбавки", "Размер", "Кому"].map((h) => xCell(h, "Header"))));
+  rows.push(xRow(["ID", "Дата", "Время", "Статус", "Клиент", "Компания", "Телефон", "Адрес / объект", "Услуга", "Общий м²", "Монтажники", "Кол-во монтажников", "Комментарий", "Первая надбавка: тип", "Размер", "Кому", "Все надбавки заказа"].map((h) => xCell(h, "Header"))));
   for (let i = 0; i < data.maxRows; i++) {
     const r = data.mainRows[i] || {};
     rows.push(xRow([
@@ -3406,10 +3437,24 @@ function buildPayrollMainSheet(data) {
       xCell(r.comment || "", "Editable"),
       xCell(r.orderBonusType || "none", "Editable"),
       xCell(r.orderBonusValue || 0, "Editable", "Number"),
-      xCell(r.orderBonusTarget || "all", "Editable")
+      xCell(r.orderBonusTarget || "all", "Editable"),
+      xCell((r.orderBonuses||[]).map(b=>`${b.target==='all'?'Вся бригада':workerLabel(b.target)}: ${b.value}${b.type==='percent'?'%':' ₽'}`).join('; '), "Cell")
     ]));
   }
-  return xWorksheet("Монтажи", [12, 12, 10, 18, 24, 24, 18, 42, 28, 12, 46, 14, 46, 18, 14, 20], rows, 1);
+  return xWorksheet("Монтажи", [12, 12, 10, 18, 24, 24, 18, 42, 28, 12, 46, 14, 46, 18, 14, 20, 45], rows, 1);
+}
+function buildPayrollBonusesSheet(data) {
+  const rows=[];
+  rows.push(xRow(["Ключ: заявка / сотрудник", "ID заявки", "Сотрудник", "Тип", "Размер", "Начислено, ₽"].map(h=>xCell(h,"Header"))));
+  for(let i=0;i<data.maxBonusRows;i++){
+    const b=data.bonusRows[i];
+    if(!b){rows.push(xRow([xCell("", "Editable"),xCell("", "Editable"),xCell("", "Editable"),xCell("", "Editable"),xCell(0,"Editable","Number"),xCell(0,"Editable","Number")]));continue;}
+    const key=b.id+"|"+b.worker;
+    const employeeRow=data.employeeDataStartRow+b.orderIndex;
+    const formula=b.type==='percent'?`=ROUND('${xlSheet(b.workerFull)}'!R${employeeRow}C14*RC[-1]/100,2)`:null;
+    rows.push(xRow([xCell(key,"Cell"),xCell(b.id,"Cell"),xCell(b.workerFull,"Cell"),xCell(b.type,"Cell"),xCell(b.value,"Editable","Number"), formula?xCell(0,"Formula","Number",formula):xCell(b.amount,"Editable","Number")]));
+  }
+  return xWorksheet("Надбавки",[45,38,27,17,13,16],rows,1);
 }
 function buildPayrollSummarySheet(data) {
   const rows = [];
@@ -3462,9 +3507,7 @@ function buildPayrollEmployeeSheet(data, workerKey) {
     const test = workerInMainFormula(full, key, mainRow);
     const rateIndex = `MAX(1,MIN(5,'Монтажи'!R${mainRow}C12))`;
     const m2Formula = `=IF(${test},'Монтажи'!R${mainRow}C10,"")`;
-    const addBonus = `IF('Монтажи'!R${mainRow}C16="all",IF('Монтажи'!R${mainRow}C12>0,'Монтажи'!R${mainRow}C15/'Монтажи'!R${mainRow}C12,0),IF('Монтажи'!R${mainRow}C16="${xlFormulaText(key)}",'Монтажи'!R${mainRow}C15,0))`;
-    const fixedFormula = `IF('Монтажи'!R${mainRow}C14="fixed",${addBonus},IF('Монтажи'!R${mainRow}C14="percent",IF(OR('Монтажи'!R${mainRow}C16="all",'Монтажи'!R${mainRow}C16="${xlFormulaText(key)}"),RC[-1]*'Монтажи'!R${mainRow}C15/100,0),0))`;
-    const bonusFormula = `=IF(RC[-13]="","",${fixedFormula})`;
+    const bonusFormula = `=IF(RC[-13]="","",SUMIF('Надбавки'!R2C1:R${data.maxBonusRows+1}C1,RC[-13]&"|"&"${xlFormulaText(key)}",'Надбавки'!R2C6:R${data.maxBonusRows+1}C6))`;
     rows.push(xRow([
       xCell(0, "Formula", "Number", `=IF(RC[1]="","",ROW()-${start - 1})`),
       xCell("", "Formula", "String", `=IF(${test},'Монтажи'!R${mainRow}C1,"")`),
@@ -3478,7 +3521,7 @@ function buildPayrollEmployeeSheet(data, workerKey) {
       xCell(0, "Formula", "Number", `=IF(${test},'Монтажи'!R${mainRow}C10,"")`),
       xCell(0, "Formula", "Number", `=IF(${test},'Монтажи'!R${mainRow}C12,"")`),
       xCell(0, "Formula", "Number", m2Formula),
-      xCell(0, "Formula", "Number", `=IF(RC[-11]="","",INDEX('Ставки'!R2C3:R6C7,MATCH("${xlFormulaText(full)}",'Ставки'!R2C2:R6C2,0),${rateIndex}))`),
+      xCell(0, "Formula", "Number", `=IF(RC[-11]="","",INDEX('Ставки'!R2C3:R${WORKERS.length+1}C7,MATCH("${xlFormulaText(full)}",'Ставки'!R2C2:R${WORKERS.length+1}C2,0),${rateIndex}))`),
       xCell(0, "Formula", "Number", `=IF(RC[-12]="","",RC[-2]*RC[-1])`),
       xCell(0, "Formula", "Number", bonusFormula),
       xCell(0, "Editable", "Number"),
@@ -3541,70 +3584,110 @@ function workerLabel(key) { return WORKER_BY_KEY[key]?.full || key || ""; }
 function displayInstallers(value) { return splitInstallers(value).map(workerLabel).join(", "); }
 function splitInstallers(value) { return String(value || "").split(/[,;]+/).map((x) => canonicalWorker(x)).filter(Boolean); }
 function getM2(f) { return Number(String(f["Итоговый м2"] || f["м2"] || 0).replace(",", ".")) || 0; }
-function getOrderBonus(f = {}) {
-  const type = ["percent", "fixed"].includes(String(f["Надбавка тип"] || "")) ? String(f["Надбавка тип"]) : "none";
-  const value = Number(String(f["Надбавка размер"] ?? "0").replace(",", "."));
-  const target = String(f["Надбавка получатель"] || "all");
-  return { type, value: Number.isFinite(value) && value >= 0 ? value : 0, target };
+function getOrderBonuses(f = {}) {
+  // New format takes precedence, including an explicit empty array. Old requests retain their bonus.
+  if (Object.prototype.hasOwnProperty.call(f,"Надбавки заказов")) {
+    let rows = f["Надбавки заказов"];
+    if (typeof rows === "string") { try { rows = JSON.parse(rows); } catch (_) { rows = []; } }
+    if (!Array.isArray(rows)) return [];
+    return rows.filter(x => x && ["fixed", "percent"].includes(x.type)).slice(0,MAX_ORDER_BONUS_ROWS)
+      .map(x => ({type:x.type,value:Number(x.value)||0,target:String(x.target||"all")}));
+  }
+  const type = String(f["Надбавка тип"] || "none");
+  if (!["fixed", "percent"].includes(type)) return [];
+  return [{type, value:Number(String(f["Надбавка размер"]||0).replace(",","."))||0, target:String(f["Надбавка получатель"]||"all")}];
 }
-function calcOrderBonus(f, worker, basePay, crew) {
-  const { type, value, target } = getOrderBonus(f);
-  if (type === "none" || !value || (target !== "all" && canonicalWorker(target) !== worker)) return 0;
+function calcOneOrderBonus(bonus, worker, basePay, crew) {
+  const {type,value,target} = bonus;
+  if (!value || (target !== "all" && canonicalWorker(target) !== worker)) return 0;
   if (type === "percent") return moneyNumber(basePay * value / 100);
+  if (type !== "fixed") return 0;
   if (target !== "all") return moneyNumber(value);
-  // Фиксированную сумму делим по людям точно до копейки; исходные м² не делятся.
   const members = Array.isArray(crew) ? crew : [];
   const size = Math.max(members.length || Number(crew) || 1, 1);
   const cents = Math.round(value * 100);
-  const baseCents = Math.floor(cents / size);
-  const rest = cents - baseCents * size;
+  const centsEach = Math.floor(cents / size);
+  const rest = cents - centsEach * size;
   const index = Math.max(members.indexOf(worker), 0);
-  return (baseCents + (index < rest ? 1 : 0)) / 100;
+  return (centsEach + (index < rest ? 1 : 0)) / 100;
 }
-function updateOrderBonusUI() {
-  if (!els.editOrderBonusType) return;
-  const type = els.editOrderBonusType.value;
-  const show = type !== "none";
-  if (els.editOrderBonusValueLabel) els.editOrderBonusValueLabel.hidden = !show;
-  if (els.editOrderBonusTargetLabel) els.editOrderBonusTargetLabel.hidden = !show || els.editDirection?.value === "auto";
-  if (els.editOrderBonusValue) els.editOrderBonusValue.disabled = !show || !hasFullAccess();
-  if (els.editOrderBonusTarget) {
-    const previous = els.editOrderBonusTarget.value;
-    const selected = [...document.querySelectorAll('[name="installer"]:checked')].map(x => x.value);
-    els.editOrderBonusTarget.innerHTML = '<option value="all">Всей бригаде</option>' + selected.map(w => `<option value="${e(w)}">${e(workerLabel(w))}</option>`).join("");
-    els.editOrderBonusTarget.value = selected.includes(previous) ? previous : "all";
-    els.editOrderBonusTarget.disabled = !show || !hasFullAccess() || els.editDirection?.value === "auto";
-  }
-  if (els.editOrderBonusType) els.editOrderBonusType.disabled = !hasFullAccess();
-  if (els.requestPayrollBonus) els.requestPayrollBonus.hidden = !hasFullAccess();
-  if (els.editOrderBonusHelp) els.editOrderBonusHelp.textContent = type === "percent"
-    ? "Процент рассчитывается от зарплаты каждого выбранного монтажника (объём × его ставка)."
-    : type === "fixed" ? "Фиксированная сумма для всей бригады делится поровну между монтажниками; выбранному сотруднику начисляется полностью."
-    : "Общий объём не делится между монтажниками; зарплата рассчитывается по ставке для численности бригады.";
+function calcOrderBonus(f,worker,basePay,crew) {
+  return moneyNumber(getOrderBonuses(f).reduce((sum,b)=>sum+calcOneOrderBonus(b,worker,basePay,crew),0));
+}
+function selectedBonusInstallers() {return [...document.querySelectorAll('[name="installer"]:checked')].map(x=>x.value);}
+function setOrderBonusRows(rows) {
+  orderBonusRows = (Array.isArray(rows)?rows:[]).slice(0,MAX_ORDER_BONUS_ROWS).map(b=>({...b,value:String(b.value??"")}));
+  updateOrderBonusUI();
+}
+function addOrderBonusRow() {
+  if (!hasFullAccess() || orderBonusRows.length>=MAX_ORDER_BONUS_ROWS) return;
+  orderBonusRows.push({type:"fixed",value:"",target:selectedBonusInstallers()[0]||"all"});
+  renderOrderBonusRows(); renderOrderBonusPreview();
+  els.editOrderBonusRows?.lastElementChild?.querySelector('[data-bonus-field="value"]')?.focus();
+}
+function handleOrderBonusRowInput(event) {
+  const input = event.target.closest('[data-bonus-field]');
+  const row = input?.closest('[data-bonus-index]');
+  if (!row) return;
+  const index = Number(row.dataset.bonusIndex), field=input.dataset.bonusField;
+  if (!orderBonusRows[index] || !["type","value","target"].includes(field)) return;
+  orderBonusRows[index][field] = input.value;
+  if (field==="type" && event.type==="change") renderOrderBonusRows();
   renderOrderBonusPreview();
+}
+function handleOrderBonusRowClick(event) {
+  const button = event.target.closest('[data-remove-bonus]');
+  if (!button || !hasFullAccess()) return;
+  const idx=Number(button.dataset.removeBonus);
+  if (Number.isInteger(idx) && idx>=0 && idx<orderBonusRows.length) {
+    orderBonusRows.splice(idx,1);renderOrderBonusRows();renderOrderBonusPreview();
+  }
+}
+function renderOrderBonusRows() {
+  if (!els.editOrderBonusRows) return;
+  const selected=selectedBonusInstallers();
+  const readOnly=!hasFullAccess();
+  els.editOrderBonusRows.innerHTML=orderBonusRows.length ? orderBonusRows.map((row,i)=>{
+    const validTargets = ['all',...selected];
+    const targets = [['all','Всей бригаде'],...selected.map(w=>[w,workerLabel(w)])];
+    if (!validTargets.includes(row.target)) targets.push([row.target,workerLabel(row.target)+' (не выбран)']);
+    return `<div class="order-bonus-row" data-bonus-index="${i}">
+      <label>Тип надбавки<select data-bonus-field="type" ${readOnly?'disabled':''}>
+        <option value="fixed" ${row.type==='fixed'?'selected':''}>Сумма, ₽</option><option value="percent" ${row.type==='percent'?'selected':''}>Процент, %</option>
+      </select></label>
+      <label>Размер ${row.type==='percent'?'(%)':'(₽)'}<input data-bonus-field="value" type="number" min="0.01" max="${row.type==='percent'?1000:10000000}" step="0.01" value="${e(row.value)}" ${readOnly?'disabled':''} /></label>
+      <label>Кому начислить<select data-bonus-field="target" ${readOnly?'disabled':''}>${targets.map(([key,label])=>`<option value="${e(key)}" ${row.target===key?'selected':''}>${e(label)}</option>`).join('')}</select></label>
+      <button type="button" class="ghost-small order-bonus-remove" data-remove-bonus="${i}" ${readOnly?'disabled':''} aria-label="Удалить надбавку № ${i+1}">Удалить</button>
+    </div>`;
+  }).join(''):'<div class="order-bonus-empty">Надбавок пока нет.</div>';
+  if (els.editOrderBonusAddBtn) els.editOrderBonusAddBtn.disabled=readOnly||orderBonusRows.length>=MAX_ORDER_BONUS_ROWS;
+}
+function updateOrderBonusUI(){
+  if(els.requestPayrollBonus)els.requestPayrollBonus.hidden=!hasFullAccess();
+  renderOrderBonusRows();renderOrderBonusPreview();
 }
 function renderOrderBonusPreview() {
   if (!els.editOrderBonusPreview || !hasFullAccess()) return;
-  const selected = [...document.querySelectorAll('[name="installer"]:checked')].map(x => x.value);
-  if (!selected.length) { els.editOrderBonusPreview.textContent = "Для расчёта выберите монтажников."; return; }
-  const type = els.editOrderBonusType?.value || "none";
-  const value = num(els.editOrderBonusValue?.value);
-  const target = els.editDirection?.value === "auto" ? "all" : (els.editOrderBonusTarget?.value || "all");
-  const f = { "Надбавка тип": type, "Надбавка размер": value, "Надбавка получатель": target };
-  if (els.editDirection?.value === "auto") {
-    const base = autoServicesPayTotal(collectAutoServices("edit"));
-    const bonus = calcOrderBonus(f, "Роман З", base, ["Роман З"]);
-    els.editOrderBonusPreview.textContent = `Авто · оплата по прайсу: ${money(base)} · надбавка: ${money(bonus)} · итого: ${money(base + bonus)}`;
+  const selected=selectedBonusInstallers();
+  if (!selected.length) {els.editOrderBonusPreview.textContent='Для расчёта выберите монтажников.';return;}
+  const f={"Надбавки заказов":JSON.stringify(orderBonusRows)};
+  if (els.editDirection?.value==='auto') {
+    const base=autoServicesPayTotal(collectAutoServices('edit'));
+    const crew=selected;
+    const result=selected.map(w=>{
+      const p=w===AUTO_DEFAULT_INSTALLER?base:0;
+      const add=calcOrderBonus(f,w,p,crew);
+      return `${workerLabel(w)}: ${money(p)} + ${money(add)} = ${money(p+add)}`;
+    });
+    els.editOrderBonusPreview.textContent='Авто · оплата по прайсу: '+money(base)+'. '+result.join('; ');
     return;
   }
-  const m2 = num(els.editM2?.value);
-  const rates = getPayrollSettings();
-  const result = selected.map(w => {
-    const rate = getWorkerRate(rates, w, selected.length, "full-m2-crew-rate");
-    const base = moneyNumber(m2 * rate), bonus = calcOrderBonus(f, w, base, selected);
-    return `${workerLabel(w)}: ${money(base)} + ${money(bonus)} = ${money(base + bonus)}`;
-  });
-  els.editOrderBonusPreview.textContent = `Общий объём: ${moneyNumber(m2)} м². ` + result.join("; ");
+  const m2=num(els.editM2?.value),rates=getPayrollSettings();
+  els.editOrderBonusPreview.textContent=`Общий объём: ${moneyNumber(m2)} м². `+selected.map(w=>{
+    const base=moneyNumber(m2*getWorkerRate(rates,w,selected.length,'full-m2-crew-rate'));
+    const add=calcOrderBonus(f,w,base,selected);
+    return `${workerLabel(w)}: ${money(base)} + ${money(add)} = ${money(base+add)}`;
+  }).join('; ');
 }
 
 function num(value) { return Number(String(value || 0).replace(",", ".")) || 0; }
