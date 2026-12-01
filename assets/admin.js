@@ -277,7 +277,7 @@ let contextMenuEl = null;
 const els = {
   sidebar: $("sidebar"), mobileMenuBtn: $("mobileMenuBtn"), sidebarCloseBtn: $("sidebarCloseBtn"), sidebarOverlay: $("sidebarOverlay"),
   loginPanel: $("loginPanel"), appPanel: $("appPanel"), loginForm: $("loginForm"), passwordInput: $("passwordInput"), loginMessage: $("loginMessage"), logoutBtn: $("logoutBtn"), refreshBtn: $("refreshBtn"), listBtn: $("listBtn"), calendarBtn: $("calendarBtn"), listView: $("listView"), calendarView: $("calendarView"), requestsBody: $("requestsBody"), calendarGrid: $("calendarGrid"), monthTitle: $("monthTitle"), calendarMonthSummary: $("calendarMonthSummary"), calendarTodayBtn: $("calendarTodayBtn"), calendarCreateDayBtn: $("calendarCreateDayBtn"), calendarDayAgenda: $("calendarDayAgenda"), calendarSelectedDateTitle: $("calendarSelectedDateTitle"), calendarSelectedDateSummary: $("calendarSelectedDateSummary"), calendarSelectedEvents: $("calendarSelectedEvents"), prevMonth: $("prevMonth"), nextMonth: $("nextMonth"), searchInput: $("searchInput"), statusFilter: $("statusFilter"), installerFilter: $("installerFilter"), dateFrom: $("dateFrom"), dateTo: $("dateTo"), clearFiltersBtn: $("clearFiltersBtn"), message: $("message"), statTotal: $("statTotal"), statNew: $("statNew"), statToday: $("statToday"), statWork: $("statWork"), statVolume: $("statVolume"), statFiltered: $("statFiltered"), bulkToolbar: $("bulkToolbar"), bulkSelectedCount: $("bulkSelectedCount"), bulkSelectAll: $("bulkSelectAll"), bulkDeleteBtn: $("bulkDeleteBtn"), bulkStatusSelect: $("bulkStatusSelect"), bulkApplyStatusBtn: $("bulkApplyStatusBtn"), bulkInstallerSelect: $("bulkInstallerSelect"), bulkApplyInstallerBtn: $("bulkApplyInstallerBtn"), bulkExportBtn: $("bulkExportBtn"),
-  dialog: $("requestDialog"), dialogTitle: $("dialogTitle"), requestFormError: $("requestFormError"), copyRequestTopBtn: $("copyRequestTopBtn"), editRequestTopBtn: $("editRequestTopBtn"), editClientTopBtn: $("editClientTopBtn"), editClientBox: $("editClientBox"), editRequestBox: $("editRequestBox"), editName: $("editName"), editPhone: $("editPhone"), editClientSuggestions: $("editClientSuggestions"), editClientHint: $("editClientHint"), editDate: $("editDate"), editTime: $("editTime"), editStatus: $("editStatus"), editPaymentStatus: $("editPaymentStatus"), editPaymentMethod: $("editPaymentMethod"), editPaymentMethodLabel: $("editPaymentMethodLabel"), editM2: $("editM2"), editResponsible: $("editResponsible"), editCompany: $("editCompany"), editDirection: $("editDirection"), editAutoFields: $("editAutoFields"), editAuto: $("editAuto"), editFilm: $("editFilm"), editAutoServices: $("editAutoServices"), editAddServiceBtn: $("editAddServiceBtn"), editAutoTotal: $("editAutoTotal"), editService: $("editService"), editAddress: $("editAddress"), editAdminComment: $("editAdminComment"), saveRequestBtn: $("saveRequestBtn"), cancelRequestBtn: $("cancelRequestBtn"), cancelReason: $("cancelReason"), requestHistoryBox: $("requestHistoryBox"), requestAutosaveStatus: $("requestAutosaveStatus"), requestCommentsBox: $("requestCommentsBox"), requestCommentText: $("requestCommentText"), addRequestCommentBtn: $("addRequestCommentBtn"), activityBody: $("activityBody"), requestGoogleCalendarBox: $("requestGoogleCalendarBox"), requestGoogleCreateBtn: $("requestGoogleCreateBtn"), requestGoogleOpenLink: $("requestGoogleOpenLink"), requestGoogleStatus: $("requestGoogleStatus"), exportBtn: $("exportBtn"),
+  dialog: $("requestDialog"), dialogTitle: $("dialogTitle"), requestFormError: $("requestFormError"), copyRequestTopBtn: $("copyRequestTopBtn"), editRequestTopBtn: $("editRequestTopBtn"), editClientTopBtn: $("editClientTopBtn"), editClientBox: $("editClientBox"), editRequestBox: $("editRequestBox"), editName: $("editName"), editPhone: $("editPhone"), editClientSuggestions: $("editClientSuggestions"), editClientHint: $("editClientHint"), editDate: $("editDate"), editTime: $("editTime"), editStatus: $("editStatus"), editPaymentStatus: $("editPaymentStatus"), editPaymentMethod: $("editPaymentMethod"), editPaymentMethodLabel: $("editPaymentMethodLabel"), editM2: $("editM2"), editOrderBonusType: $("editOrderBonusType"), editOrderBonusValue: $("editOrderBonusValue"), editOrderBonusTarget: $("editOrderBonusTarget"), editOrderBonusValueLabel: $("editOrderBonusValueLabel"), editOrderBonusTargetLabel: $("editOrderBonusTargetLabel"), editOrderBonusHelp: $("editOrderBonusHelp"), editOrderBonusPreview: $("editOrderBonusPreview"), requestPayrollBonus: $("requestPayrollBonus"), editResponsible: $("editResponsible"), editCompany: $("editCompany"), editDirection: $("editDirection"), editAutoFields: $("editAutoFields"), editAuto: $("editAuto"), editFilm: $("editFilm"), editAutoServices: $("editAutoServices"), editAddServiceBtn: $("editAddServiceBtn"), editAutoTotal: $("editAutoTotal"), editService: $("editService"), editAddress: $("editAddress"), editAdminComment: $("editAdminComment"), saveRequestBtn: $("saveRequestBtn"), cancelRequestBtn: $("cancelRequestBtn"), cancelReason: $("cancelReason"), requestHistoryBox: $("requestHistoryBox"), requestAutosaveStatus: $("requestAutosaveStatus"), requestCommentsBox: $("requestCommentsBox"), requestCommentText: $("requestCommentText"), addRequestCommentBtn: $("addRequestCommentBtn"), activityBody: $("activityBody"), requestGoogleCalendarBox: $("requestGoogleCalendarBox"), requestGoogleCreateBtn: $("requestGoogleCreateBtn"), requestGoogleOpenLink: $("requestGoogleOpenLink"), requestGoogleStatus: $("requestGoogleStatus"), exportBtn: $("exportBtn"),
   clientsBody: $("clientsBody"), objectsBody: $("objectsBody"), installersBody: $("installersBody"), trashBody: $("trashBody"), historyBody: $("historyBody"), historySearchInput: $("historySearchInput"), clearHistoryLocalBtn: $("clearHistoryLocalBtn"), filesBody: $("filesBody"), filesSearchInput: $("filesSearchInput"), filesTypeFilter: $("filesTypeFilter"),
   quickAddBtn: $("quickAddBtn"), quickAddDialog: $("quickAddDialog"), quickSaveBtn: $("quickSaveBtn"), quickFormError: $("quickFormError"), quickName: $("quickName"), quickCompany: $("quickCompany"), quickPhone: $("quickPhone"), quickClientHint: $("quickClientHint"), quickClientSuggestions: $("quickClientSuggestions"), quickGoogleSync: $("quickGoogleSync"), quickDirection: $("quickDirection"), quickAutoFields: $("quickAutoFields"), quickAuto: $("quickAuto"), quickFilm: $("quickFilm"), quickAutoServices: $("quickAutoServices"), quickAddServiceBtn: $("quickAddServiceBtn"), quickAutoTotal: $("quickAutoTotal"), quickService: $("quickService"), quickServiceLabel: $("quickServiceLabel"), quickM2Label: $("quickM2Label"), quickAddressLabel: $("quickAddressLabel"), editServiceLabel: $("editServiceLabel"), quickDate: $("quickDate"), quickTime: $("quickTime"), quickM2: $("quickM2"), quickAddress: $("quickAddress"), quickComment: $("quickComment"),
   reportDialog: $("reportDialog"), reportTitle: $("reportTitle"), reportDateFrom: $("reportDateFrom"), reportDateTo: $("reportDateTo"), reportStatus: $("reportStatus"), reportFormat: $("reportFormat"), reportAllInstallers: $("reportAllInstallers"), reportInstallersFieldset: $("reportInstallersFieldset"), downloadReportBtn: $("downloadReportBtn"), payrollOptions: $("payrollOptions"), payrollSplitMode: $("payrollSplitMode"), payrollStatusMode: $("payrollStatusMode"), payrollSettingsBody: $("payrollSettingsBody"), savePayrollSettingsBtn: $("savePayrollSettingsBtn"), previewPayrollBtn: $("previewPayrollBtn"), reportPreview: $("reportPreview"),
@@ -360,6 +360,10 @@ function init() {
   if (els.editDirection) els.editDirection.addEventListener("change", updateEditDirectionUI);
   if (els.quickAddServiceBtn) els.quickAddServiceBtn.addEventListener("click", () => addAutoServiceRow("quick"));
   if (els.editAddServiceBtn) els.editAddServiceBtn.addEventListener("click", () => addAutoServiceRow("edit"));
+  [els.editOrderBonusType, els.editOrderBonusTarget].filter(Boolean).forEach(el => el.addEventListener("change", updateOrderBonusUI));
+  if (els.editOrderBonusValue) els.editOrderBonusValue.addEventListener("input", renderOrderBonusPreview);
+  if (els.editM2) els.editM2.addEventListener("input", renderOrderBonusPreview);
+  document.querySelectorAll('[name="installer"]').forEach(el => el.addEventListener("change", updateOrderBonusUI));
   if (els.topReportsBtn) els.topReportsBtn.addEventListener("click", () => openReport("payroll"));
   if (els.globalSearchInput) els.globalSearchInput.addEventListener("input", renderGlobalSearch);
   if (els.globalSearchInput) els.globalSearchInput.addEventListener("focus", renderGlobalSearch);
@@ -1688,6 +1692,7 @@ function updateEditDirectionUI() {
   if (els.editAddress?.parentElement) els.editAddress.parentElement.style.display = isAuto ? "none" : "";
   renderAutoServiceRows("edit", existing.length ? existing : [{ name: "", material: "", price: "" }]);
   ensureRomanInstallerForAuto("edit");
+  updateOrderBonusUI();
 }
 
 function openRequest(id) {
@@ -1723,6 +1728,14 @@ function openRequest(id) {
   let names = splitInstallers(f["Монтажники"]);
   if (recordDirection(current) === "auto" && !names.length) names = [AUTO_DEFAULT_INSTALLER];
   document.querySelectorAll('[name="installer"]').forEach((c) => c.checked = names.includes(c.value));
+  if (els.editOrderBonusType) els.editOrderBonusType.value = getOrderBonus(f).type;
+  if (els.editOrderBonusValue) els.editOrderBonusValue.value = getOrderBonus(f).value;
+  updateOrderBonusUI();
+  if (els.editOrderBonusTarget) {
+    const target = getOrderBonus(f).target;
+    if ([...els.editOrderBonusTarget.options].some(o => o.value === target)) els.editOrderBonusTarget.value = target;
+  }
+  renderOrderBonusPreview();
   const onlineRecord = Boolean(f["Источник"] === "С сайта" || f["Тип записи"]);
   els.editStatus.disabled = onlineRecord;
   els.editDate.disabled = onlineRecord;
@@ -1856,6 +1869,12 @@ function validateRequestBeforeSave() {
   if (els.editPhone && String(els.editPhone.value || "").trim() && digitsOnly(els.editPhone.value).length < 10) { errors.push("Телефон заполнен не полностью. Укажите номер в формате +7..."); fields.push(els.editPhone); }
   need(els.editDate, "Дата записи");
   need(els.editTime, "Время записи");
+  const bonusType = els.editOrderBonusType?.value || "none";
+  const bonusValue = Number(els.editOrderBonusValue?.value || 0);
+  if (bonusType !== "none" && (!Number.isFinite(bonusValue) || bonusValue <= 0 || bonusValue > (bonusType === "percent" ? 1000 : 10000000))) {
+    errors.push("Укажите надбавку больше нуля (до 1000% или 10 000 000 ₽).");
+    if (els.editOrderBonusValue) fields.push(els.editOrderBonusValue);
+  }
   if (els.editPaymentStatus?.value === "Оплачен" && !els.editPaymentMethod?.value) {
     errors.push("Выберите способ оплаты: наличная или безналичная.");
     if (els.editPaymentMethod) fields.push(els.editPaymentMethod);
@@ -1894,6 +1913,9 @@ function currentEditFields() {
     "Адрес": direction === "auto" ? "" : els.editAddress.value.trim(),
     "Комментарий администратора": els.editAdminComment.value.trim(),
     "Монтажники": selectedInstallers.join(", "),
+    "Надбавка тип": els.editOrderBonusType?.value || "none",
+    "Надбавка размер": els.editOrderBonusType?.value === "none" ? "0" : (els.editOrderBonusValue?.value || "0"),
+    "Надбавка получатель": direction === "auto" ? "all" : (els.editOrderBonusTarget?.value || "all"),
     "Авто услуги": JSON.stringify(autoServices),
     "Общая стоимость": String(autoServicesTotal(autoServices))
   };
@@ -2447,7 +2469,11 @@ function resetRequestDialogForCreate(prefill = {}) {
   renderAutoServiceRows("edit", copiedServices || (prefill?.service ? [{ name: prefill.service, price: prefill?.price || "" }] : [{ name: "", material: "", price: "" }]));
   updateEditDirectionUI();
   document.querySelectorAll('[name="installer"]').forEach((c) => c.checked = false);
+  if (els.editOrderBonusType) els.editOrderBonusType.value = "none";
+  if (els.editOrderBonusValue) els.editOrderBonusValue.value = "0";
+  if (els.editOrderBonusTarget) els.editOrderBonusTarget.value = "all";
   if (direction === "auto") document.querySelector('[name="installer"][value="Роман З"]')?.click();
+  updateOrderBonusUI();
   if (els.requestFilesBox) els.requestFilesBox.innerHTML = '<div class="create-before-files-note"><b>Файлы можно добавить после создания заявки</b><span>Нажмите кнопку рядом с загрузкой файлов: «Создать заявку и перейти к файлам». После сохранения заявка откроется уже с активной загрузкой фото, видео, PDF и других файлов.</span></div>';
   if (els.requestHistoryBox) els.requestHistoryBox.innerHTML = '<p class="muted-text">История появится после создания заявки.</p>';
   if (els.requestCommentsBox) els.requestCommentsBox.innerHTML = '<p class="muted-text">Комментарии можно добавлять после создания заявки.</p>';
@@ -2819,10 +2845,10 @@ function renderInstallers() {
   const summary = payroll.summary;
   const summaryRows = WORKERS.map((w) => summary[w] || emptyPayrollSummary(w));
   if (els.installersStatJobs) els.installersStatJobs.textContent = summaryRows.reduce((s, x) => s + x.jobs, 0);
-  if (els.installersStatM2) els.installersStatM2.textContent = moneyNumber(summaryRows.reduce((s, x) => s + x.m2, 0));
+  if (els.installersStatM2) els.installersStatM2.textContent = moneyNumber(rows.filter(r => splitInstallers((r.fields || {})["Монтажники"]).length).reduce((s, r) => s + getM2(r.fields || {}), 0));
   if (els.installersStatAmount) els.installersStatAmount.textContent = money(summaryRows.reduce((s, x) => s + x.amount, 0));
   if (els.installersStatTotal) els.installersStatTotal.textContent = money(summaryRows.reduce((s, x) => s + x.total, 0));
-  els.installersBody.innerHTML = summaryRows.map((x) => `<tr class="installer-row clickable-row ${selectedInstaller === x.worker ? "selected" : ""}" data-installer-row="${e(x.worker)}"><td><button class="installer-open-name" data-installer="${e(x.worker)}" type="button"><b>${e(workerLabel(x.worker))}</b><br><small>${e(x.worker)}</small></button></td><td>${x.jobs}</td><td>${moneyNumber(x.m2)}</td><td>${money(x.amount)}</td><td>${money(x.bonus)}</td><td>${money(x.advance)}</td><td><b>${money(x.total)}</b></td><td>${e(x.last || "—")}</td><td><button class="open-btn" data-installer="${e(x.worker)}" type="button">История работ</button></td></tr>`).join("");
+  els.installersBody.innerHTML = summaryRows.map((x) => `<tr class="installer-row clickable-row ${selectedInstaller === x.worker ? "selected" : ""}" data-installer-row="${e(x.worker)}"><td><button class="installer-open-name" data-installer="${e(x.worker)}" type="button"><b>${e(workerLabel(x.worker))}</b><br><small>${e(x.worker)}</small></button></td><td>${x.jobs}</td><td>${moneyNumber(x.m2)}</td><td>${money(x.amount)}</td><td>${money(x.orderBonus)}</td><td>${money(x.bonus)}</td><td>${money(x.advance)}</td><td><b>${money(x.total)}</b></td><td>${e(x.last || "—")}</td><td><button class="open-btn" data-installer="${e(x.worker)}" type="button">История работ</button></td></tr>`).join("");
   bindInstallerButtons();
 }
 function bindInstallerButtons() {
@@ -2884,9 +2910,9 @@ function renderInstallerDetails() {
     const f = r.fields || {};
     const calc = detailsById.get(String(r.id));
     const status = e(f["Статус"] || "");
-    return `<tr class="clickable-row" data-open-row="${e(r.id)}"><td>${e(f["Дата записи"] || "")}<br><small>${e(f["Время записи"] || "")} · ${e(requestDisplayNumber(r))}</small></td><td><b>${e(f["Имя клиента"] || "—")}</b></td><td>${e(f["Компания"] || "—")}</td><td>${phoneLink(f["Телефон"])}</td><td>${e(f["Адрес"] || "—")}</td><td>${e(f["Услуга"] || "—")}</td><td>${moneyNumber(getM2(f))}</td><td>${e(displayInstallers(f["Монтажники"]) || "—")}</td><td>${calc ? moneyNumber(calc.rate) : "—"}</td><td>${calc ? money(calc.amount) : "—"}</td><td class="status-cell"><span class="status" data-status="${status}">${status || "—"}</span></td><td><button class="open-btn" data-open="${e(r.id)}">Открыть / редактировать</button></td></tr>`;
+    return `<tr class="clickable-row" data-open-row="${e(r.id)}"><td>${e(f["Дата записи"] || "")}<br><small>${e(f["Время записи"] || "")} · ${e(requestDisplayNumber(r))}</small></td><td><b>${e(f["Имя клиента"] || "—")}</b></td><td>${e(f["Компания"] || "—")}</td><td>${phoneLink(f["Телефон"])}</td><td>${e(f["Адрес"] || "—")}</td><td>${e(f["Услуга"] || "—")}</td><td>${moneyNumber(getM2(f))}</td><td>${e(displayInstallers(f["Монтажники"]) || "—")}</td><td>${calc ? moneyNumber(calc.rate) : "—"}</td><td>${calc ? money(calc.total) : "—"}</td><td class="status-cell"><span class="status" data-status="${status}">${status || "—"}</span></td><td><button class="open-btn" data-open="${e(r.id)}">Открыть / редактировать</button></td></tr>`;
   });
-  const amount = [...detailsById.values()].reduce((s, d) => s + d.amount, 0);
+  const amount = [...detailsById.values()].reduce((s, d) => s + d.total, 0);
   const m2 = rows.reduce((s, r) => s + getM2(r.fields || {}), 0);
   const rateAvg = m2 ? amount / m2 : 0;
   els.installerDetailsTitle.textContent = `История работ: ${workerLabel(selectedInstaller)}`;
@@ -3012,7 +3038,8 @@ function autoRecordServices(f) {
   return parsed.filter((x) => String(x.name || x.price || "").trim());
 }
 function autoRecordPay(f) {
-  return autoServicesPayTotal(autoRecordServices(f));
+  const base = autoServicesPayTotal(autoRecordServices(f));
+  return moneyNumber(base + calcOrderBonus(f, AUTO_DEFAULT_INSTALLER, base, [AUTO_DEFAULT_INSTALLER]));
 }
 function renderAutoPayrollPreview() {
   const rows = autoReportRows();
@@ -3035,7 +3062,9 @@ function buildAutoPayrollWorkbookData(rows) {
     const f = r.fields || {};
     const services = autoRecordServices(f);
     const orderTotal = num(f["Общая стоимость"] || f["Стоимость"]) || autoServicesTotal(services);
-    const payTotal = autoServicesPayTotal(services);
+    const basePay = autoServicesPayTotal(services);
+    const orderBonus = calcOrderBonus(f, AUTO_DEFAULT_INSTALLER, basePay, [AUTO_DEFAULT_INSTALLER]);
+    const payTotal = moneyNumber(basePay + orderBonus);
     return {
       id: String(r.id || ""),
       date: String(f["Дата записи"] || ""),
@@ -3051,6 +3080,8 @@ function buildAutoPayrollWorkbookData(rows) {
       status: String(f["Статус"] || ""),
       installer: workerLabel(AUTO_DEFAULT_INSTALLER),
       orderTotal,
+      basePay,
+      orderBonus,
       payTotal,
       comment: String(f["Комментарий администратора"] || f["Комментарий"] || f["Комментарий клиента"] || "")
     };
@@ -3105,10 +3136,10 @@ function buildAutoSummarySheet(data) {
 }
 function buildAutoMainSheet(data) {
   const rows = [];
-  rows.push(xRow(["ID", "Дата", "Время", "Клиент", "Компания", "Телефон", "Авто", "Материал", "Услуги", "Адрес", "Статус", "Монтажник", "Сумма заказа", "Оплата", "Комментарий"].map((h) => xCell(h, "Header"))));
-  data.autoRows.forEach((r) => rows.push(xRow([xCell(r.id), xCell(r.date), xCell(r.time), xCell(r.client), xCell(r.company), xCell(r.phone), xCell(r.auto), xCell(r.material), xCell(r.servicesText), xCell(r.address), xCell(r.status), xCell(r.installer), xCell(r.orderTotal,"Money","Number"), xCell(r.payTotal,"Money","Number"), xCell(r.comment)])));
-  rows.push(xRow([xCell("ИТОГО", "Kpi"), xCell("", "Kpi"), xCell("", "Kpi"), xCell("", "Kpi"), xCell("", "Kpi"), xCell("", "Kpi"), xCell("", "Kpi"), xCell("", "Kpi"), xCell("", "Kpi"), xCell("", "Kpi"), xCell("", "Kpi"), xCell("", "Kpi"), xCell(data.autoRows.reduce((s,r)=>s+r.orderTotal,0),"Money","Number"), xCell(data.autoRows.reduce((s,r)=>s+r.payTotal,0),"Money","Number"), xCell("", "Kpi") ]));
-  return xWorksheet("Авто", [10, 12, 10, 24, 24, 18, 28, 24, 52, 42, 18, 18, 16, 16, 42], rows, 1);
+  rows.push(xRow(["ID", "Дата", "Время", "Клиент", "Компания", "Телефон", "Авто", "Материал", "Услуги", "Адрес", "Статус", "Монтажник", "Сумма заказа", "Оплата с надбавкой", "Комментарий", "Базовая оплата", "Надбавка заказа"].map((h) => xCell(h, "Header"))));
+  data.autoRows.forEach((r) => rows.push(xRow([xCell(r.id), xCell(r.date), xCell(r.time), xCell(r.client), xCell(r.company), xCell(r.phone), xCell(r.auto), xCell(r.material), xCell(r.servicesText), xCell(r.address), xCell(r.status), xCell(r.installer), xCell(r.orderTotal,"Money","Number"), xCell(r.payTotal,"Money","Number"), xCell(r.comment), xCell(r.basePay,"Money","Number"), xCell(r.orderBonus,"Money","Number")])));
+  rows.push(xRow([xCell("ИТОГО", "Kpi"), xCell("", "Kpi"), xCell("", "Kpi"), xCell("", "Kpi"), xCell("", "Kpi"), xCell("", "Kpi"), xCell("", "Kpi"), xCell("", "Kpi"), xCell("", "Kpi"), xCell("", "Kpi"), xCell("", "Kpi"), xCell("", "Kpi"), xCell(data.autoRows.reduce((s,r)=>s+r.orderTotal,0),"Money","Number"), xCell(data.autoRows.reduce((s,r)=>s+r.payTotal,0),"Money","Number"), xCell("", "Kpi"), xCell(data.autoRows.reduce((s,r)=>s+r.basePay,0),"Money","Number"), xCell(data.autoRows.reduce((s,r)=>s+r.orderBonus,0),"Money","Number") ]));
+  return xWorksheet("Авто", [10, 12, 10, 24, 24, 18, 28, 24, 52, 42, 18, 18, 16, 18, 42, 18, 16], rows, 1);
 }
 function buildAutoServicesSheet(data) {
   const rows = [];
@@ -3153,12 +3184,12 @@ function downloadCsv(filename, rows, fields) { const csv = [fields.join(";"), ..
 function defaultPayrollSettings() {
   const rates = {};
   WORKER_PROFILES.forEach((w) => rates[w.key] = { ...w.defaultRates, bonus: 0, advance: 0, comment: "" });
-  return { splitMode: "equal-m2", statusMode: "completed", rates };
+  return { splitMode: "full-m2-crew-rate", statusMode: "completed", rates };
 }
 function migratePayrollSettings(saved) {
   const base = defaultPayrollSettings();
   if (!saved || typeof saved !== "object") return base;
-  base.splitMode = "equal-m2";
+  base.splitMode = "full-m2-crew-rate";
   base.statusMode = saved.statusMode || base.statusMode;
   WORKERS.forEach((w) => {
     const old = saved.rates?.[w] || {};
@@ -3175,14 +3206,14 @@ function getPayrollSettings() { try { return migratePayrollSettings(JSON.parse(l
 function savePayrollSettings(settings) { localStorage.setItem(storage.payroll, JSON.stringify(settings)); }
 function renderPayrollSettings() {
   const settings = getPayrollSettings();
-  if (els.payrollSplitMode) els.payrollSplitMode.value = "equal-m2";
+  if (els.payrollSplitMode) els.payrollSplitMode.value = "full-m2-crew-rate";
   if (els.payrollStatusMode) els.payrollStatusMode.value = settings.statusMode || "completed";
   if (!els.payrollSettingsBody) return;
   els.payrollSettingsBody.innerHTML = WORKER_PROFILES.map((w) => { const r = settings.rates?.[w.key] || {}; return `<tr><td><b>${e(w.full)}</b><br><small>${e(w.key)}</small></td><td><input data-payroll-rate="${w.key}" data-crew="1" type="number" step="1" value="${e(r[1] ?? 0)}"></td><td><input data-payroll-rate="${w.key}" data-crew="2" type="number" step="1" value="${e(r[2] ?? 0)}"></td><td><input data-payroll-rate="${w.key}" data-crew="3" type="number" step="1" value="${e(r[3] ?? 0)}"></td><td><input data-payroll-rate="${w.key}" data-crew="4" type="number" step="1" value="${e(r[4] ?? 0)}"></td><td><input data-payroll-rate="${w.key}" data-crew="5" type="number" step="1" value="${e(r[5] ?? 0)}"></td><td><input data-payroll-bonus="${w.key}" type="number" step="1" value="${e(r.bonus || 0)}"></td><td><input data-payroll-advance="${w.key}" type="number" step="1" value="${e(r.advance || 0)}"></td><td><input data-payroll-comment="${w.key}" value="${e(r.comment || "")}"></td></tr>`; }).join("");
 }
 function savePayrollSettingsFromForm() {
   const settings = defaultPayrollSettings();
-  settings.splitMode = "equal-m2";
+  settings.splitMode = "full-m2-crew-rate";
   settings.statusMode = els.payrollStatusMode?.value || "completed";
   WORKERS.forEach((w) => {
     const current = settings.rates[w];
@@ -3194,7 +3225,7 @@ function savePayrollSettingsFromForm() {
   savePayrollSettings(settings);
   return settings;
 }
-function emptyPayrollSummary(worker) { return { worker, jobs: 0, m2: 0, amount: 0, bonus: 0, advance: 0, total: 0, last: "", comment: "" }; }
+function emptyPayrollSummary(worker) { return { worker, jobs: 0, m2: 0, amount: 0, orderBonus: 0, bonus: 0, advance: 0, total: 0, last: "", comment: "" }; }
 function payrollRecordsForReport() {
   const settings = getPayrollSettings();
   const rows = reportFiltered().filter((r) => recordDirection(r) !== "auto");
@@ -3209,7 +3240,7 @@ function getWorkerRate(settings, worker, crewSize, mode) {
 }
 function buildPayroll(sourceRows = payrollRecordsForReport(), options = {}) {
   const settings = getPayrollSettings();
-  const mode = "equal-m2";
+  const mode = "full-m2-crew-rate";
   const selected = options.selectedWorkers || reportSelectedInstallers();
   const statusMode = options.statusModeOverride || (options.useUi === false ? "all-active" : (els.payrollStatusMode?.value || settings.statusMode || "completed"));
   const source = statusMode === "completed" ? sourceRows.filter((r) => PAYROLL_STATUSES.has((r.fields || {})["Статус"] || "")) : statusMode === "all-active" ? sourceRows.filter((r) => !TRASH_STATUSES.has((r.fields || {})["Статус"] || "")) : sourceRows;
@@ -3223,19 +3254,21 @@ function buildPayroll(sourceRows = payrollRecordsForReport(), options = {}) {
     const totalM2 = getM2(f);
     const crewSize = Math.min(Math.max(allNames.length || names.length || 1, 1), 5);
     names.forEach((name) => {
-      const shareM2 = totalM2 / Math.max(allNames.length || names.length, 1);
+      const shareM2 = totalM2;
       const rate = getWorkerRate(settings, name, crewSize, mode);
-      const amount = shareM2 * rate;
+      const amount = moneyNumber(shareM2 * rate);
+      const orderBonus = calcOrderBonus(f, name, amount, allNames);
       const item = summary[name] || emptyPayrollSummary(name);
       item.jobs++;
       item.m2 += shareM2;
       item.amount += amount;
+      item.orderBonus += orderBonus;
       if (String(f["Дата записи"] || "") >= String(item.last || "")) item.last = f["Дата записи"] || "";
       summary[name] = item;
-      details.push({ id: r.id, date: f["Дата записи"] || "", time: f["Время записи"] || "", client: f["Имя клиента"] || "", company: f["Компания"] || "", phone: f["Телефон"] || "", address: f["Адрес"] || "", service: f["Услуга"] || "", status: f["Статус"] || "", worker: name, workerFull: workerLabel(name), installers: displayInstallers(allNames.join(", ")), crewSize, totalM2, shareM2, rate, amount });
+      details.push({ id: r.id, date: f["Дата записи"] || "", time: f["Время записи"] || "", client: f["Имя клиента"] || "", company: f["Компания"] || "", phone: f["Телефон"] || "", address: f["Адрес"] || "", service: f["Услуга"] || "", status: f["Статус"] || "", worker: name, workerFull: workerLabel(name), installers: displayInstallers(allNames.join(", ")), crewSize, totalM2, shareM2, rate, amount, orderBonus, total: moneyNumber(amount + orderBonus) });
     });
   });
-  WORKERS.forEach((w) => { const r = settings.rates?.[w] || {}; summary[w].bonus = num(r.bonus); summary[w].advance = num(r.advance); summary[w].comment = r.comment || ""; summary[w].total = summary[w].amount + summary[w].bonus - summary[w].advance; });
+  WORKERS.forEach((w) => { const r = settings.rates?.[w] || {}; summary[w].bonus = num(r.bonus); summary[w].advance = num(r.advance); summary[w].comment = r.comment || ""; summary[w].total = summary[w].amount + summary[w].orderBonus + summary[w].bonus - summary[w].advance; });
   return { summary, details, settings, mode };
 }
 function renderPayrollPreview() {
@@ -3243,8 +3276,8 @@ function renderPayrollPreview() {
   const payroll = buildPayroll();
   const summaryRows = WORKERS.map((w) => payroll.summary[w]).filter((x) => x.jobs || x.bonus || x.advance);
   const total = summaryRows.reduce((s, x) => s + x.total, 0);
-  const summaryHtml = summaryRows.length ? `<h3>Итого к выплате: ${money(total)}</h3><div class="table-mini-wrap"><table class="table-mini"><thead><tr><th>Монтажник</th><th>Объектов</th><th>м² к оплате</th><th>Начислено</th><th>Доплата</th><th>Аванс/удерж.</th><th>Итого</th></tr></thead><tbody>${summaryRows.map((x) => `<tr><td><b>${e(workerLabel(x.worker))}</b></td><td>${x.jobs}</td><td>${moneyNumber(x.m2)}</td><td>${money(x.amount)}</td><td>${money(x.bonus)}</td><td>${money(x.advance)}</td><td><b>${money(x.total)}</b></td></tr>`).join("")}</tbody></table></div>` : '<p class="modal-note">По выбранным условиям нет работ для расчёта зарплаты.</p>';
-  const detailsHtml = payroll.details.length ? `<h3>Детализация</h3><div class="table-mini-wrap"><table class="table-mini"><thead><tr><th>Дата</th><th>Заявка</th><th>Клиент</th><th>Компания</th><th>Объект</th><th>Бригада</th><th>Монтажник</th><th>м² к оплате</th><th>Ставка</th><th>Сумма</th></tr></thead><tbody>${payroll.details.slice(0, 120).map((d) => `<tr><td>${e(d.date)}</td><td>${e(requestDisplayNumber(d.id))}</td><td>${e(d.client)}</td><td>${e(d.company || "—")}</td><td>${e(d.address)}</td><td>${d.crewSize}</td><td>${e(d.workerFull)}</td><td>${moneyNumber(d.shareM2)}</td><td>${moneyNumber(d.rate)}</td><td>${money(d.amount)}</td></tr>`).join("")}</tbody></table></div>` : "";
+  const summaryHtml = summaryRows.length ? `<h3>Итого к выплате: ${money(total)}</h3><div class="table-mini-wrap"><table class="table-mini"><thead><tr><th>Монтажник</th><th>Объектов</th><th>Полный м²</th><th>Начислено</th><th>Надбавки заказов</th><th>Доплата</th><th>Аванс/удерж.</th><th>Итого</th></tr></thead><tbody>${summaryRows.map((x) => `<tr><td><b>${e(workerLabel(x.worker))}</b></td><td>${x.jobs}</td><td>${moneyNumber(x.m2)}</td><td>${money(x.amount)}</td><td>${money(x.orderBonus)}</td><td>${money(x.bonus)}</td><td>${money(x.advance)}</td><td><b>${money(x.total)}</b></td></tr>`).join("")}</tbody></table></div>` : '<p class="modal-note">По выбранным условиям нет работ для расчёта зарплаты.</p>';
+  const detailsHtml = payroll.details.length ? `<h3>Детализация</h3><div class="table-mini-wrap"><table class="table-mini"><thead><tr><th>Дата</th><th>Заявка</th><th>Клиент</th><th>Компания</th><th>Объект</th><th>Бригада</th><th>Монтажник</th><th>Общий м²</th><th>Ставка</th><th>Базовая оплата</th><th>Надбавка</th><th>Итого</th></tr></thead><tbody>${payroll.details.slice(0, 120).map((d) => `<tr><td>${e(d.date)}</td><td>${e(requestDisplayNumber(d.id))}</td><td>${e(d.client)}</td><td>${e(d.company || "—")}</td><td>${e(d.address)}</td><td>${d.crewSize}</td><td>${e(d.workerFull)}</td><td>${moneyNumber(d.shareM2)}</td><td>${moneyNumber(d.rate)}</td><td>${money(d.amount)}</td><td>${money(d.orderBonus)}</td><td>${money(d.total)}</td></tr>`).join("")}</tbody></table></div>` : "";
   els.reportPreview.innerHTML = summaryHtml + detailsHtml;
 }
 function downloadPayrollReport() {
@@ -3257,8 +3290,8 @@ function downloadPayrollReport() {
 function downloadPayrollCsvReport() {
   const { summary, details, settings, mode } = buildPayroll();
   const summaryRows = WORKERS.map((w) => summary[w]).filter((x) => x.jobs || x.bonus || x.advance);
-  const summaryTable = { title: "Сводка к выплате", headers: ["Сотрудник", "Кратко", "Объектов", "м² к оплате", "Начислено", "Доплата", "Аванс/удержание", "Итого к выплате", "Комментарий"], rows: summaryRows.map((x) => [workerLabel(x.worker), x.worker, x.jobs, moneyNumber(x.m2), moneyNumber(x.amount), moneyNumber(x.bonus), moneyNumber(x.advance), moneyNumber(x.total), x.comment]) };
-  const detailsTable = { title: "Детализация по объектам", headers: ["Дата", "Время", "Заявка", "Клиент", "Компания", "Телефон", "Адрес", "Услуга", "Статус", "Бригада, чел", "Монтажник", "Все монтажники", "Общий м² объекта", "м² к оплате", "Ставка по бригаде", "Сумма"], rows: details.map((d) => [d.date, d.time, requestDisplayNumber(d.id), d.client, d.company || "", d.phone, d.address, d.service, d.status, d.crewSize, d.workerFull, d.installers, moneyNumber(d.totalM2), moneyNumber(d.shareM2), moneyNumber(d.rate), moneyNumber(d.amount)]) };
+  const summaryTable = { title: "Сводка к выплате", headers: ["Сотрудник", "Кратко", "Объектов", "Полный м²", "Начислено", "Надбавки заказов", "Доплата", "Аванс/удержание", "Итого к выплате", "Комментарий"], rows: summaryRows.map((x) => [workerLabel(x.worker), x.worker, x.jobs, moneyNumber(x.m2), moneyNumber(x.amount), moneyNumber(x.orderBonus), moneyNumber(x.bonus), moneyNumber(x.advance), moneyNumber(x.total), x.comment]) };
+  const detailsTable = { title: "Детализация по объектам", headers: ["Дата", "Время", "Заявка", "Клиент", "Компания", "Телефон", "Адрес", "Услуга", "Статус", "Бригада, чел", "Монтажник", "Все монтажники", "Общий м² объекта", "Полный м² каждому", "Ставка по бригаде", "Базовая оплата", "Надбавка заказа", "К выплате за заказ"], rows: details.map((d) => [d.date, d.time, requestDisplayNumber(d.id), d.client, d.company || "", d.phone, d.address, d.service, d.status, d.crewSize, d.workerFull, d.installers, moneyNumber(d.totalM2), moneyNumber(d.shareM2), moneyNumber(d.rate), moneyNumber(d.amount), moneyNumber(d.orderBonus), moneyNumber(d.total)]) };
   const ratesTable = { title: "Ставки за м²", headers: ["Сотрудник", "1 чел", "2 чел", "3 чел", "4 чел", "5 чел", "Доплата", "Аванс/удержание", "Комментарий"], rows: WORKER_PROFILES.map((w) => { const r = settings.rates[w.key] || {}; return [w.full, r[1], r[2], r[3], r[4], r[5], r.bonus, r.advance, r.comment || ""]; }) };
   const metaTable = { title: "Параметры отчёта", headers: ["Параметр", "Значение"], rows: [["Период", `${els.reportDateFrom.value} — ${els.reportDateTo.value}`], ["Метод расчёта", payrollModeText(mode)], ["Статусы", payrollStatusText(els.payrollStatusMode?.value || settings.statusMode)], ["Создан", dateTimeY()]] };
   const lines = [];
@@ -3274,7 +3307,7 @@ function downloadPayrollSmartWorkbook() {
 }
 function buildPayrollWorkbookData() {
   const settings = getPayrollSettings();
-  const mode = "equal-m2";
+  const mode = "full-m2-crew-rate";
   const selected = reportSelectedInstallers();
   const rows = payrollRecordsForReport().slice().sort((a, b) => String((a.fields || {})["Дата записи"] || "").localeCompare(String((b.fields || {})["Дата записи"] || "")) || String(a.id).localeCompare(String(b.id)));
   const mainRows = rows.map((r) => {
@@ -3292,7 +3325,10 @@ function buildPayrollWorkbookData() {
       service: String(f["Услуга"] || ""),
       m2: moneyNumber(getM2(f)),
       installers: installers.map(workerLabel).filter(Boolean).join(", "),
-      comment: String(f["Комментарий администратора"] || f["Комментарий"] || "")
+      comment: String(f["Комментарий администратора"] || f["Комментарий"] || ""),
+      orderBonusType: getOrderBonus(f).type,
+      orderBonusValue: getOrderBonus(f).value,
+      orderBonusTarget: getOrderBonus(f).target
     };
   });
   const workers = selected.length ? selected : WORKERS;
@@ -3351,7 +3387,7 @@ function buildPayrollRatesSheet(data) {
 }
 function buildPayrollMainSheet(data) {
   const rows = [];
-  rows.push(xRow(["ID", "Дата", "Время", "Статус", "Клиент", "Компания", "Телефон", "Адрес / объект", "Услуга", "Общий м²", "Монтажники", "Кол-во монтажников", "Комментарий"].map((h) => xCell(h, "Header"))));
+  rows.push(xRow(["ID", "Дата", "Время", "Статус", "Клиент", "Компания", "Телефон", "Адрес / объект", "Услуга", "Общий м²", "Монтажники", "Кол-во монтажников", "Комментарий", "Тип надбавки", "Размер", "Кому"].map((h) => xCell(h, "Header"))));
   for (let i = 0; i < data.maxRows; i++) {
     const r = data.mainRows[i] || {};
     rows.push(xRow([
@@ -3367,16 +3403,19 @@ function buildPayrollMainSheet(data) {
       xCell(r.m2 || 0, "Editable", "Number"),
       xCell(r.installers || "", "Editable"),
       xCell(0, "Formula", "Number", `=IF(RC[-1]="","",LEN(RC[-1])-LEN(SUBSTITUTE(RC[-1],",",""))+1)`),
-      xCell(r.comment || "", "Editable")
+      xCell(r.comment || "", "Editable"),
+      xCell(r.orderBonusType || "none", "Editable"),
+      xCell(r.orderBonusValue || 0, "Editable", "Number"),
+      xCell(r.orderBonusTarget || "all", "Editable")
     ]));
   }
-  return xWorksheet("Монтажи", [12, 12, 10, 18, 24, 24, 18, 42, 28, 12, 46, 14, 46], rows, 1);
+  return xWorksheet("Монтажи", [12, 12, 10, 18, 24, 24, 18, 42, 28, 12, 46, 14, 46, 18, 14, 20], rows, 1);
 }
 function buildPayrollSummarySheet(data) {
   const rows = [];
   const start = data.employeeDataStartRow;
   const end = data.employeeDataStartRow + data.maxRows - 1;
-  rows.push(xRow(["Сотрудник", "Объектов", "м² к оплате", "Начислено", "Ручные корректировки", "Доплата", "Аванс / удержание", "Итого к выплате", "Комментарий"].map((h) => xCell(h, "Header"))));
+  rows.push(xRow(["Сотрудник", "Объектов", "Полный м²", "Начислено", "Надбавки заказов", "Ручные корректировки", "Доплата", "Аванс / удержание", "Итого к выплате", "Комментарий"].map((h) => xCell(h, "Header"))));
   data.workers.forEach((key) => {
     const full = workerLabel(key);
     const rateRow = 2 + WORKERS.indexOf(key);
@@ -3387,14 +3426,15 @@ function buildPayrollSummarySheet(data) {
       xCell(0, "Formula", "Number", `=SUM('${sh}'!R${start}C12:R${end}C12)`),
       xCell(0, "Formula", "Number", `=SUM('${sh}'!R${start}C14:R${end}C14)`),
       xCell(0, "Formula", "Number", `=SUM('${sh}'!R${start}C15:R${end}C15)`),
+      xCell(0, "Formula", "Number", `=SUM('${sh}'!R${start}C16:R${end}C16)`),
       xCell(0, "Formula", "Number", `='Ставки'!R${rateRow}C8`),
       xCell(0, "Formula", "Number", `='Ставки'!R${rateRow}C9`),
-      xCell(0, "Formula", "Number", `=RC[-4]+RC[-3]+RC[-2]-RC[-1]`),
+      xCell(0, "Formula", "Number", `=RC[-5]+RC[-4]+RC[-3]+RC[-2]-RC[-1]`),
       xCell("", "Formula", "String", `='Ставки'!R${rateRow}C10`)
     ]));
   });
-  rows.push(xRow([xCell("ИТОГО", "Kpi"), xCell(0, "Kpi", "Number", `=SUM(R[-${data.workers.length}]C:R[-1]C)`), xCell(0, "Kpi", "Number", `=SUM(R[-${data.workers.length}]C:R[-1]C)`), xCell(0, "Kpi", "Number", `=SUM(R[-${data.workers.length}]C:R[-1]C)`), xCell(0, "Kpi", "Number", `=SUM(R[-${data.workers.length}]C:R[-1]C)`), xCell(0, "Kpi", "Number", `=SUM(R[-${data.workers.length}]C:R[-1]C)`), xCell(0, "Kpi", "Number", `=SUM(R[-${data.workers.length}]C:R[-1]C)`), xCell(0, "Kpi", "Number", `=SUM(R[-${data.workers.length}]C:R[-1]C)`), xCell("", "Kpi")]));
-  return xWorksheet("Сводка", [28, 12, 14, 16, 20, 14, 18, 18, 32], rows, 1);
+  rows.push(xRow([xCell("ИТОГО", "Kpi"), xCell(0, "Kpi", "Number", `=SUM(R[-${data.workers.length}]C:R[-1]C)`), xCell(0, "Kpi", "Number", `=SUM('Монтажи'!R${data.mainDataStartRow}C10:R${data.mainDataStartRow+data.maxRows-1}C10)`), xCell(0, "Kpi", "Number", `=SUM(R[-${data.workers.length}]C:R[-1]C)`), xCell(0, "Kpi", "Number", `=SUM(R[-${data.workers.length}]C:R[-1]C)`), xCell(0, "Kpi", "Number", `=SUM(R[-${data.workers.length}]C:R[-1]C)`), xCell(0, "Kpi", "Number", `=SUM(R[-${data.workers.length}]C:R[-1]C)`), xCell(0, "Kpi", "Number", `=SUM(R[-${data.workers.length}]C:R[-1]C)`), xCell(0, "Kpi", "Number", `=SUM(R[-${data.workers.length}]C:R[-1]C)`), xCell("", "Kpi")]));
+  return xWorksheet("Сводка", [28, 12, 14, 16, 18, 20, 14, 18, 18, 32], rows, 1);
 }
 function buildPayrollEmployeeSheet(data, workerKey) {
   const full = workerLabel(workerKey);
@@ -3404,23 +3444,27 @@ function buildPayrollEmployeeSheet(data, workerKey) {
   const end = data.employeeDataStartRow + data.maxRows - 1;
   const rateRow = 2 + WORKERS.indexOf(workerKey);
   rows.push(xRow([xCell(full, "Title")], 22));
-  rows.push(xRow(["Объектов", "м² к оплате", "Начислено", "Корректировки", "Доплата", "Аванс", "Итого"].map((h) => xCell(h, "Header"))));
+  rows.push(xRow(["Объектов", "Полный м²", "Начислено", "Надбавки заказов", "Корректировки", "Доплата", "Аванс", "Итого"].map((h) => xCell(h, "Header"))));
   rows.push(xRow([
     xCell(0, "Formula", "Number", `=COUNTIF(R${start}C2:R${end}C2,"<>")`),
     xCell(0, "Formula", "Number", `=SUM(R${start}C12:R${end}C12)`),
     xCell(0, "Formula", "Number", `=SUM(R${start}C14:R${end}C14)`),
     xCell(0, "Formula", "Number", `=SUM(R${start}C15:R${end}C15)`),
+    xCell(0, "Formula", "Number", `=SUM(R${start}C16:R${end}C16)`),
     xCell(0, "Formula", "Number", `='Ставки'!R${rateRow}C8`),
     xCell(0, "Formula", "Number", `='Ставки'!R${rateRow}C9`),
-    xCell(0, "Formula", "Number", `=RC[-4]+RC[-3]+RC[-2]-RC[-1]`)
+    xCell(0, "Formula", "Number", `=RC[-5]+RC[-4]+RC[-3]+RC[-2]-RC[-1]`)
   ]));
   rows.push(xRow([xCell("", "Cell")], 6));
-  rows.push(xRow(["№", "ID", "Дата", "Статус", "Клиент", "Компания", "Телефон", "Адрес", "Услуга", "Общий м²", "Бригада", "м² к оплате", "Ставка", "Начислено", "Корректировка", "Итого", "Комментарий"].map((h) => xCell(h, "Header"))));
+  rows.push(xRow(["№", "ID", "Дата", "Статус", "Клиент", "Компания", "Телефон", "Адрес", "Услуга", "Общий м²", "Бригада", "Полный м²", "Ставка", "Начислено", "Надбавка заказа", "Корректировка", "Итого", "Комментарий"].map((h) => xCell(h, "Header"))));
   for (let i = 0; i < data.maxRows; i++) {
     const mainRow = data.mainDataStartRow + i;
     const test = workerInMainFormula(full, key, mainRow);
     const rateIndex = `MAX(1,MIN(5,'Монтажи'!R${mainRow}C12))`;
-    const m2Formula = `=IF(${test},IF('Монтажи'!R${mainRow}C12=0,0,'Монтажи'!R${mainRow}C10/'Монтажи'!R${mainRow}C12),"")`;
+    const m2Formula = `=IF(${test},'Монтажи'!R${mainRow}C10,"")`;
+    const addBonus = `IF('Монтажи'!R${mainRow}C16="all",IF('Монтажи'!R${mainRow}C12>0,'Монтажи'!R${mainRow}C15/'Монтажи'!R${mainRow}C12,0),IF('Монтажи'!R${mainRow}C16="${xlFormulaText(key)}",'Монтажи'!R${mainRow}C15,0))`;
+    const fixedFormula = `IF('Монтажи'!R${mainRow}C14="fixed",${addBonus},IF('Монтажи'!R${mainRow}C14="percent",IF(OR('Монтажи'!R${mainRow}C16="all",'Монтажи'!R${mainRow}C16="${xlFormulaText(key)}"),RC[-1]*'Монтажи'!R${mainRow}C15/100,0),0))`;
+    const bonusFormula = `=IF(RC[-13]="","",${fixedFormula})`;
     rows.push(xRow([
       xCell(0, "Formula", "Number", `=IF(RC[1]="","",ROW()-${start - 1})`),
       xCell("", "Formula", "String", `=IF(${test},'Монтажи'!R${mainRow}C1,"")`),
@@ -3436,12 +3480,13 @@ function buildPayrollEmployeeSheet(data, workerKey) {
       xCell(0, "Formula", "Number", m2Formula),
       xCell(0, "Formula", "Number", `=IF(RC[-11]="","",INDEX('Ставки'!R2C3:R6C7,MATCH("${xlFormulaText(full)}",'Ставки'!R2C2:R6C2,0),${rateIndex}))`),
       xCell(0, "Formula", "Number", `=IF(RC[-12]="","",RC[-2]*RC[-1])`),
+      xCell(0, "Formula", "Number", bonusFormula),
       xCell(0, "Editable", "Number"),
-      xCell(0, "Formula", "Number", `=IF(RC[-14]="","",RC[-2]+RC[-1])`),
+      xCell(0, "Formula", "Number", `=IF(RC[-15]="","",RC[-3]+RC[-2]+RC[-1])`),
       xCell("", "Editable")
     ]));
   }
-  return xWorksheet(full, [8, 12, 12, 16, 24, 24, 18, 42, 28, 12, 10, 12, 12, 14, 16, 14, 32], rows, 5);
+  return xWorksheet(full, [8, 12, 12, 16, 24, 24, 18, 42, 28, 12, 10, 12, 12, 14, 16, 16, 14, 16, 32], rows, 5);
 }
 function workerInMainFormula(full, key, mainRow) {
   return `OR(ISNUMBER(SEARCH(\"${xlFormulaText(full)}\",'Монтажи'!R${mainRow}C11)),ISNUMBER(SEARCH(\"${xlFormulaText(key)}\",'Монтажи'!R${mainRow}C11)))`;
@@ -3468,7 +3513,7 @@ function xmlText(value) { return String(value ?? "").replace(/&/g, "&amp;").repl
 function xmlAttr(value) { return xmlText(value).replace(/"/g, "&quot;").replace(/'/g, "&apos;"); }
 function xlSheet(name) { return String(name || "Лист").replace(/[\\/?*\[\]:]/g, " ").slice(0, 31); }
 function xlFormulaText(value) { return String(value || "").replace(/"/g, "\"\""); }
-function payrollModeText(mode) { return "м² объекта делится на всех монтажников, ставка берётся по количеству монтажников"; }
+function payrollModeText(mode) { return "Общий м² каждому, ставка зависит от числа монтажников; надбавки отдельно"; }
 function payrollStatusText(mode) { return mode === "all-active" ? "Все, кроме Отказ / Отменена" : mode === "report-filter" ? "Как выбран статус в фильтре отчёта" : "Только Выполнено и Оплачено"; }
 function downloadExcel(filename, title, tables) {
   const style = `<style>body{font-family:Arial}h1{color:#0b2a66}h2{margin-top:22px;color:#0b2a66}table{border-collapse:collapse;margin-bottom:20px}th{background:#0b7a75;color:#fff;font-weight:bold}th,td{border:1px solid #d0d7de;padding:7px 9px}td.num{text-align:right} .total{font-weight:bold;background:#f1f5f9}</style>`;
@@ -3478,7 +3523,7 @@ function downloadExcel(filename, title, tables) {
 }
 function escapeHtml(value) { return String(value ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 
-function diffFields(oldF, newF) { const labels = { "Дата записи": "дата", "Время записи": "время", "Статус": "статус", "Итоговый м2": "м²", "Ответственный": "ответственный", "Компания": "компания", "Услуга": "услуга", "Адрес": "адрес", "Комментарий администратора": "комментарий администратора", "Монтажники": "монтажники" }; const changes = []; for (const key of Object.keys(newF)) { const oldVal = String(oldF[key] || (key === "Итоговый м2" ? oldF["м2"] || "" : "")).trim(); const newVal = String(newF[key] || "").trim(); if (oldVal !== newVal) changes.push(`${labels[key] || key}: «${oldVal || "—"}» → «${newVal || "—"}»`); } return changes; }
+function diffFields(oldF, newF) { const labels = { "Дата записи": "дата", "Время записи": "время", "Статус": "статус", "Итоговый м2": "м²", "Ответственный": "ответственный", "Компания": "компания", "Услуга": "услуга", "Адрес": "адрес", "Комментарий администратора": "комментарий администратора", "Монтажники": "монтажники", "Надбавка тип": "тип надбавки", "Надбавка размер": "размер надбавки", "Надбавка получатель": "получатель надбавки" }; const changes = []; for (const key of Object.keys(newF)) { const oldVal = String(oldF[key] || (key === "Итоговый м2" ? oldF["м2"] || "" : "")).trim(); const newVal = String(newF[key] || "").trim(); if (oldVal !== newVal) changes.push(`${labels[key] || key}: «${oldVal || "—"}» → «${newVal || "—"}»`); } return changes; }
 function lastCancelReason(f) { const text = String(f["Комментарий администратора"] || ""); const lines = text.split("\n").filter((x) => x.includes("ОТМЕНА:")); return lines.at(-1) || ""; }
 function msg(text) { els.message.textContent = text; }
 function e(value) { return String(value || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[c])); }
@@ -3496,6 +3541,72 @@ function workerLabel(key) { return WORKER_BY_KEY[key]?.full || key || ""; }
 function displayInstallers(value) { return splitInstallers(value).map(workerLabel).join(", "); }
 function splitInstallers(value) { return String(value || "").split(/[,;]+/).map((x) => canonicalWorker(x)).filter(Boolean); }
 function getM2(f) { return Number(String(f["Итоговый м2"] || f["м2"] || 0).replace(",", ".")) || 0; }
+function getOrderBonus(f = {}) {
+  const type = ["percent", "fixed"].includes(String(f["Надбавка тип"] || "")) ? String(f["Надбавка тип"]) : "none";
+  const value = Number(String(f["Надбавка размер"] ?? "0").replace(",", "."));
+  const target = String(f["Надбавка получатель"] || "all");
+  return { type, value: Number.isFinite(value) && value >= 0 ? value : 0, target };
+}
+function calcOrderBonus(f, worker, basePay, crew) {
+  const { type, value, target } = getOrderBonus(f);
+  if (type === "none" || !value || (target !== "all" && canonicalWorker(target) !== worker)) return 0;
+  if (type === "percent") return moneyNumber(basePay * value / 100);
+  if (target !== "all") return moneyNumber(value);
+  // Фиксированную сумму делим по людям точно до копейки; исходные м² не делятся.
+  const members = Array.isArray(crew) ? crew : [];
+  const size = Math.max(members.length || Number(crew) || 1, 1);
+  const cents = Math.round(value * 100);
+  const baseCents = Math.floor(cents / size);
+  const rest = cents - baseCents * size;
+  const index = Math.max(members.indexOf(worker), 0);
+  return (baseCents + (index < rest ? 1 : 0)) / 100;
+}
+function updateOrderBonusUI() {
+  if (!els.editOrderBonusType) return;
+  const type = els.editOrderBonusType.value;
+  const show = type !== "none";
+  if (els.editOrderBonusValueLabel) els.editOrderBonusValueLabel.hidden = !show;
+  if (els.editOrderBonusTargetLabel) els.editOrderBonusTargetLabel.hidden = !show || els.editDirection?.value === "auto";
+  if (els.editOrderBonusValue) els.editOrderBonusValue.disabled = !show || !hasFullAccess();
+  if (els.editOrderBonusTarget) {
+    const previous = els.editOrderBonusTarget.value;
+    const selected = [...document.querySelectorAll('[name="installer"]:checked')].map(x => x.value);
+    els.editOrderBonusTarget.innerHTML = '<option value="all">Всей бригаде</option>' + selected.map(w => `<option value="${e(w)}">${e(workerLabel(w))}</option>`).join("");
+    els.editOrderBonusTarget.value = selected.includes(previous) ? previous : "all";
+    els.editOrderBonusTarget.disabled = !show || !hasFullAccess() || els.editDirection?.value === "auto";
+  }
+  if (els.editOrderBonusType) els.editOrderBonusType.disabled = !hasFullAccess();
+  if (els.requestPayrollBonus) els.requestPayrollBonus.hidden = !hasFullAccess();
+  if (els.editOrderBonusHelp) els.editOrderBonusHelp.textContent = type === "percent"
+    ? "Процент рассчитывается от зарплаты каждого выбранного монтажника (объём × его ставка)."
+    : type === "fixed" ? "Фиксированная сумма для всей бригады делится поровну между монтажниками; выбранному сотруднику начисляется полностью."
+    : "Общий объём не делится между монтажниками; зарплата рассчитывается по ставке для численности бригады.";
+  renderOrderBonusPreview();
+}
+function renderOrderBonusPreview() {
+  if (!els.editOrderBonusPreview || !hasFullAccess()) return;
+  const selected = [...document.querySelectorAll('[name="installer"]:checked')].map(x => x.value);
+  if (!selected.length) { els.editOrderBonusPreview.textContent = "Для расчёта выберите монтажников."; return; }
+  const type = els.editOrderBonusType?.value || "none";
+  const value = num(els.editOrderBonusValue?.value);
+  const target = els.editDirection?.value === "auto" ? "all" : (els.editOrderBonusTarget?.value || "all");
+  const f = { "Надбавка тип": type, "Надбавка размер": value, "Надбавка получатель": target };
+  if (els.editDirection?.value === "auto") {
+    const base = autoServicesPayTotal(collectAutoServices("edit"));
+    const bonus = calcOrderBonus(f, "Роман З", base, ["Роман З"]);
+    els.editOrderBonusPreview.textContent = `Авто · оплата по прайсу: ${money(base)} · надбавка: ${money(bonus)} · итого: ${money(base + bonus)}`;
+    return;
+  }
+  const m2 = num(els.editM2?.value);
+  const rates = getPayrollSettings();
+  const result = selected.map(w => {
+    const rate = getWorkerRate(rates, w, selected.length, "full-m2-crew-rate");
+    const base = moneyNumber(m2 * rate), bonus = calcOrderBonus(f, w, base, selected);
+    return `${workerLabel(w)}: ${money(base)} + ${money(bonus)} = ${money(base + bonus)}`;
+  });
+  els.editOrderBonusPreview.textContent = `Общий объём: ${moneyNumber(m2)} м². ` + result.join("; ");
+}
+
 function num(value) { return Number(String(value || 0).replace(",", ".")) || 0; }
 function moneyNumber(value) { return Math.round((Number(value) || 0) * 100) / 100; }
 function money(value) { return moneyNumber(value).toLocaleString("ru-RU") + " ₽"; }

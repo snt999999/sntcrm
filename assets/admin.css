@@ -703,3 +703,6 @@ body.access-staff #cancelRequestBtn{display:none!important;pointer-events:none!i
 
 /* Статус и способ оплаты заказа в карточке заявки */
 #editPaymentMethodLabel[hidden]{display:none!important}
+
+/* Order-level payroll bonus: visible to managers only */
+.request-payroll-bonus{margin:12px 0;padding:16px;border:1px solid #d5e0ed;background:#f8fbff;border-radius:16px}.request-payroll-bonus h3{margin:0 0 12px}.request-payroll-bonus .dialog-grid{grid-template-columns:repeat(3,minmax(170px,1fr));gap:12px}.payroll-bonus-help{font-size:13px;color:#526174;margin:10px 0}.payroll-bonus-preview{padding:10px 12px;background:#fff;border:1px solid #dbe5ed;border-radius:10px;font-size:13px;line-height:1.55;color:#183150;font-weight:650}.request-payroll-bonus [hidden]{display:none!important}.access-staff .request-payroll-bonus{display:none!important}@media(max-width:780px){.request-payroll-bonus .dialog-grid{grid-template-columns:1fr}}

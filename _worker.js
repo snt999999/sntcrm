@@ -931,6 +931,11 @@ async function onRequestPost(context) {
   let body; try { body = await request.json(); } catch (_) { return json({ ok: false, error: "Invalid JSON" }, 400); }
   const fields = body.fields || {};
   if (!fields["Имя клиента"] || !fields["Телефон"]) return json({ ok: false, error: "Имя клиента и телефон обязательны" }, 400);
+  const bonusType = String(fields["Надбавка тип"] || 'none');
+  const bonusValue = Number(String(fields["Надбавка размер"] || 0).replace(',', '.'));
+  const bonusTarget = String(fields["Надбавка получатель"] || 'all');
+  if (!["none", "percent", "fixed"].includes(bonusType) || !Number.isFinite(bonusValue) || bonusValue < 0 || (bonusType !== 'none' && (bonusValue <= 0 || bonusValue > (bonusType === 'percent' ? 1000 : 10000000))) || (bonusTarget !== 'all' && !["Никита П","Андрей Ш","Никита К","Дмитрий П","Роман З"].includes(bonusTarget))) return json({ok:false,error:'Проверьте размер и получателя надбавки.'},400);
+  if (["BebelyaNP", "BebelyaPD", "BebelyaSA"].includes(String(request.headers.get('x-admin-password') || '').trim()) && bonusType !== 'none') return json({ok:false,error:'Изменять зарплатные надбавки могут только руководители.'},403);
   try {
     const client = await upsertClient(env, fields);
     const payload = fieldsToZayavkaPayload(fields, {});
@@ -2577,6 +2582,16 @@ async function onRequestPost(context) {
       if (requested.__moveToTrash || changed.length) return json({ ok: false, error: "Для изменения статуса, даты, времени и отмены онлайн-записи используйте действия «Подтвердить / Предложить / Отказать» в блоке «Онлайн-заявки»." }, 409);
     }
     const oldFields = fieldsFromZayavka(existing);
+    const bonusKeys = ["Надбавка тип", "Надбавка размер", "Надбавка получатель"];
+    if (isStaffPassword(auth.password) && bonusKeys.some(k => Object.prototype.hasOwnProperty.call(requested,k) && String(requested[k] ?? '') !== String(oldFields[k] ?? (k === "Надбавка тип" ? "none" : k === "Надбавка размер" ? "0" : "all")))) {
+      return json({ ok:false, error:"Изменять зарплатные надбавки могут только руководители." },403);
+    }
+    if (!isStaffPassword(auth.password) && bonusKeys.some(k => Object.prototype.hasOwnProperty.call(requested,k))) {
+      const bonusType = String(requested["Надбавка тип"] ?? oldFields["Надбавка тип"] ?? "none");
+      const bonusVal = Number(String(requested["Надбавка размер"] ?? oldFields["Надбавка размер"] ?? 0).replace(',', '.'));
+      if (!["none","percent","fixed"].includes(bonusType) || !Number.isFinite(bonusVal) || bonusVal < 0 || (bonusType !== 'none' && (bonusVal <= 0 || bonusVal > (bonusType === 'percent' ? 1000 : 10000000))) || !['all','Никита П','Андрей Ш','Никита К','Дмитрий П','Роман З'].includes(String(requested["Надбавка получатель"] ?? oldFields["Надбавка получатель"] ?? 'all')))
+        return json({ok:false,error:"Некорректный тип или размер надбавки."},400);
+    }
     const clientFields = { ...oldFields, ...requested };
     let client = existing.clients || null;
     if (requested["Телефон"] || requested["Имя клиента"] || requested["Комментарий клиента"] || !existing.client_id) client = await upsertClient(env, clientFields);

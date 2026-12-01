@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="СОЛНЦАНЕТ" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="assets/admin.css?v=payment-status-20261126-v1" />
+  <link rel="stylesheet" href="assets/admin.css?v=order-payroll-bonus-20261201-v1" />
 
   <script>
     (function(){
@@ -303,7 +303,7 @@
           <button id="installersClearFiltersBtn" type="button">Сбросить</button>
         </section>
         <section class="stats stats-four compact-stats"><div><span>Объектов</span><b id="installersStatJobs">0</b></div><div><span>Объём, м²</span><b id="installersStatM2">0</b></div><div><span>Начислено</span><b id="installersStatAmount">0 ₽</b></div><div><span>К выплате</span><b id="installersStatTotal">0 ₽</b></div></section>
-        <section class="card table-card"><table><thead><tr><th>Монтажник</th><th>Объектов</th><th>Всего м²</th><th>Начислено</th><th>Доплата</th><th>Аванс / удержание</th><th>Итого к выплате</th><th>Последний объект</th><th></th></tr></thead><tbody id="installersBody"></tbody></table></section>
+        <section class="card table-card"><table><thead><tr><th>Монтажник</th><th>Объектов</th><th>Всего м²</th><th>Начислено</th><th>Надбавки заказов</th><th>Доплата</th><th>Аванс / удержание</th><th>Итого к выплате</th><th>Последний объект</th><th></th></tr></thead><tbody id="installersBody"></tbody></table></section>
 
         <section id="installerDetailsPanel" class="card installer-details" style="display:none">
           <div class="installer-details-head">
@@ -470,6 +470,16 @@
         <label class="wide">Комментарий администратора<textarea id="editAdminComment"></textarea></label>
       </div>
       <fieldset><legend>Монтажники</legend><label><input type="checkbox" name="installer" value="Никита П" /> Пахнев Никита</label><label><input type="checkbox" name="installer" value="Андрей Ш" /> Шолохов Андрей</label><label><input type="checkbox" name="installer" value="Никита К" /> Кислов Никита</label><label><input type="checkbox" name="installer" value="Дмитрий П" /> Петухов Дмитрий</label><label><input type="checkbox" name="installer" value="Роман З" /> Зинченко Роман</label></fieldset>
+      <section id="requestPayrollBonus" class="request-payroll-bonus">
+        <div class="section-head compact-section-head"><h3>Надбавка к зарплате за заказ</h3></div>
+        <div class="dialog-grid">
+          <label>Тип надбавки<select id="editOrderBonusType"><option value="none">Без надбавки</option><option value="percent">Процент, %</option><option value="fixed">Фиксированная сумма, ₽</option></select></label>
+          <label id="editOrderBonusValueLabel" hidden>Размер надбавки<input id="editOrderBonusValue" type="number" min="0" max="10000000" step="0.01" value="0" disabled /></label>
+          <label id="editOrderBonusTargetLabel" hidden>Кому начислить<select id="editOrderBonusTarget" disabled><option value="all">Всей бригаде</option></select></label>
+        </div>
+        <p id="editOrderBonusHelp" class="payroll-bonus-help">Общий м² заказа остаётся неизменным. Надбавка добавляется к зарплате, а не к стоимости заказа.</p>
+        <div id="editOrderBonusPreview" class="payroll-bonus-preview" aria-live="polite"></div>
+      </section>
       <details class="files-box crm-accordion" id="requestFilesDetails" open><summary>Файлы этой заявки</summary><div class="request-file-upload"><input id="requestFileInput" type="file" multiple /><button id="requestUploadBtn" type="button">Загрузить</button><button id="requestFilesRefreshBtn" type="button" class="ghost-small">Обновить список</button><button id="requestCreateForFilesBtn" type="button" class="request-create-files-btn" hidden>Создать заявку и перейти к файлам</button></div><div id="requestFilesBox" class="request-files-box"></div><div id="requestR2FilesBox" class="request-r2-files"></div></details>
       <details class="files-box google-calendar-box crm-accordion"><summary>Google Календарь</summary><div id="requestGoogleCalendarBox" class="google-calendar-status-box"></div><div class="dialog-actions"><button id="requestGoogleCreateBtn" type="button">Создать / обновить событие</button><a id="requestGoogleOpenLink" class="dialog-link-button ghost-link" href="#" target="_blank" rel="noopener" hidden>Открыть в Google</a></div><p id="requestGoogleStatus" class="muted-text"></p></details>
       <details class="files-box crm-accordion"><summary>История этой заявки</summary><div id="requestHistoryBox" class="history-box"></div></details>
@@ -589,8 +599,8 @@
 
       <section id="payrollOptions" class="payroll-options" style="display:none">
         <h3>Расчёт зарплаты монтажников</h3>
-        <input id="payrollSplitMode" type="hidden" value="equal-m2" />
-        <div class="dialog-grid"><label>Статусы для зарплаты<select id="payrollStatusMode"><option value="completed">Только Выполнено и Оплачено</option><option value="all-active">Все, кроме Отказ / Отменена</option><option value="report-filter">Как выбран статус выше</option></select></label></div><p class="modal-note payroll-guide" id="payrollGuide">м² объекта делится на всех монтажников, ставка берётся по количеству монтажников на объекте.</p>
+        <input id="payrollSplitMode" type="hidden" value="full-m2-crew-rate" />
+        <div class="dialog-grid"><label>Статусы для зарплаты<select id="payrollStatusMode"><option value="completed">Только Выполнено и Оплачено</option><option value="all-active">Все, кроме Отказ / Отменена</option><option value="report-filter">Как выбран статус выше</option></select></label></div><p class="modal-note payroll-guide" id="payrollGuide">Общий м² каждого заказа не делится. Оплата монтажника = полный объём × ставка по числу сотрудников + надбавка заказа.</p>
         <div class="payroll-toolbar"><button id="savePayrollSettingsBtn" type="button">Сохранить ставки</button><button id="previewPayrollBtn" type="button">Показать предварительный расчёт</button></div>
         <div class="payroll-table-wrap"><table class="payroll-settings-table"><thead><tr><th>Сотрудник</th><th>1 чел, ₽/м²</th><th>2 чел, ₽/м²</th><th>3 чел, ₽/м²</th><th>4 чел, ₽/м²</th><th>5 чел, ₽/м²</th><th>Доплата, ₽</th><th>Аванс / удержание, ₽</th><th>Комментарий</th></tr></thead><tbody id="payrollSettingsBody"></tbody></table></div>
       </section>
@@ -616,7 +626,7 @@
   </dialog>
 
   <script src="assets/ekb-streets.js?v=20260902-client-suggest-fix-v1"></script>
-  <script src="assets/admin.js?v=payment-status-20261126-v1"></script>
+  <script src="assets/admin.js?v=order-payroll-bonus-20261201-v1"></script>
   <script src="assets/pwa.js?v=20260902-client-suggest-fix-v1"></script>
 </body>
 </html>
