@@ -9,7 +9,7 @@
   <title>Онлайн-запись — СОЛНЦАНЕТ</title>
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" href="/assets/icons/icon-192.png" />
-  <link rel="stylesheet" href="/assets/booking.css?v=client-public-clean-20261110-v2" />
+  <link rel="stylesheet" href="/assets/booking.css?v=booking-labels-icons-20261202-v3" />
   <script defer src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script>
   <script defer src="/assets/booking.js?v=client-public-clean-20261110-v2"></script>
 </head>
@@ -34,8 +34,14 @@
         <section class="booking-step" data-step="1">
           <h2>Что нужно сделать?</h2>
           <div class="booking-choice" id="bookingDirections">
-            <button type="button" class="choice" data-direction="Архитектура"><span>▦</span><b>Архитектура</b><small>Окна, балконы, стеклянные перегородки</small></button>
-            <button type="button" class="choice" data-direction="Авто"><span>▰</span><b>Авто</b><small>Тонирование, бронирование и защита</small></button>
+            <button type="button" class="choice" data-direction="Архитектура">
+              <svg class="choice-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="5.5" y="4.5" width="21" height="23" rx="2"/><path d="M5.5 12h21M5.5 19.5h21M12.5 12v7.5M19.5 12v7.5"/></svg>
+              <b>Архитектурное тонирование</b><small>Окна, балконы, стеклянные перегородки</small>
+            </button>
+            <button type="button" class="choice" data-direction="Авто">
+              <svg class="choice-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="m5.5 20.5 1.8-7a3 3 0 0 1 2.9-2.3h11.6a3 3 0 0 1 2.9 2.3l1.8 7v4h-21z"/><path d="m8.2 14 2-3.8h11.6l2 3.8M6.5 18.5h5m9 0h5"/><circle cx="10" cy="24.5" r="1.5"/><circle cx="22" cy="24.5" r="1.5"/></svg>
+              <b>Тонирование автомобиля</b><small>Тонирование, бронирование и защита</small>
+            </button>
           </div>
           <div id="bookingKinds" class="booking-field" hidden><label>Тип записи</label><div class="booking-choice booking-choice--kinds"><button class="choice" type="button" data-kind="Замер">Замер</button><button class="choice" type="button" data-kind="Монтаж">Монтаж</button></div></div>
           <div class="booking-field" id="bookingServiceBox" hidden>
