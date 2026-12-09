@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="СОЛНЦАНЕТ" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="assets/admin.css?v=payroll-update-20261209-v1" />
+  <link rel="stylesheet" href="assets/admin.css?v=payroll-update-20261209-v2" />
 
 
 </head>
@@ -384,18 +384,18 @@
       <section id="myPayrollSection" class="workspace-section" style="display:none">
         <header class="admin-head"><div><h1>Мои выплаты</h1><p id="myPayrollName" class="muted-text"></p></div></header>
         <section class="card personal-payroll-controls">
-          <div class="personal-payroll-periods"><button type="button" data-payroll-period="month">Этот месяц</button><button type="button" data-payroll-period="last">Прошлый месяц</button><button type="button" data-payroll-period="year">Этот год</button></div>
+          <div class="personal-payroll-periods"><button type="button" data-payroll-period="all">За всё время</button><button type="button" data-payroll-period="month">Этот месяц</button><button type="button" data-payroll-period="last">Прошлый месяц</button><button type="button" data-payroll-period="year">Этот год</button></div>
           <div class="personal-payroll-filters">
             <label id="myPayrollWorkerLabel" hidden>Сотрудник<select id="myPayrollWorker"></select></label>
-            <label>С даты<input type="date" id="myPayrollFrom" required></label>
-            <label>По дату<input type="date" id="myPayrollTo" required></label>
+            <label>С даты<input type="date" id="myPayrollFrom"></label>
+            <label>По дату<input type="date" id="myPayrollTo"></label>
             <button type="button" id="myPayrollRefresh">Обновить</button>
           </div>
           <p id="myPayrollMessage" class="muted-text" role="status" aria-live="polite"></p>
         </section>
         <form id="payoutForm" class="card personal-payroll-payout" hidden>
-          <h2>Зафиксировать фактическую выплату</h2>
-          <p class="muted-text">Выплата относится к выбранному сотруднику. Введите только уже переданные ему деньги.</p>
+          <h2>Добавить выплату</h2>
+          <p class="muted-text">Укажите дату и сумму выплаты сотруднику.</p>
           <div class="personal-payroll-filters">
             <label>Дата выплаты<input type="date" id="payoutDate" required></label>
             <label>Сумма, ₽<input type="number" id="payoutAmount" min="0.01" max="100000000" step="0.01" placeholder="0,00" required></label>
@@ -617,7 +617,7 @@
       <section id="payrollOptions" class="payroll-options" style="display:none">
         <h3>Расчёт зарплаты монтажников</h3>
         <input id="payrollSplitMode" type="hidden" value="full-m2-crew-rate" />
-        <div class="dialog-grid"><label>Статусы для зарплаты<select id="payrollStatusMode"><option value="completed">Только Выполнено и Оплачено</option><option value="all-active">Все, кроме Отказ / Отменена</option><option value="report-filter">Как выбран статус выше</option></select></label></div><p class="modal-note payroll-guide" id="payrollGuide">Общий м² каждого заказа не делится. Оплата монтажника = полный объём × ставка по числу сотрудников + надбавка заказа.</p>
+        <div class="dialog-grid"><label>Статусы для зарплаты<select id="payrollStatusMode"><option value="all-active" selected>Все активные монтажи</option><option value="completed">Только Выполнено и Оплачено</option><option value="report-filter">Как выбран статус выше</option></select></label></div><p class="modal-note payroll-guide" id="payrollGuide">Общий м² каждого заказа не делится. Оплата монтажника = полный объём × ставка по числу сотрудников + надбавка заказа.</p>
         <p id="payrollSyncStatus" class="modal-note" role="status">Для сотрудников действуют только ставки, сохранённые в общей базе.</p><div class="payroll-toolbar"><button id="savePayrollSettingsBtn" type="button">Сохранить ставки для всех</button><button id="previewPayrollBtn" type="button">Показать предварительный расчёт</button></div>
         <div class="payroll-table-wrap"><table class="payroll-settings-table"><thead><tr><th>Сотрудник</th><th>1 чел, ₽/м²</th><th>2 чел, ₽/м²</th><th>3 чел, ₽/м²</th><th>4 чел, ₽/м²</th><th>5 чел, ₽/м²</th><th>Доплата, ₽</th><th>Аванс / удержание, ₽</th><th>Комментарий</th></tr></thead><tbody id="payrollSettingsBody"></tbody></table></div>
       </section>
@@ -643,7 +643,7 @@
   </dialog>
 
   <script src="assets/ekb-streets.js?v=20260902-client-suggest-fix-v1"></script>
-  <script src="assets/admin.js?v=payroll-update-20261209-v1"></script>
-  <script src="assets/pwa.js?v=20261209-v1"></script>
+  <script src="assets/admin.js?v=payroll-update-20261209-v2"></script>
+  <script src="assets/pwa.js?v=20261209-v2"></script>
 </body>
 </html>

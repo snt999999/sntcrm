@@ -3055,9 +3055,9 @@ function openReport(type) {
   currentReportType = type;
   const titles = { requests: "Отчёт по заявкам", payroll: "Отчёт по зарплате монтажников", autoPayroll: "Отчет по авто", objects: "Отчёт по объектам и объёму", clients: "Отчёт по клиентам" };
   els.reportTitle.textContent = titles[type] || "Настройка отчёта";
-  els.reportDateFrom.value = els.dateFrom.value || monthStart();
-  els.reportDateTo.value = els.dateTo.value || today();
-  els.reportStatus.value = type === "payroll" ? "" : (els.statusFilter.value || "");
+  els.reportDateFrom.value = els.dateFrom.value || "";
+  els.reportDateTo.value = els.dateTo.value || "";
+  els.reportStatus.value = "";
   if (els.reportFormat) els.reportFormat.value = (type === "payroll" || type === "autoPayroll") ? "xls" : (els.reportFormat.value || "xls");
   els.reportAllInstallers.checked = true;
   document.querySelectorAll('[name="reportInstaller"]').forEach((c) => c.checked = false);
@@ -3074,6 +3074,7 @@ function reportFiltered() {
   const from = els.reportDateFrom.value, to = els.reportDateTo.value, status = els.reportStatus.value, selected = reportSelectedInstallers();
   return records.filter((r) => {
     const f = r.fields || {}, date = String(f["Дата записи"] || ""), names = splitInstallers(f["Монтажники"]);
+    if (!status && isTrashRecord(r)) return false;
     if (from && date < from) return false;
     if (to && date > to) return false;
     if (status && f["Статус"] !== status) return false;
@@ -3256,13 +3257,13 @@ function downloadCsv(filename, rows, fields) { const csv = [fields.join(";"), ..
 function defaultPayrollSettings() {
   const rates = {};
   WORKER_PROFILES.forEach((w) => rates[w.key] = { ...w.defaultRates, bonus: 0, advance: 0, comment: "" });
-  return { splitMode: "full-m2-crew-rate", statusMode: "completed", rates };
+  return { splitMode: "full-m2-crew-rate", statusMode: "all-active", rates };
 }
 function migratePayrollSettings(saved) {
   const base = defaultPayrollSettings();
   if (!saved || typeof saved !== "object") return base;
   base.splitMode = "full-m2-crew-rate";
-  base.statusMode = saved.statusMode || base.statusMode;
+  base.statusMode = "all-active";
   WORKERS.forEach((w) => {
     const old = saved.rates?.[w] || {};
     const target = base.rates[w];
@@ -3279,7 +3280,7 @@ function savePayrollSettings(settings) { if(hasFullAccess()) localStorage.setIte
 function renderPayrollSettings() {
   const settings = getPayrollSettings();
   if (els.payrollSplitMode) els.payrollSplitMode.value = "full-m2-crew-rate";
-  if (els.payrollStatusMode) els.payrollStatusMode.value = settings.statusMode || "completed";
+  if (els.payrollStatusMode) els.payrollStatusMode.value = settings.statusMode || "all-active";
   if (!els.payrollSettingsBody) return;
   if (!hasFullAccess()) {els.payrollSettingsBody.innerHTML=""; return;}
   els.payrollSettingsBody.innerHTML = WORKER_PROFILES.map((w) => { const r = settings.rates?.[w.key] || {}; return `<tr><td><b>${e(w.full)}</b><br><small>${e(w.key)}</small></td><td><input data-payroll-rate="${w.key}" data-crew="1" type="number" step="1" value="${e(r[1] ?? 0)}"></td><td><input data-payroll-rate="${w.key}" data-crew="2" type="number" step="1" value="${e(r[2] ?? 0)}"></td><td><input data-payroll-rate="${w.key}" data-crew="3" type="number" step="1" value="${e(r[3] ?? 0)}"></td><td><input data-payroll-rate="${w.key}" data-crew="4" type="number" step="1" value="${e(r[4] ?? 0)}"></td><td><input data-payroll-rate="${w.key}" data-crew="5" type="number" step="1" value="${e(r[5] ?? 0)}"></td><td><input data-payroll-bonus="${w.key}" type="number" step="1" value="${e(r.bonus || 0)}"></td><td><input data-payroll-advance="${w.key}" type="number" step="1" value="${e(r.advance || 0)}"></td><td><input data-payroll-comment="${w.key}" value="${e(r.comment || "")}"></td></tr>`; }).join("");
@@ -3288,7 +3289,7 @@ function savePayrollSettingsFromForm() {
   if(!hasFullAccess()) return defaultPayrollSettings();
   const settings = defaultPayrollSettings();
   settings.splitMode = "full-m2-crew-rate";
-  settings.statusMode = els.payrollStatusMode?.value || "completed";
+  settings.statusMode = els.payrollStatusMode?.value || "all-active";
   WORKERS.forEach((w) => {
     const current = settings.rates[w];
     [1,2,3,4,5].forEach((n) => current[n] = num(document.querySelector(`[data-payroll-rate="${w}"][data-crew="${n}"]`)?.value));
@@ -3302,10 +3303,10 @@ function savePayrollSettingsFromForm() {
 function emptyPayrollSummary(worker) { return { worker, jobs: 0, m2: 0, amount: 0, orderBonus: 0, bonus: 0, advance: 0, total: 0, last: "", comment: "" }; }
 function payrollRecordsForReport() {
   const settings = getPayrollSettings();
-  const rows = reportFiltered().filter((r) => recordDirection(r) !== "auto");
-  const statusMode = els.payrollStatusMode?.value || settings.statusMode || "completed";
+  const rows = reportFiltered().filter((r) => !isTrashRecord(r) && recordDirection(r) !== "auto");
+  const statusMode = els.payrollStatusMode?.value || settings.statusMode || "all-active";
   if (statusMode === "report-filter") return rows;
-  if (statusMode === "all-active") return rows.filter((r) => !TRASH_STATUSES.has((r.fields || {})["Статус"] || ""));
+  if (statusMode === "all-active") return rows.filter((r) => !isTrashRecord(r));
   return rows.filter((r) => PAYROLL_STATUSES.has((r.fields || {})["Статус"] || ""));
 }
 function getWorkerRate(settings, worker, crewSize, mode) {
@@ -3316,8 +3317,8 @@ function buildPayroll(sourceRows = payrollRecordsForReport(), options = {}) {
   const settings = getPayrollSettings();
   const mode = "full-m2-crew-rate";
   const selected = options.selectedWorkers || reportSelectedInstallers();
-  const statusMode = options.statusModeOverride || (options.useUi === false ? "all-active" : (els.payrollStatusMode?.value || settings.statusMode || "completed"));
-  const source = statusMode === "completed" ? sourceRows.filter((r) => PAYROLL_STATUSES.has((r.fields || {})["Статус"] || "")) : statusMode === "all-active" ? sourceRows.filter((r) => !TRASH_STATUSES.has((r.fields || {})["Статус"] || "")) : sourceRows;
+  const statusMode = options.statusModeOverride || (options.useUi === false ? "all-active" : (els.payrollStatusMode?.value || settings.statusMode || "all-active"));
+  const source = sourceRows.filter(r => !isTrashRecord(r) && (statusMode !== "completed" || PAYROLL_STATUSES.has((r.fields || {})["Статус"] || "")));
   const summary = Object.fromEntries(WORKERS.map((w) => [w, emptyPayrollSummary(w)]));
   const details = [];
   source.forEach((r) => {
@@ -3351,7 +3352,7 @@ function renderPayrollPreview() {
   const summaryRows = WORKERS.map((w) => payroll.summary[w]).filter((x) => x.jobs || x.bonus || x.advance);
   const total = summaryRows.reduce((s, x) => s + x.total, 0);
   const summaryHtml = summaryRows.length ? `<h3>Итого к выплате: ${payrollMoney(total)}</h3><div class="table-mini-wrap"><table class="table-mini"><thead><tr><th>Монтажник</th><th>Объектов</th><th>Полный м²</th><th>Начислено</th><th>Надбавки заказов</th><th>Доплата</th><th>Аванс/удерж.</th><th>Итого</th></tr></thead><tbody>${summaryRows.map((x) => `<tr><td><b>${e(workerLabel(x.worker))}</b></td><td>${x.jobs}</td><td>${payrollNumber(x.m2)}</td><td>${payrollMoney(x.amount)}</td><td>${payrollMoney(x.orderBonus)}</td><td>${payrollMoney(x.bonus)}</td><td>${payrollMoney(x.advance)}</td><td><b>${payrollMoney(x.total)}</b></td></tr>`).join("")}</tbody></table></div>` : '<p class="modal-note">По выбранным условиям нет работ для расчёта зарплаты.</p>';
-  const detailsHtml = payroll.details.length ? `<h3>Детализация</h3><div class="table-mini-wrap"><table class="table-mini"><thead><tr><th>Дата</th><th>Заявка</th><th>Клиент</th><th>Компания</th><th>Объект</th><th>Кол-во чел</th><th>Монтажник</th><th>Общий м²</th><th>Ставка</th><th>Базовая оплата</th><th>Надбавка</th><th>Итого</th></tr></thead><tbody>${payroll.details.slice(0, 120).map((d) => `<tr><td>${e(d.date)}</td><td>${e(requestDisplayNumber(d.id))}</td><td>${e(d.client)}</td><td>${e(d.company || "—")}</td><td>${e(d.address)}</td><td>${d.crewSize}</td><td>${e(d.workerFull)}</td><td>${payrollNumber(d.shareM2)}</td><td>${payrollNumber(d.rate)}</td><td>${payrollMoney(d.amount)}</td><td>${payrollMoney(d.orderBonus)}</td><td>${payrollMoney(d.total)}</td></tr>`).join("")}</tbody></table></div>` : "";
+  const detailsHtml = payroll.details.length ? `<h3>Детализация</h3><div class="table-mini-wrap"><table class="table-mini"><thead><tr><th>Дата</th><th>Заявка</th><th>Клиент</th><th>Компания</th><th>Объект</th><th>Кол-во чел</th><th>Монтажник</th><th>Общий м²</th><th>Ставка</th><th>Базовая оплата</th><th>Надбавка</th><th>Итого</th></tr></thead><tbody>${payroll.details.slice(0, 120).map((d) => `<tr><td>${e(d.date)}</td><td>${e(requestDisplayNumber(d.id))}</td><td>${e(d.client)}</td><td>${e(d.company || "—")}</td><td>${e(d.address)}</td><td>${d.crewSize}</td><td>${e(d.workerFull)}</td><td>${payrollNumber(d.shareM2)}</td><td>${payrollNumber(d.rate)}</td><td>${(data.configured?payrollMoney(d.amount):"—")}</td><td>${payrollMoney(d.orderBonus)}</td><td>${(data.configured?payrollMoney(d.total):"—")}</td></tr>`).join("")}</tbody></table></div>` : "";
   els.reportPreview.innerHTML = summaryHtml + detailsHtml;
 }
 function downloadPayrollReport() {
@@ -3616,7 +3617,7 @@ function xmlAttr(value) { return xmlText(value).replace(/"/g, "&quot;").replace(
 function xlSheet(name) { return String(name || "Лист").replace(/[\\/?*\[\]:]/g, " ").slice(0, 31); }
 function xlFormulaText(value) { return String(value || "").replace(/"/g, "\"\""); }
 function payrollModeText(mode) { return "Общий м² каждому, ставка зависит от числа монтажников; надбавки отдельно"; }
-function payrollStatusText(mode) { return mode === "all-active" ? "Все, кроме Отказ / Отменена" : mode === "report-filter" ? "Как выбран статус в фильтре отчёта" : "Только Выполнено и Оплачено"; }
+function payrollStatusText(mode) { return mode === "all-active" ? "Все активные монтажи" : mode === "report-filter" ? "Как выбран статус в фильтре отчёта" : "Только Выполнено и Оплачено"; }
 function downloadExcel(filename, title, tables) {
   const style = `<style>body{font-family:Arial}h1{color:#0b2a66}h2{margin-top:22px;color:#0b2a66}table{border-collapse:collapse;margin-bottom:20px}th{background:#0b7a75;color:#fff;font-weight:bold}th,td{border:1px solid #d0d7de;padding:7px 9px}td.num{text-align:right} .total{font-weight:bold;background:#f1f5f9}</style>`;
   const body = `<h1>${escapeHtml(title)}</h1>` + tables.map((tbl) => `<h2>${escapeHtml(tbl.title)}</h2><table><thead><tr>${tbl.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead><tbody>${tbl.rows.map((row) => `<tr>${row.map((cell) => `<td${typeof cell === "number" ? ' class="num"' : ""}>${escapeHtml(cell)}</td>`).join("")}</tr>`).join("")}</tbody></table>`).join("");
@@ -5367,7 +5368,7 @@ async function publishPayrollSettings(){
     savePayrollSettings(migratePayrollSettings(data.shared.settings));
     renderPayrollSettings();
     updateReportPreview();
-    status.textContent="Ставки сохранены в общей базе и доступны сотрудникам."+(settings.statusMode==="report-filter"?" В личном отчёте при этом режиме учитываются выполненные и оплаченные заказы.":"");
+    status.textContent="Ставки сохранены в общей базе и доступны сотрудникам.";
     msg("Ставки сохранены для всех");
   }catch(error){status.textContent=error.message;msg(error.message);}
   finally{payrollSettingsPublishing=false;els.savePayrollSettingsBtn.disabled=false;}
@@ -5387,12 +5388,13 @@ function clearPersonalPayroll(){
 function initPersonalPayroll(){
   const worker=$("myPayrollWorker");
   worker.innerHTML=WORKER_PROFILES.map(w=>'<option value="'+e(w.key)+'">'+e(w.full)+'</option>').join("");
-  $("myPayrollFrom").value=monthStart();$("myPayrollTo").value=today();$("payoutDate").value=today();$("payoutDate").max=today();
+   $("myPayrollFrom").value="";$("myPayrollTo").value="";$("payoutDate").value=today();$("payoutDate").max=today();
   $("myPayrollRefresh").addEventListener("click",loadPersonalPayroll);
   ["myPayrollWorker","myPayrollFrom","myPayrollTo"].forEach(id=>$(id).addEventListener("change",loadPersonalPayroll));
   document.querySelectorAll("[data-payroll-period]").forEach(b=>b.addEventListener("click",()=>{
     const now=today();
-    if(b.dataset.payrollPeriod==="month"){ $("myPayrollFrom").value=monthStart();$("myPayrollTo").value=now; }
+    if(b.dataset.payrollPeriod==="all"){ $("myPayrollFrom").value="";$("myPayrollTo").value=""; }
+    else if(b.dataset.payrollPeriod==="month"){ $("myPayrollFrom").value=monthStart();$("myPayrollTo").value=now; }
     else if(b.dataset.payrollPeriod==="last"){const d=new Date(now.slice(0,7)+"-01T12:00:00+05:00");d.setUTCDate(0);const last=dateY(d);$("myPayrollFrom").value=last.slice(0,7)+"-01";$("myPayrollTo").value=last;}
     else {$("myPayrollFrom").value=now.slice(0,4)+"-01-01";$("myPayrollTo").value=now;}
     loadPersonalPayroll();
@@ -5414,23 +5416,23 @@ async function loadPersonalPayroll(){
   const from=$("myPayrollFrom").value,to=$("myPayrollTo").value;
   const status=$("myPayrollMessage"),result=$("myPayrollResult");
   result.innerHTML="";
-  if(!from||!to||from>to){status.textContent="Укажите корректные даты начала и окончания.";return;}
+  if(from&&to&&from>to){status.textContent="Укажите корректные даты начала и окончания.";return;}
   status.textContent="Загружаем данные…";
   try{
     const data=await payrollApi("personal",{worker,from,to});
     if(sequence!==personalPayrollSequence)return;
     const r=data.report;
     const card=(label,value)=>'<div><span>'+label+'</span><b>'+value+'</b></div>';
-    const paid=card("Фактически выплачено",payrollMoney(data.paid));
-    let blocks=paid;
+    const paid=card("Выплачено",payrollMoney(data.paid));
+    let blocks=paid+card("Монтажей",r.jobs);
     if(data.configured){
-      blocks+=card("Начислено за работы",payrollMoney(r.accrued))+card("Объектов / заказов",r.jobs)+card("Объём архитектуры, м²",payrollNumber(r.m2));
+      blocks+=card("Расчёт за монтажи",payrollMoney(r.accrued))+card("Объём архитектуры, м²",payrollNumber(r.m2));
     }
-    const breakdown=data.configured?'<section class="card personal-payroll-breakdown"><h2>Расчёт за выбранный период</h2><dl><div><dt>Архитектура</dt><dd>'+payrollMoney(r.architecture)+'</dd></div><div><dt>Авто</dt><dd>'+payrollMoney(r.auto)+'</dd></div><div><dt>Надбавки по заказам</dt><dd>'+payrollMoney(r.orderBonus)+'</dd></div><div><dt>Доплата из настроек отчёта *</dt><dd>'+payrollMoney(r.adjustment)+'</dd></div><div><dt>Аванс / удержание из настроек отчёта *</dt><dd>'+payrollMoney(r.advance)+'</dd></div><div><dt>Расчётное итого к выплате *</dt><dd>'+payrollMoney(r.accrued+r.adjustment-r.advance)+'</dd></div></dl><p class="muted-text">* Доплата и удержание из старого отчёта не привязаны к датам; это справочный расчёт, не подтверждение получения денег. Фактические выплаты учитываются отдельно по дате выплаты.</p></section>':'<section class="card"><p>Администратор ещё не сохранил общие ставки. Сумма начислений появится после их публикации.</p></section>';
-    const detail=data.configured?'<section class="card"><h2>Детализация работ</h2><div class="personal-payroll-table"><table><thead><tr><th>Дата</th><th>Объект / авто</th><th>Кол-во чел</th><th>м²</th><th>Ставка</th><th>Базовая оплата</th><th>Надбавка</th><th>Итого</th></tr></thead><tbody>'+ (r.details.map(d=>'<tr><td>'+e(d.date)+'</td><td>'+e(d.object)+'<small>'+e(d.direction)+'</small></td><td>'+d.crewSize+'</td><td>'+(d.direction==="Авто"?"—":payrollNumber(d.m2))+'</td><td>'+(d.direction==="Авто"?"—":payrollMoney(d.rate))+'</td><td>'+payrollMoney(d.amount)+'</td><td>'+payrollMoney(d.bonus)+'</td><td><b>'+payrollMoney(d.total)+'</b></td></tr>').join("")||'<tr><td colspan="8">Нет работ за период</td></tr>')+'</tbody></table></div></section>':'';
-    const payoutRows=data.payouts.map(p=>'<tr><td>'+e(p.paid_on)+'</td><td><b>'+payrollMoney(p.amount)+'</b></td><td>'+e(p.comment||"—")+'</td></tr>').join("")||'<tr><td colspan="3">Нет зарегистрированных выплат за период</td></tr>';
-    result.innerHTML='<section class="stats personal-payroll-stats">'+blocks+'</section>'+breakdown+'<section class="card"><h2>История фактических выплат</h2><div class="personal-payroll-table"><table><thead><tr><th>Дата выплаты</th><th>Сумма</th><th>Комментарий</th></tr></thead><tbody>'+payoutRows+'</tbody></table></div></section>'+detail;
-    status.textContent=data.configured?(data.statusMode==="all-active"?"Начисления: все активные работы согласно опубликованным настройкам.":"Начисления: выполненные и оплаченные заказы."):"Фактические выплаты доступны; расчёт начислений ожидает общих ставок.";
+    const breakdown=data.configured?'<section class="card personal-payroll-breakdown"><h2>Расчёт за выбранный период</h2><dl><div><dt>Архитектура</dt><dd>'+payrollMoney(r.architecture)+'</dd></div><div><dt>Авто</dt><dd>'+payrollMoney(r.auto)+'</dd></div><div><dt>Надбавки по заказам</dt><dd>'+payrollMoney(r.orderBonus)+'</dd></div><div><dt>Доплата *</dt><dd>'+payrollMoney(r.adjustment)+'</dd></div><div><dt>Аванс / удержание *</dt><dd>'+payrollMoney(r.advance)+'</dd></div><div><dt>Итого к выплате *</dt><dd>'+payrollMoney(r.accrued+r.adjustment-r.advance)+'</dd></div></dl><p class="muted-text">* Доплата и удержание не привязаны к выбранным датам.</p></section>':'<section class="card"><p>Суммы появятся после сохранения ставок администратором.</p></section>';
+    const detail=r?'<section class="card"><h2>Мои монтажи</h2><div class="personal-payroll-table"><table><thead><tr><th>Дата</th><th>Объект / авто</th><th>Кол-во чел</th><th>м²</th><th>Ставка</th><th>Базовая оплата</th><th>Надбавка</th><th>Итого</th></tr></thead><tbody>'+ (r.details.map(d=>'<tr><td>'+e(d.date)+'</td><td>'+e(d.object)+'<small>'+e(d.direction)+'</small></td><td>'+d.crewSize+'</td><td>'+(d.direction==="Авто"?"—":payrollNumber(d.m2))+'</td><td>'+(d.direction==="Авто"?"—":(data.configured?payrollMoney(d.rate):"—"))+'</td><td>'+(data.configured?payrollMoney(d.amount):"—")+'</td><td>'+(data.configured?payrollMoney(d.bonus):"—")+'</td><td><b>'+(data.configured?payrollMoney(d.total):"—")+'</b></td></tr>').join("")||'<tr><td colspan="8">Нет работ за период</td></tr>')+'</tbody></table></div></section>':'';
+    const payoutRows=data.payouts.map(p=>'<tr><td>'+e(p.paid_on)+'</td><td><b>'+payrollMoney(p.amount)+'</b></td><td>'+e(p.comment||"—")+'</td></tr>').join("")||'<tr><td colspan="3">Нет выплат за период</td></tr>';
+    result.innerHTML='<section class="stats personal-payroll-stats">'+blocks+'</section>'+breakdown+'<section class="card"><h2>История выплат</h2><div class="personal-payroll-table"><table><thead><tr><th>Дата выплаты</th><th>Сумма</th><th>Комментарий</th></tr></thead><tbody>'+payoutRows+'</tbody></table></div></section>'+detail;
+    status.textContent=data.configured?"":"Ставки пока не сохранены.";
   }catch(error){if(sequence===personalPayrollSequence)status.textContent=error.message;}
 }
 var payoutRequestId, payoutRequestFingerprint;
@@ -5440,7 +5442,7 @@ async function savePersonalPayout(event){
   const worker=getPersonalPayrollWorker();
   const amount=Number($("payoutAmount").value);
   if(!worker||!amount||amount<=0)return;
-  if(!confirm("Записать фактическую выплату "+payrollMoney(amount)+" — "+workerLabel(worker)+"?"))return;
+  if(!confirm("Записать выплату "+payrollMoney(amount)+" — "+workerLabel(worker)+"?"))return;
   payoutSaving=true;$("payoutSave").disabled=true;
   try{
     const payload={worker,date:$("payoutDate").value,amount,comment:$("payoutComment").value};
