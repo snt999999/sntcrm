@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
   <title>Админ-панель — СОЛНЦАНЕТ</title>
 
   <link rel="manifest" href="/manifest.webmanifest" />
@@ -12,16 +12,9 @@
   <meta name="apple-mobile-web-app-title" content="СОЛНЦАНЕТ" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="assets/admin.css?v=no-phone-payroll-20261201-v1" />
+  <link rel="stylesheet" href="assets/admin.css?v=payroll-update-20261209-v1" />
 
-  <script>
-    (function(){
-      try{
-        var p=localStorage.getItem('solncanet_admin_password_v41')||'';
-        if(['BebelyaNP','BebelyaPD','BebelyaSA'].includes(p)) document.documentElement.classList.add('pre-staff-access');
-      }catch(e){}
-    })();
-  </script>
+
 </head>
 <body class="logged-out">
   <button id="mobileMenuBtn" class="mobile-menu-btn" type="button" aria-label="Открыть меню">☰ Меню</button>
@@ -35,6 +28,7 @@
       <a href="#clients" data-section="clients">Клиенты</a>
       <a href="#objects" data-section="objects">Объекты</a>
       <a href="#installers" data-section="installers">Монтажники</a>
+      <a href="#myPayroll" data-section="myPayroll">Мои выплаты</a>
       <a href="#trash" data-section="trash">Корзина отмен</a>
       <a href="#history" data-section="history">История</a>
       <a href="#activity" data-section="activity">Активность</a>
@@ -387,6 +381,31 @@
         <section class="files-dashboard"><div class="upload-zone" id="filesDropZone"><b>Загрузка файлов</b><label>Заявка<select id="filesRequestSelect"><option value="">Сначала загрузите заявки</option></select></label><input id="filesUploadInput" type="file" multiple /><button id="filesUploadBtn" type="button">Загрузить файлы</button><p id="filesStatus" class="muted-text"></p></div><div class="card files-card"><div id="filesBody" class="files-cards"></div></div></section>
       </section>
 
+      <section id="myPayrollSection" class="workspace-section" style="display:none">
+        <header class="admin-head"><div><h1>Мои выплаты</h1><p id="myPayrollName" class="muted-text"></p></div></header>
+        <section class="card personal-payroll-controls">
+          <div class="personal-payroll-periods"><button type="button" data-payroll-period="month">Этот месяц</button><button type="button" data-payroll-period="last">Прошлый месяц</button><button type="button" data-payroll-period="year">Этот год</button></div>
+          <div class="personal-payroll-filters">
+            <label id="myPayrollWorkerLabel" hidden>Сотрудник<select id="myPayrollWorker"></select></label>
+            <label>С даты<input type="date" id="myPayrollFrom" required></label>
+            <label>По дату<input type="date" id="myPayrollTo" required></label>
+            <button type="button" id="myPayrollRefresh">Обновить</button>
+          </div>
+          <p id="myPayrollMessage" class="muted-text" role="status" aria-live="polite"></p>
+        </section>
+        <form id="payoutForm" class="card personal-payroll-payout" hidden>
+          <h2>Зафиксировать фактическую выплату</h2>
+          <p class="muted-text">Выплата относится к выбранному сотруднику. Введите только уже переданные ему деньги.</p>
+          <div class="personal-payroll-filters">
+            <label>Дата выплаты<input type="date" id="payoutDate" required></label>
+            <label>Сумма, ₽<input type="number" id="payoutAmount" min="0.01" max="100000000" step="0.01" placeholder="0,00" required></label>
+            <label>Комментарий<input id="payoutComment" maxlength="500" placeholder="Необязательно"></label>
+            <button id="payoutSave" type="submit" class="primary">Записать выплату</button>
+          </div>
+        </form>
+        <div id="myPayrollResult" class="personal-payroll-result"></div>
+      </section>
+
       <section id="reportsSection" class="workspace-section" style="display:none">
         <header class="admin-head"><div><h1>Отчёты</h1></div></header>
         <section class="report-cards">
@@ -408,6 +427,7 @@
 
       <section id="settingsSection" class="workspace-section" style="display:none">
         <header class="admin-head"><div><h1>Настройки</h1></div></header>
+        <section class="card app-version-card"><b>Версия приложения: <span data-app-version></span></b><button type="button" data-check-update>Проверить обновления</button><span data-update-status role="status"></span></section>
         <section class="settings-grid">
           <a href="/test" target="_blank">Проверить сайт</a>
           <a href="/nocodb-test" target="_blank">Проверить Supabase</a>
@@ -423,7 +443,7 @@
 
   <dialog id="requestDialog" class="wide-dialog">
     <form method="dialog">
-      <button class="close" value="cancel">×</button>
+      <button class="close" value="cancel" aria-label="Закрыть окно" autofocus>×</button>
       <div class="dialog-title-row request-dialog-title-row">
         <div>
           <h2 id="dialogTitle">Заявка</h2>
@@ -487,7 +507,7 @@
 
   <dialog id="smsDetailDialog" class="wide-dialog sms-detail-dialog">
     <form method="dialog">
-      <button class="close" value="cancel">×</button>
+      <button class="close" value="cancel" aria-label="Закрыть окно" autofocus>×</button>
       <div class="sms-detail-head">
         <div>
           <h2 id="smsDetailTitle">Карточка SMS</h2>
@@ -519,7 +539,7 @@
 
   <dialog id="clientCardDialog" class="wide-dialog client-card-dialog">
     <form method="dialog">
-      <button class="close" value="cancel">×</button>
+      <button class="close" value="cancel" aria-label="Закрыть окно" autofocus>×</button>
       <div class="client-card-head">
         <div>
           <h2 id="clientCardTitle">Карточка клиента</h2>
@@ -564,7 +584,7 @@
 
   <dialog id="quickAddDialog" class="wide-dialog">
     <form method="dialog">
-      <button class="close" value="cancel">×</button>
+      <button class="close" value="cancel" aria-label="Закрыть окно" autofocus>×</button>
       <h2>Быстрая запись по звонку</h2>
       <p class="modal-note">Заполните ФИО, телефон (или отметьте «Нет номера»), услугу, дату и время. Заявка попадёт в CRM.</p>
       <div id="quickFormError" class="form-error-banner" hidden></div>
@@ -584,7 +604,7 @@
 
   <dialog id="reportDialog" class="wide-dialog report-wide-dialog">
     <form method="dialog">
-      <button class="close" value="cancel">×</button>
+      <button class="close" value="cancel" aria-label="Закрыть окно" autofocus>×</button>
       <h2 id="reportTitle">Настройка отчёта</h2>
       <div class="dialog-grid">
         <label>С даты<input id="reportDateFrom" type="date" /></label>
@@ -598,7 +618,7 @@
         <h3>Расчёт зарплаты монтажников</h3>
         <input id="payrollSplitMode" type="hidden" value="full-m2-crew-rate" />
         <div class="dialog-grid"><label>Статусы для зарплаты<select id="payrollStatusMode"><option value="completed">Только Выполнено и Оплачено</option><option value="all-active">Все, кроме Отказ / Отменена</option><option value="report-filter">Как выбран статус выше</option></select></label></div><p class="modal-note payroll-guide" id="payrollGuide">Общий м² каждого заказа не делится. Оплата монтажника = полный объём × ставка по числу сотрудников + надбавка заказа.</p>
-        <div class="payroll-toolbar"><button id="savePayrollSettingsBtn" type="button">Сохранить ставки</button><button id="previewPayrollBtn" type="button">Показать предварительный расчёт</button></div>
+        <p id="payrollSyncStatus" class="modal-note" role="status">Для сотрудников действуют только ставки, сохранённые в общей базе.</p><div class="payroll-toolbar"><button id="savePayrollSettingsBtn" type="button">Сохранить ставки для всех</button><button id="previewPayrollBtn" type="button">Показать предварительный расчёт</button></div>
         <div class="payroll-table-wrap"><table class="payroll-settings-table"><thead><tr><th>Сотрудник</th><th>1 чел, ₽/м²</th><th>2 чел, ₽/м²</th><th>3 чел, ₽/м²</th><th>4 чел, ₽/м²</th><th>5 чел, ₽/м²</th><th>Доплата, ₽</th><th>Аванс / удержание, ₽</th><th>Комментарий</th></tr></thead><tbody id="payrollSettingsBody"></tbody></table></div>
       </section>
 
@@ -610,7 +630,7 @@
 
   <dialog id="filePreviewDialog" class="wide-dialog file-preview-dialog">
     <form method="dialog">
-      <button class="close" value="cancel">×</button>
+      <button class="close" value="cancel" aria-label="Закрыть окно" autofocus>×</button>
       <h2 id="filePreviewTitle">Просмотр файла</h2>
       <p id="filePreviewMeta" class="modal-note">Информация о файле</p>
       <div id="filePreviewContent" class="file-preview-content"></div>
@@ -623,7 +643,7 @@
   </dialog>
 
   <script src="assets/ekb-streets.js?v=20260902-client-suggest-fix-v1"></script>
-  <script src="assets/admin.js?v=no-phone-payroll-20261201-v1"></script>
-  <script src="assets/pwa.js?v=20260902-client-suggest-fix-v1"></script>
+  <script src="assets/admin.js?v=payroll-update-20261209-v1"></script>
+  <script src="assets/pwa.js?v=20261209-v1"></script>
 </body>
 </html>

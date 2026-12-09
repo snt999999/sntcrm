@@ -404,9 +404,9 @@ body[data-access="staff"] #sidebar .sidebar-nav a.access-hidden{display:none!imp
 
 
 /* v61: жесткое скрытие недоступных пунктов левого меню для общего аккаунта Bebelya */
-html.pre-staff-access .sidebar-nav [data-section]:not([data-section="requests"]):not([data-section="calendar"]):not([data-section="clients"]):not([data-section="objects"]):not([data-section="files"]),
-body[data-access="staff"] .sidebar-nav [data-section]:not([data-section="requests"]):not([data-section="calendar"]):not([data-section="clients"]):not([data-section="objects"]):not([data-section="files"]),
-body.access-staff .sidebar-nav [data-section]:not([data-section="requests"]):not([data-section="calendar"]):not([data-section="clients"]):not([data-section="objects"]):not([data-section="files"]),
+html.pre-staff-access .sidebar-nav [data-section]:not([data-section="requests"]):not([data-section="calendar"]):not([data-section="clients"]):not([data-section="objects"]):not([data-section="files"]):not([data-section="myPayroll"]),
+body[data-access="staff"] .sidebar-nav [data-section]:not([data-section="requests"]):not([data-section="calendar"]):not([data-section="clients"]):not([data-section="objects"]):not([data-section="files"]):not([data-section="myPayroll"]),
+body.access-staff .sidebar-nav [data-section]:not([data-section="requests"]):not([data-section="calendar"]):not([data-section="clients"]):not([data-section="objects"]):not([data-section="files"]):not([data-section="myPayroll"]),
 .sidebar-nav [data-section].access-hidden{display:none!important;visibility:hidden!important;pointer-events:none!important}
 body[data-access="staff"] #topReportsBtn,
 body[data-access="staff"] #exportBtn,
@@ -724,3 +724,124 @@ body.access-staff #cancelRequestBtn{display:none!important;pointer-events:none!i
 .client-phone-control .no-phone-check { display:inline-flex; align-items:center; gap:6px; align-self:flex-start; font-size:12px; font-weight:600; color:#465a76; cursor:pointer; padding:2px 0; line-height:1.3; }
 .client-phone-control .no-phone-check input { width:15px; height:15px; min-height:0; margin:0; accent-color:#203e6e; }
 .client-phone-control > label:first-child input:disabled { background:#f0f3f8; color:#7a879c; }
+
+
+/* 2026-12-02: one scroll container per dialog; actions stay in document flow. */
+dialog[open]{
+  box-sizing:border-box;
+  padding:0;
+  max-width:calc(100vw - 24px);
+  max-height:calc(100vh - 24px);
+  max-height:calc(100dvh - 24px);
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scroll-padding:16px;
+  margin:auto;
+}
+dialog > form{
+  position:relative;
+  max-height:none!important;
+  min-width:0;
+  overflow:visible!important;
+  padding:22px!important;
+}
+dialog > form > .close{
+  position:absolute;
+  top:12px;
+  right:12px;
+  float:none;
+  margin:0;
+  width:40px;
+  height:40px;
+  min-height:40px;
+  z-index:1;
+}
+dialog > form > .close + :is(h2,.dialog-title-row,.client-card-head,.sms-detail-head){padding-right:44px;min-height:40px;overflow-wrap:anywhere}
+dialog .dialog-actions{
+  position:static!important;
+  inset:auto!important;
+  z-index:auto!important;
+  background:transparent!important;
+  flex-wrap:wrap;
+  padding:10px 0!important;
+  margin-top:12px;
+}
+dialog .dialog-actions button,dialog .dialog-actions a{height:auto!important;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.25;padding:10px 14px!important}
+dialog [hidden]{display:none!important}
+dialog :is(.dialog-grid,.dialog-grid > *,fieldset,.client-phone-control,.auto-fields,.request-payroll-bonus,.order-bonus-row,.order-bonus-row > *, .files-box,.report-preview,.payroll-options,.payroll-table-wrap,.table-card,.request-file-upload,.request-file-upload > *){min-width:0;max-width:100%}
+dialog :is(.payroll-table-wrap,.table-card){overflow-x:auto;overscroll-behavior-x:contain}
+dialog :is(input:not([type=checkbox]):not([type=radio]),select,textarea){min-width:0;max-width:100%}
+dialog :is(.autosave-status,.quick-client-hint,.payroll-bonus-preview,.file-title-button,.muted-text){overflow-wrap:anywhere;white-space:normal}
+dialog .modal-error-sticky{position:static!important}
+@media(max-width:1000px){
+  body.logged-in .sidebar{height:100vh;height:100dvh;max-height:100dvh;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))!important}
+  body.sidebar-open .sidebar{padding-top:52px!important}
+  .admin-topbar{position:relative!important;top:auto!important;min-width:0}
+  .global-search-results{max-height:min(440px,50dvh)}
+  .mobile-bottom-nav{z-index:1100}
+  body.sidebar-open .mobile-bottom-nav{visibility:hidden}
+  dialog > form{padding:16px!important}
+  dialog > form > .close{width:44px;height:44px;min-height:44px;top:10px;right:10px}
+  dialog > form > .close + :is(h2,.dialog-title-row,.client-card-head,.sms-detail-head){padding-right:50px;min-height:44px}
+  dialog :is(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:16px!important}
+  dialog .dialog-actions button,dialog .dialog-actions a{min-height:44px!important}
+  dialog .request-file-upload{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  dialog .request-file-upload input[type=file]{grid-column:1/-1}
+  dialog .request-file-upload #requestCreateForFilesBtn{grid-column:1/-1}
+}
+@media(max-width:760px){
+  dialog[open]{width:calc(100vw - 12px);max-width:calc(100vw - 12px);max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);border-radius:16px!important;scroll-padding:12px}
+  dialog > form{padding:14px 12px calc(14px + env(safe-area-inset-bottom,0px))!important}
+  dialog .dialog-grid{grid-template-columns:minmax(0,1fr)!important}
+  dialog .dialog-actions{display:flex;justify-content:stretch;gap:8px!important}
+  dialog .dialog-actions > :is(button,a){flex:1 1 130px;min-height:44px!important}
+  dialog .dialog-actions > #saveRequestBtn,dialog .dialog-actions > #quickSaveBtn{flex-basis:100%}
+  dialog .dialog-title-actions button{width:auto;min-height:44px;white-space:normal;flex:1 1 140px}
+  dialog .request-dialog-title-row{gap:8px}
+  dialog .client-edit-box{padding:12px}
+  dialog .compact-section-head{gap:4px}
+  dialog .client-phone-control .no-phone-check{min-height:40px;padding:8px 0}
+  dialog .client-phone-control .no-phone-check input{width:18px;height:18px}
+  dialog .file-preview-content{min-height:150px;max-height:60dvh}
+  .mobile-bottom-nav{bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+  body.logged-in .admin-main{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+}
+@media(max-height:500px) and (max-width:1000px){
+  .mobile-bottom-nav{position:static;margin:8px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));}
+  body.logged-in .admin-main{padding-bottom:18px!important}
+  body.logged-in{padding-bottom:0!important}
+}
+@media(prefers-reduced-motion:reduce){html,body.logged-in .admin-main{scroll-behavior:auto}.sidebar{transition:none}}
+/* Filters must fit the actual workspace, not the full viewport (desktop sidebar). */
+.admin-main :is(.filters,.section-filters,.file-search-panel){grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))!important;min-width:0;max-width:100%}
+.admin-main :is(.filters,.section-filters,.file-search-panel) > *{min-width:0;max-width:100%}
+.admin-main :is(.filters,.section-filters,.file-search-panel) > :is(input,select,button){width:100%;min-width:0}
+.admin-main .filters .workspace-segment{grid-column:1/-1;min-width:0;max-width:100%}
+@media(max-width:760px){.admin-main :is(.filters,.section-filters,.file-search-panel){grid-template-columns:minmax(0,1fr)!important}}
+/* Keyboard-only viewport reduction (e.g. Safari): keep the dialog above it. */
+html.crm-visual-viewport-reduced dialog[open]{top:calc(var(--crm-visual-top,0px) + 6px);bottom:auto;margin:0 auto;max-height:calc(var(--crm-visual-height) - 12px)}
+.admin-main .sms-queue-toolbar{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))!important;min-width:0}
+.admin-main .sms-queue-toolbar > *{min-width:0;max-width:100%;width:100%}
+
+/* Personal payroll and update UI */
+#myPayrollSection{min-width:0}
+#myPayrollSection .card{min-width:0;margin-bottom:12px;padding:16px}
+#myPayrollSection [hidden]{display:none!important}
+.personal-payroll-periods{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.personal-payroll-periods button{min-height:44px}
+.personal-payroll-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));align-items:end;gap:10px}
+.personal-payroll-filters label{display:grid;gap:5px;min-width:0;font-size:13px;font-weight:700}
+.personal-payroll-filters input,.personal-payroll-filters select,.personal-payroll-filters button{width:100%;min-width:0;min-height:44px}
+.personal-payroll-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;margin-bottom:12px}
+.personal-payroll-stats b{overflow-wrap:anywhere}
+.personal-payroll-breakdown dl{margin:0}
+.personal-payroll-breakdown dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid #e6eaf0}
+.personal-payroll-breakdown dd{font-weight:750;margin:0;text-align:right;white-space:nowrap}
+.personal-payroll-table{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.personal-payroll-table table{min-width:100%;width:max-content}
+.personal-payroll-table td small{display:block;color:#64748b}
+.app-version-card{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px;padding:12px}
+#appUpdateNotice{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px;margin:0 0 12px;border:1px solid #c2d5ee;border-radius:12px;background:#eff6ff;color:#1e3a5f;font-size:14px}
+#appUpdateNotice button{min-height:44px}
+@media(max-width:480px){.personal-payroll-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.personal-payroll-breakdown dl>div{gap:6px}.personal-payroll-breakdown dd{white-space:normal}}

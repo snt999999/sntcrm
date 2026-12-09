@@ -261,13 +261,7 @@ const WORKSPACES = {
   auto: "Авто",
   all: "Все"
 };
-const APP_ACCOUNTS = [
-  { name: "Сергей Н", role: "owner", access: "full", password: "Bebelya9" },
-  { name: "Роман", role: "admin", access: "full", password: "Bebelya91" },
-  { name: "Никита П", role: "staff", access: "requests", password: "BebelyaNP" },
-  { name: "Петухов Д", role: "staff", access: "requests", password: "BebelyaPD" },
-  { name: "Шолохов А", role: "staff", access: "requests", password: "BebelyaSA" }
-];
+
 let currentWorkspace = localStorage.getItem(storage.workspace) || "all";
 let autoRefreshTimer = null;
 let lastLoadAt = 0;
@@ -295,7 +289,7 @@ const els = {
 
 const MAX_ORDER_BONUS_ROWS = 30;
 let orderBonusRows = [];
-const STAFF_ALLOWED_SECTIONS = new Set(["requests", "calendar", "clients", "objects", "files"]);
+const STAFF_ALLOWED_SECTIONS = new Set(["requests", "calendar", "clients", "objects", "files", "myPayroll"]);
 const CALENDAR_CREATE_START_HOUR = 8;
 const CALENDAR_CREATE_END_HOUR = 21;
 
@@ -307,6 +301,8 @@ const NOTIFICATION_TEMPLATES = {
   review: { title: "Благодарность + отзыв", text: "Спасибо, что выбрали СОЛНЦАНЕТ! Оставьте отзыв: https://clck.su/solncanet" }
 };
 
+let personalPayrollSequence=0, payrollSettingsPublishing=false, payoutSaving=false;
+window.solncanetCanReload = () => !document.querySelector("dialog[open]") && !hasAnyUnsavedChanges() && !requestSaving && !quickAddSaving && !autosaveBusy && !payrollSettingsPublishing && !payoutSaving && !($("payoutAmount")?.value);
 try { init(); } catch (error) { showAdminRuntimeError(error); }
 
 function init() {
@@ -314,7 +310,7 @@ function init() {
   if (saved) login(saved);
 
   els.loginForm.addEventListener("submit", (e) => { e.preventDefault(); login(els.passwordInput.value.trim()); });
-  els.logoutBtn.addEventListener("click", () => { localStorage.removeItem(storage.password); localStorage.removeItem(storage.userName); records = []; currentUser = null; showLogin(); });
+  els.logoutBtn.addEventListener("click", () => { localStorage.removeItem(storage.password); localStorage.removeItem(storage.userName); records = []; currentUser = null; clearPersonalPayroll(); showLogin(); });
   els.refreshBtn.addEventListener("click", load);
   els.listBtn.addEventListener("click", () => setView("list"));
   els.calendarBtn.addEventListener("click", () => setView("calendar"));
@@ -331,6 +327,7 @@ function init() {
   initAutoServiceDatalist();
   initAddressAutocompletes();
   initDialogBackdropClose();
+  initDialogVisualViewport();
 
   [els.searchInput, els.statusFilter, els.installerFilter, els.dateFrom, els.dateTo].forEach((el) => {
     el.addEventListener("input", renderAll);
@@ -372,6 +369,7 @@ function init() {
   if (els.editM2) els.editM2.addEventListener("input", renderOrderBonusPreview);
   document.querySelectorAll('[name="installer"]').forEach(el => el.addEventListener("change", updateOrderBonusUI));
   if (els.topReportsBtn) els.topReportsBtn.addEventListener("click", () => openReport("payroll"));
+  initPersonalPayroll();
   if (els.globalSearchInput) els.globalSearchInput.addEventListener("input", renderGlobalSearch);
   if (els.globalSearchInput) els.globalSearchInput.addEventListener("focus", renderGlobalSearch);
   if (els.globalSearchResults) els.globalSearchResults.addEventListener("click", handleGlobalSearchClick);
@@ -456,7 +454,7 @@ function init() {
   }));
   [els.reportDateFrom, els.reportDateTo, els.reportStatus, els.reportFormat, els.payrollSplitMode, els.payrollStatusMode].forEach((el) => el && el.addEventListener("change", updateReportPreview));
 
-  if (els.savePayrollSettingsBtn) els.savePayrollSettingsBtn.addEventListener("click", () => { savePayrollSettingsFromForm(); msg("Ставки зарплаты сохранены в браузере"); updateReportPreview(); });
+  if (els.savePayrollSettingsBtn) els.savePayrollSettingsBtn.addEventListener("click", publishPayrollSettings);
   if (els.previewPayrollBtn) els.previewPayrollBtn.addEventListener("click", updateReportPreview);
   if (els.downloadReportBtn) els.downloadReportBtn.addEventListener("click", downloadReport);
   if (els.payrollSettingsBody) els.payrollSettingsBody.addEventListener("input", () => { savePayrollSettingsFromForm(); updateReportPreview(); });
@@ -686,6 +684,29 @@ function initClickableRows() {
   ].filter(Boolean).forEach((body) => body.addEventListener('click', handleClickableTableRow));
 }
 
+// Some mobile browsers shrink only the visual viewport when the keyboard opens.
+function initDialogVisualViewport() {
+  const viewport = window.visualViewport;
+  if (!viewport) return;
+  const update = () => {
+    const root = document.documentElement;
+    const reduced = window.matchMedia('(max-width: 1000px), (pointer: coarse)').matches &&
+      Math.abs(viewport.scale - 1) < 0.02 && viewport.height < window.innerHeight - 80;
+    root.classList.toggle('crm-visual-viewport-reduced', reduced);
+    if (reduced) {
+      root.style.setProperty('--crm-visual-height', `${Math.floor(viewport.height)}px`);
+      root.style.setProperty('--crm-visual-top', `${Math.max(0, Math.round(viewport.offsetTop))}px`);
+    } else {
+      root.style.removeProperty('--crm-visual-height');
+      root.style.removeProperty('--crm-visual-top');
+    }
+  };
+  viewport.addEventListener('resize', update);
+  viewport.addEventListener('scroll', update);
+  window.addEventListener('resize', update);
+  update();
+}
+
 function initDialogBackdropClose() {
   document.querySelectorAll('dialog').forEach((dialog) => {
     let backdropPointerDown = false;
@@ -728,9 +749,7 @@ function setDefaultDates() {
   if (els.quickTime) els.quickTime.value = "10:00";
 }
 
-function accountFromPassword(password) {
-  return APP_ACCOUNTS.find((a) => a.password === password) || null;
-}
+
 function hasFullAccess() {
   return currentUser?.access === "full" || currentUser?.role === "owner" || currentUser?.role === "admin";
 }
@@ -854,19 +873,21 @@ function workspaceRecords(list) {
 async function login(password) {
   els.loginMessage.textContent = "";
   if (!password) { els.loginMessage.textContent = "Введите пароль"; return; }
-  const account = accountFromPassword(password);
   try {
     const response = await fetch(`/list-zayavki?limit=2000&_=${Date.now()}`, { headers: { "x-admin-password": password }, cache: "no-store" });
     const data = await readJsonResponse(response, "/list-zayavki");
     if (!response.ok || !data.ok) { els.loginMessage.textContent = data.error || "Неверный пароль"; return showLogin(); }
     localStorage.setItem(storage.password, password);
-    if (account) { currentUser = account; localStorage.setItem(storage.userName, account.name); }
-    else { currentUser = { name: "Администратор", role: "admin" }; localStorage.setItem(storage.userName, currentUser.name); }
+    if (!data.account) throw new Error("Сервер не вернул данные аккаунта. Обновите CRM.");
+    currentUser = data.account; localStorage.setItem(storage.userName,currentUser.name);
+    if($("myPayrollWorker"))$("myPayrollWorker").value=currentUser.worker||WORKERS[0];
+    await loadSharedPayrollSettings();
     records = data.records || [];
     await loadFiles(true);
     await loadSmsQueue(true);
     showApp();
-    setSection("calendar");
+    const destination=location.hash.slice(1);
+    setSection(destination && (destination==="calendar"||$(destination+"Section")) && canAccessSection(destination)?destination:"calendar");
     renderAll();
     const opened = new URLSearchParams(location.search).get("open");
     if (opened && /^[0-9a-f-]{36}$/i.test(opened)) { openRequest(opened); history.replaceState(null, "", location.pathname+location.hash); }
@@ -948,6 +969,7 @@ function setSection(section) {
   closeMobileSidebar();
   if (!canAccessSection(section)) section = "requests";
   activeSection = section === "calendar" ? "calendar" : section;
+  try {const url=new URL(location.href);url.hash=section;history.replaceState(null,"",url.href);} catch(_) {}
   applyAccessPolicy();
   document.querySelectorAll("[data-section]").forEach((a) => a.classList.toggle("active", a.dataset.section === section));
   document.querySelectorAll(".workspace-section").forEach((s) => s.style.display = "none");
@@ -957,6 +979,7 @@ function setSection(section) {
   else { const target = $(section + "Section"); if (target) target.style.display = "block"; }
 
   renderAll();
+  if(section==="myPayroll") loadPersonalPayroll();
   updateMobileBottomNavActive();
 }
 function setView(view, doRender = true) { activeSection = view === "calendar" ? "calendar" : "requests"; els.listView.style.display = view === "list" ? "block" : "none"; els.calendarView.style.display = view === "calendar" ? "block" : "none"; els.listBtn.classList.toggle("active", view === "list"); els.calendarBtn.classList.toggle("active", view === "calendar"); updateMobileBottomNavActive(); if (doRender) render(); }
@@ -1002,7 +1025,7 @@ function filtered(includeTrash = false) {
 }
 function sortByDateDesc(a, b) { const af = a.fields || {}, bf = b.fields || {}; return (String(bf["Дата записи"] || "") + " " + String(bf["Время записи"] || "")).localeCompare(String(af["Дата записи"] || "") + " " + String(af["Время записи"] || "")); }
 
-function renderAll() { render(); renderClients(); renderObjects(); renderInstallers(); renderInstallerDetails(); renderTrash(); renderFiles(); renderHistorySection(); renderCalendarImport(); renderSmsQueue(); renderActivity(); renderGlobalSearch(false); }
+function renderAll() { render(); renderClients(); renderObjects(); if(hasFullAccess()){renderInstallers();renderInstallerDetails();} renderTrash(); renderFiles(); renderHistorySection(); renderCalendarImport(); renderSmsQueue(); renderActivity(); renderGlobalSearch(false); }
 function render() {
   const arr = filtered(false);
   bulkLastPageIds = arr.map((r) => String(r.id));
@@ -2460,6 +2483,8 @@ function setRequestCreateModeUI(isCreate) {
     els.cancelRequestBtn.hidden = Boolean(isCreate || !canDeleteRecords());
     els.cancelRequestBtn.textContent = !isCreate && current && isOnlineBookingRecord(current) ? 'Удалить онлайн-запись' : 'Удалить';
   }
+  const cancelSection = els.cancelReason?.closest('.cancel-box');
+  if (cancelSection) cancelSection.hidden = Boolean(isCreate || !canDeleteRecords());
   const title = document.querySelector('#requestDialog details.files-box summary');
   if (title && isCreate) title.textContent = "Файлы этой заявки — после создания";
   else if (title) title.textContent = "Файлы этой заявки";
@@ -2535,7 +2560,11 @@ function openFullRequestCreate(prefill = null) {
   if (els.clientCardDialog?.open) els.clientCardDialog.close();
   resetRequestDialogForCreate(prefill || {});
   if (!els.dialog.open) els.dialog.showModal();
-  setTimeout(() => els.editPhone?.focus(), 80);
+  els.dialog.scrollTop = 0;
+  // Do not open the virtual keyboard or jump into the middle of the form on touch screens.
+  if (!window.matchMedia('(max-width: 1000px), (pointer: coarse)').matches) {
+    els.editPhone?.focus({preventScroll:true});
+  }
 }
 function fieldsForNewRequestFromDialog() {
   const fields = currentEditFields();
@@ -3022,6 +3051,7 @@ function clearLocalHistory() { if (!confirm("Очистить локальную
 
 
 function openReport(type) {
+  if(!hasFullAccess()) return;
   currentReportType = type;
   const titles = { requests: "Отчёт по заявкам", payroll: "Отчёт по зарплате монтажников", autoPayroll: "Отчет по авто", objects: "Отчёт по объектам и объёму", clients: "Отчёт по клиентам" };
   els.reportTitle.textContent = titles[type] || "Настройка отчёта";
@@ -3244,16 +3274,18 @@ function migratePayrollSettings(saved) {
   });
   return base;
 }
-function getPayrollSettings() { try { return migratePayrollSettings(JSON.parse(localStorage.getItem(storage.payroll) || "{}")); } catch (_) { return defaultPayrollSettings(); } }
-function savePayrollSettings(settings) { localStorage.setItem(storage.payroll, JSON.stringify(settings)); }
+function getPayrollSettings() { if (!hasFullAccess()) return defaultPayrollSettings(); try { return migratePayrollSettings(JSON.parse(localStorage.getItem(storage.payroll) || "{}")); } catch (_) { return defaultPayrollSettings(); } }
+function savePayrollSettings(settings) { if(hasFullAccess()) localStorage.setItem(storage.payroll, JSON.stringify(settings)); }
 function renderPayrollSettings() {
   const settings = getPayrollSettings();
   if (els.payrollSplitMode) els.payrollSplitMode.value = "full-m2-crew-rate";
   if (els.payrollStatusMode) els.payrollStatusMode.value = settings.statusMode || "completed";
   if (!els.payrollSettingsBody) return;
+  if (!hasFullAccess()) {els.payrollSettingsBody.innerHTML=""; return;}
   els.payrollSettingsBody.innerHTML = WORKER_PROFILES.map((w) => { const r = settings.rates?.[w.key] || {}; return `<tr><td><b>${e(w.full)}</b><br><small>${e(w.key)}</small></td><td><input data-payroll-rate="${w.key}" data-crew="1" type="number" step="1" value="${e(r[1] ?? 0)}"></td><td><input data-payroll-rate="${w.key}" data-crew="2" type="number" step="1" value="${e(r[2] ?? 0)}"></td><td><input data-payroll-rate="${w.key}" data-crew="3" type="number" step="1" value="${e(r[3] ?? 0)}"></td><td><input data-payroll-rate="${w.key}" data-crew="4" type="number" step="1" value="${e(r[4] ?? 0)}"></td><td><input data-payroll-rate="${w.key}" data-crew="5" type="number" step="1" value="${e(r[5] ?? 0)}"></td><td><input data-payroll-bonus="${w.key}" type="number" step="1" value="${e(r.bonus || 0)}"></td><td><input data-payroll-advance="${w.key}" type="number" step="1" value="${e(r.advance || 0)}"></td><td><input data-payroll-comment="${w.key}" value="${e(r.comment || "")}"></td></tr>`; }).join("");
 }
 function savePayrollSettingsFromForm() {
+  if(!hasFullAccess()) return defaultPayrollSettings();
   const settings = defaultPayrollSettings();
   settings.splitMode = "full-m2-crew-rate";
   settings.statusMode = els.payrollStatusMode?.value || "completed";
@@ -5305,4 +5337,118 @@ async function onlineBookingFileLinks(recordId){const target=$('requestR2FilesBo
  try{const response=await fetch('/booking-files?requestId='+encodeURIComponent(recordId),{cache:'no-store',headers:{'x-admin-password':pwd()}});const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||'Не удалось получить файлы');if(current?.id!==recordId)return;
    target.innerHTML=data.files?.filter(f=>f.source==='r2').length?'<b>Вложения из онлайн-записи (Cloudflare R2)</b>'+data.files.filter(f=>f.source==='r2').map(f=>`<div class="r2-line"><a href="${e(f.url)}" target="_blank" rel="noopener">${e(f.name)}</a><span>${(Number(f.size_bytes)/1048576).toFixed(1)} МБ</span></div>`).join(''):'';
  }catch(e){target.textContent='Вложения: '+e.message;}
+}
+
+async function payrollApi(action,params={},body) {
+  const url="/payroll?"+new URLSearchParams({action,...params});
+  const response=await fetch(url,{cache:"no-store",headers:{"x-admin-password":pwd(),"content-type":"application/json"},method:body?"POST":"GET",...(body?{body:JSON.stringify(body)}:{})});
+  const data=await readJsonResponse(response,"Выплаты");
+  if(!response.ok||!data.ok) throw new Error(data.error||"Ошибка сервера");
+  return data;
+}
+async function loadSharedPayrollSettings(){
+  if(!hasFullAccess()) {renderPayrollSettings();return;}
+  const status=$("payrollSyncStatus");
+  try{
+    const data=await payrollApi("settings");
+    if(data.shared){savePayrollSettings(migratePayrollSettings(data.shared.settings));status.textContent="Ставки загружены из общей базы. Изменения публикуются кнопкой «Сохранить ставки для всех».";}
+    else status.textContent="Общих ставок пока нет. Проверьте прежние ставки на своём устройстве и сохраните их для всех.";
+  }catch(error){status.textContent=error.message+" Локальные настройки сохранены.";}
+  renderPayrollSettings();
+}
+async function publishPayrollSettings(){
+  if(!hasFullAccess()||payrollSettingsPublishing)return;
+  payrollSettingsPublishing=true;
+  els.savePayrollSettingsBtn.disabled=true;
+  const status=$("payrollSyncStatus");
+  try{
+    const settings=savePayrollSettingsFromForm();
+    const data=await payrollApi("settings",{}, {settings});
+    savePayrollSettings(migratePayrollSettings(data.shared.settings));
+    renderPayrollSettings();
+    updateReportPreview();
+    status.textContent="Ставки сохранены в общей базе и доступны сотрудникам."+(settings.statusMode==="report-filter"?" В личном отчёте при этом режиме учитываются выполненные и оплаченные заказы.":"");
+    msg("Ставки сохранены для всех");
+  }catch(error){status.textContent=error.message;msg(error.message);}
+  finally{payrollSettingsPublishing=false;els.savePayrollSettingsBtn.disabled=false;}
+}
+function clearPersonalPayroll(){
+  personalPayrollSequence++;
+  if($("myPayrollResult"))$("myPayrollResult").innerHTML="";
+  if(els.reportPreview)els.reportPreview.innerHTML="";
+  if(els.payrollSettingsBody)els.payrollSettingsBody.innerHTML="";
+  if(els.installersBody)els.installersBody.innerHTML="";
+  payoutRequestId=null;payoutRequestFingerprint="";
+  if($("myPayrollMessage"))$("myPayrollMessage").textContent="";
+  if($("payoutAmount"))$("payoutAmount").value="";
+  if($("payoutComment"))$("payoutComment").value="";
+  if($("myPayrollWorker"))$("myPayrollWorker").value="";
+}
+function initPersonalPayroll(){
+  const worker=$("myPayrollWorker");
+  worker.innerHTML=WORKER_PROFILES.map(w=>'<option value="'+e(w.key)+'">'+e(w.full)+'</option>').join("");
+  $("myPayrollFrom").value=monthStart();$("myPayrollTo").value=today();$("payoutDate").value=today();$("payoutDate").max=today();
+  $("myPayrollRefresh").addEventListener("click",loadPersonalPayroll);
+  ["myPayrollWorker","myPayrollFrom","myPayrollTo"].forEach(id=>$(id).addEventListener("change",loadPersonalPayroll));
+  document.querySelectorAll("[data-payroll-period]").forEach(b=>b.addEventListener("click",()=>{
+    const now=today();
+    if(b.dataset.payrollPeriod==="month"){ $("myPayrollFrom").value=monthStart();$("myPayrollTo").value=now; }
+    else if(b.dataset.payrollPeriod==="last"){const d=new Date(now.slice(0,7)+"-01T12:00:00+05:00");d.setUTCDate(0);const last=dateY(d);$("myPayrollFrom").value=last.slice(0,7)+"-01";$("myPayrollTo").value=last;}
+    else {$("myPayrollFrom").value=now.slice(0,4)+"-01-01";$("myPayrollTo").value=now;}
+    loadPersonalPayroll();
+  }));
+  $("payoutForm").addEventListener("submit",savePersonalPayout);
+}
+function getPersonalPayrollWorker(){
+  return hasFullAccess()? $("myPayrollWorker").value:currentUser?.worker;
+}
+async function loadPersonalPayroll(){
+  if(!currentUser||activeSection!=="myPayroll") return;
+  const sequence=++personalPayrollSequence;
+  const admin=hasFullAccess();
+  $("myPayrollWorkerLabel").hidden=!admin;
+  $("payoutForm").hidden=!admin;
+  if(admin&&!$("myPayrollWorker").value) $("myPayrollWorker").value=currentUser.worker||WORKERS[0];
+  const worker=getPersonalPayrollWorker();
+  $("myPayrollName").textContent=workerLabel(worker);
+  const from=$("myPayrollFrom").value,to=$("myPayrollTo").value;
+  const status=$("myPayrollMessage"),result=$("myPayrollResult");
+  result.innerHTML="";
+  if(!from||!to||from>to){status.textContent="Укажите корректные даты начала и окончания.";return;}
+  status.textContent="Загружаем данные…";
+  try{
+    const data=await payrollApi("personal",{worker,from,to});
+    if(sequence!==personalPayrollSequence)return;
+    const r=data.report;
+    const card=(label,value)=>'<div><span>'+label+'</span><b>'+value+'</b></div>';
+    const paid=card("Фактически выплачено",payrollMoney(data.paid));
+    let blocks=paid;
+    if(data.configured){
+      blocks+=card("Начислено за работы",payrollMoney(r.accrued))+card("Объектов / заказов",r.jobs)+card("Объём архитектуры, м²",payrollNumber(r.m2));
+    }
+    const breakdown=data.configured?'<section class="card personal-payroll-breakdown"><h2>Расчёт за выбранный период</h2><dl><div><dt>Архитектура</dt><dd>'+payrollMoney(r.architecture)+'</dd></div><div><dt>Авто</dt><dd>'+payrollMoney(r.auto)+'</dd></div><div><dt>Надбавки по заказам</dt><dd>'+payrollMoney(r.orderBonus)+'</dd></div><div><dt>Доплата из настроек отчёта *</dt><dd>'+payrollMoney(r.adjustment)+'</dd></div><div><dt>Аванс / удержание из настроек отчёта *</dt><dd>'+payrollMoney(r.advance)+'</dd></div><div><dt>Расчётное итого к выплате *</dt><dd>'+payrollMoney(r.accrued+r.adjustment-r.advance)+'</dd></div></dl><p class="muted-text">* Доплата и удержание из старого отчёта не привязаны к датам; это справочный расчёт, не подтверждение получения денег. Фактические выплаты учитываются отдельно по дате выплаты.</p></section>':'<section class="card"><p>Администратор ещё не сохранил общие ставки. Сумма начислений появится после их публикации.</p></section>';
+    const detail=data.configured?'<section class="card"><h2>Детализация работ</h2><div class="personal-payroll-table"><table><thead><tr><th>Дата</th><th>Объект / авто</th><th>Кол-во чел</th><th>м²</th><th>Ставка</th><th>Базовая оплата</th><th>Надбавка</th><th>Итого</th></tr></thead><tbody>'+ (r.details.map(d=>'<tr><td>'+e(d.date)+'</td><td>'+e(d.object)+'<small>'+e(d.direction)+'</small></td><td>'+d.crewSize+'</td><td>'+(d.direction==="Авто"?"—":payrollNumber(d.m2))+'</td><td>'+(d.direction==="Авто"?"—":payrollMoney(d.rate))+'</td><td>'+payrollMoney(d.amount)+'</td><td>'+payrollMoney(d.bonus)+'</td><td><b>'+payrollMoney(d.total)+'</b></td></tr>').join("")||'<tr><td colspan="8">Нет работ за период</td></tr>')+'</tbody></table></div></section>':'';
+    const payoutRows=data.payouts.map(p=>'<tr><td>'+e(p.paid_on)+'</td><td><b>'+payrollMoney(p.amount)+'</b></td><td>'+e(p.comment||"—")+'</td></tr>').join("")||'<tr><td colspan="3">Нет зарегистрированных выплат за период</td></tr>';
+    result.innerHTML='<section class="stats personal-payroll-stats">'+blocks+'</section>'+breakdown+'<section class="card"><h2>История фактических выплат</h2><div class="personal-payroll-table"><table><thead><tr><th>Дата выплаты</th><th>Сумма</th><th>Комментарий</th></tr></thead><tbody>'+payoutRows+'</tbody></table></div></section>'+detail;
+    status.textContent=data.configured?(data.statusMode==="all-active"?"Начисления: все активные работы согласно опубликованным настройкам.":"Начисления: выполненные и оплаченные заказы."):"Фактические выплаты доступны; расчёт начислений ожидает общих ставок.";
+  }catch(error){if(sequence===personalPayrollSequence)status.textContent=error.message;}
+}
+var payoutRequestId, payoutRequestFingerprint;
+async function savePersonalPayout(event){
+  event.preventDefault();
+  if(!hasFullAccess()||payoutSaving)return;
+  const worker=getPersonalPayrollWorker();
+  const amount=Number($("payoutAmount").value);
+  if(!worker||!amount||amount<=0)return;
+  if(!confirm("Записать фактическую выплату "+payrollMoney(amount)+" — "+workerLabel(worker)+"?"))return;
+  payoutSaving=true;$("payoutSave").disabled=true;
+  try{
+    const payload={worker,date:$("payoutDate").value,amount,comment:$("payoutComment").value};
+    const fingerprint=JSON.stringify(payload);
+    if(!payoutRequestId||payoutRequestFingerprint!==fingerprint){payoutRequestId=crypto.randomUUID();payoutRequestFingerprint=fingerprint;}
+    await payrollApi("payout",{}, {id:payoutRequestId,...payload});
+    payoutRequestId=null;payoutRequestFingerprint="";$("payoutAmount").value="";$("payoutComment").value="";
+    msg("Выплата записана");await loadPersonalPayroll();
+  }catch(error){$("myPayrollMessage").textContent=error.message;}
+  finally{payoutSaving=false;$("payoutSave").disabled=false;}
 }

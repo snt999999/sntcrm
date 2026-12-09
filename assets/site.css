@@ -67,3 +67,15 @@ body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,
 /* Compact customer-facing booking entry. */
 .booking-entry-cta{min-height:0;padding:22px;gap:14px;justify-content:flex-start}
 .booking-entry-cta p{margin:0;color:#475569;line-height:1.5}
+
+/* Small-screen layout: keep hero and form controls within their grid tracks. */
+.hero > *, .booking-card > *, #leadForm > label {min-width:0}
+.hero__text h1,.hero__text h2{overflow-wrap:anywhere}
+#leadForm input:not([type=hidden]),#leadForm textarea{min-width:0;max-width:100%}
+@media(max-width:640px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .hero__text{padding:clamp(16px,5vw,28px)}
+  #leadForm input:not([type=hidden]),#leadForm textarea{font-size:16px!important}
+  .floating-contact{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+  body:has(#leadForm :focus) .floating-contact{visibility:hidden}
+}
