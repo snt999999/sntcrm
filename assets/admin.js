@@ -1734,6 +1734,8 @@ function openRequest(id) {
   requestCreateCalendarEvent = null;
   current = records.find((r) => String(r.id) === String(id));
   if (!current) return;
+  const fileInput=$("requestFileInput");if(fileInput){fileInput.value="";showPendingFiles(fileInput);}
+  if($("requestB2Status"))$("requestB2Status").textContent="";
   clearFormError("request");
   setRequestCreateModeUI(false);
   const f = current.fields || {};
@@ -3006,17 +3008,19 @@ function renderFiles() {
       if (type && !files.some((file) => fileMatchesType(file, type))) return false;
       return true;
     })
-    .sort((a, b) => String(b.id).localeCompare(String(a.id), "ru", { numeric: true }));
+    .map(row=>({...row,files:sortFileList(type?row.files.filter(file=>fileMatchesType(file,type)):row.files)}))
+    .sort((a,b)=>String(b.files[0]?.uploadedAt||"").localeCompare(String(a.files[0]?.uploadedAt||"")) || String(b.id).localeCompare(String(a.id),"ru",{numeric:true}));
 
   if (!els.filesBody) return;
   els.filesBody.classList.add("files-cards");
+  const summary=$("filesTotalSummary");if(summary)summary.textContent="Файлы: "+rows.reduce((n,r)=>n+r.files.length,0)+" · Заявки: "+rows.length;
   els.filesBody.innerHTML = rows.map(({ record, id, files }) => {
     const f = record?.fields || {};
     const client = f["Имя клиента"] || files[0]?.client || "—";
     const phone = f["Телефон"] || files[0]?.phone || "";
     const address = f["Адрес"] || files[0]?.address || "—";
     const status = f["Статус"] || files[0]?.status || "—";
-    const fileHtml = files.length ? files.map(fileMiniHtml).join("") : `<p class="muted-text">Пока нет файлов</p>`;
+    const fileHtml = files.length ? fileListHtml(files) : `<p class="muted-text">Пока нет файлов</p>`;
     return `<article class="files-request-card" data-open-row="${e(id)}">
       <div class="files-request-head">
         <div class="files-request-id"><span>Заявка</span><b>${e(record ? requestDisplayNumber(record) : id)}</b></div>
@@ -3782,12 +3786,29 @@ async function b2Api(action, options={}, params={}) {
   if(!response.ok||!data.ok)throw new Error(data.error||'Ошибка Backblaze B2');
   return data;
 }
+let b2TestRunning=false;
+function setB2ConnectionStatus(state,text){
+ for(const id of ['b2FilesConnectionStatus','b2SettingsConnectionStatus']){
+  const el=$(id);if(!el)continue;el.hidden=false;el.dataset.state=state;el.textContent=text;
+ }
+}
 async function testB2Storage(){
+ if(b2TestRunning)return;b2TestRunning=true;
  const buttons=[$('googleDriveTestBtn'),$('googleDriveTestBtnSettings')].filter(Boolean);
- buttons.forEach(b=>b.disabled=true);
- try{msg('Проверяю Backblaze: загрузка, чтение и удаление...');const d=await b2Api('test',{method:'POST'});msg('Backblaze B2: '+d.message+' · '+d.bucket);setFilesStatus('Backblaze B2 подключён: '+d.bucket);}
- catch(e){msg('Backblaze: '+e.message);setFilesStatus('Backblaze: '+e.message);}
- finally{buttons.forEach(b=>b.disabled=false);}
+ const labels=buttons.map(b=>b.textContent);
+ buttons.forEach(b=>{b.disabled=true;b.textContent='Проверяю…';});
+ setB2ConnectionStatus('pending','Проверяем Backblaze B2: загрузка, чтение и удаление тестового файла…');
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);
+ try{const d=await b2Api('test',{method:'POST',signal:controller.signal});const text='Backblaze B2 подключён. '+d.message+' · '+d.bucket;setB2ConnectionStatus('success',text);msg(text);}
+ catch(e){const text='Проверка не пройдена: '+(e.name==='AbortError'?'сервер не ответил за 45 секунд. Повторите проверку.':e.message);setB2ConnectionStatus('error',text);msg(text);}
+ finally{clearTimeout(timer);b2TestRunning=false;buttons.forEach((b,i)=>{b.disabled=false;b.textContent=labels[i];});}
+}
+function showPendingFiles(input,states=[]){
+ const box=$(input?.id==='requestFileInput'?'requestFilesPendingList':'filesPendingList');
+ if(!box)return;
+ const list=Array.from(input?.files||[]);
+ box.hidden=!list.length;
+ box.innerHTML=list.length?'<b>Выбрано файлов: '+list.length+'</b>'+list.map((f,i)=>'<div class="file-pending-row"><span>'+e(f.name)+'</span><small>'+e(states[i]||formatFileSize(f.size))+'</small></div>').join(''):'';
 }
 let b2Uploading=false;
 async function uploadFilesB2(requestId,fileList,input,statusFn=setFilesStatus){
@@ -3795,23 +3816,26 @@ async function uploadFilesB2(requestId,fileList,input,statusFn=setFilesStatus){
  if(!files.length)return statusFn('Выберите файлы для загрузки');
  if(b2Uploading)return statusFn('Дождитесь окончания предыдущей загрузки');
  if(files.some(f=>!f.size||f.size>25*1024*1024))return statusFn('Размер каждого файла: от 1 байта до 25 МиБ.');
- const buttons=[$('filesUploadBtn'),$('requestUploadBtn')].filter(Boolean);buttons.forEach(b=>b.disabled=true);b2Uploading=true;
- let count=0;let failure='';
+ const buttons=[$('filesUploadBtn'),$('requestUploadBtn'),$('filesUploadInput'),$('requestFileInput')].filter(Boolean);buttons.forEach(b=>b.disabled=true);b2Uploading=true;
+ let count=0;let failure='';const states=files.map(()=> 'Ожидает загрузки');showPendingFiles(input,states);
  try{
   for(const file of files){
-   statusFn('Backblaze B2: '+(count+1)+' из '+files.length+' — '+file.name);
+   states[count]='Загружается…';showPendingFiles(input,states);statusFn('Backblaze B2: '+(count+1)+' из '+files.length+' — '+file.name);
    const form=new FormData();form.append('requestId',String(requestId));form.append('file',file,file.name);
-   await b2Api('upload',{method:'POST',body:form});count++;
+   const result=await b2Api('upload',{method:'POST',body:form});
+   states[count]='Загружен';count++;showPendingFiles(input,states);
+   if(result.file){filesCache=mergeFilesUnique([normalizeFileMeta(result.file,requestId),...filesCache]);renderFiles();if(current&&String(current.id)===String(requestId))renderRequestFiles(requestId);}
   }
- }catch(e){failure=e.message;}
+ }catch(e){failure=e.message;states[count]='Ошибка загрузки';showPendingFiles(input,states);}
  finally{
-  if(input&&count)input.value='';
+  if(input&&count===files.length){input.value='';showPendingFiles(input);}
+  else if(input&&count){try{const dt=new DataTransfer();files.slice(count).forEach(f=>dt.items.add(f));input.files=dt.files;showPendingFiles(input,states.slice(count));}catch{input.value='';showPendingFiles(input);}}
   try{await reloadRecordsFromSupabase();if(current&&String(current.id)===String(requestId))current=records.find(r=>String(r.id)===String(requestId))||current;await loadFiles(true);renderAll();}
   catch(e){failure+=(failure?' · ':'')+'Не удалось обновить список: '+e.message;}
   b2Uploading=false;buttons.forEach(b=>b.disabled=false);
   const notice='Загружено: '+count+' из '+files.length+(failure?' · '+failure:'');
   if($('filesStatus'))$('filesStatus').textContent=notice;
-  if($('requestB2Status'))$('requestB2Status').textContent=notice;
+  if($('requestB2Status')&&current&&String(current.id)===String(requestId))$('requestB2Status').textContent=notice;
   // Preserve the files list in the request card; status messages go to the common notification.
   msg(notice);
  }
@@ -3864,7 +3888,8 @@ function initFileServiceEvents() {
   if (testBtnSettings) testBtnSettings.addEventListener("click", testB2Storage);
   $("filePreviewDialog")?.addEventListener("close",()=>{releaseB2Preview();});
   if (requestUploadBtn) requestUploadBtn.addEventListener("click", () => uploadFilesForCurrentRequest());
-  if (requestFilesRefreshBtn) requestFilesRefreshBtn.addEventListener("click", () => loadFiles(false).then(() => current && renderRequestFiles(current.id)));
+  if (requestFilesRefreshBtn) requestFilesRefreshBtn.addEventListener("click", async () => {requestFilesRefreshBtn.disabled=true;try{await reloadRecordsFromSupabase();if(current)current=records.find(r=>String(r.id)===String(current.id))||current;await loadFiles(false);if(current)renderRequestFiles(current.id);}catch(e){if($("requestB2Status"))$("requestB2Status").textContent="Ошибка обновления: "+e.message;}finally{requestFilesRefreshBtn.disabled=false;}});
+  for(const id of ["filesUploadInput","requestFileInput"]) $(id)?.addEventListener("change",event=>showPendingFiles(event.target));
   if (zone) {
     zone.addEventListener("dragover", (event) => { event.preventDefault(); zone.classList.add("is-dragover"); });
     zone.addEventListener("dragleave", () => zone.classList.remove("is-dragover"));
@@ -3872,7 +3897,7 @@ function initFileServiceEvents() {
       event.preventDefault();
       zone.classList.remove("is-dragover");
       const input = $("filesUploadInput");
-      if (input && event.dataTransfer?.files?.length) input.files = event.dataTransfer.files;
+      if (input && event.dataTransfer?.files?.length) {input.files = event.dataTransfer.files;showPendingFiles(input);}
     });
   }
 }
@@ -3942,7 +3967,7 @@ function parseRecordFiles(record) {
   let list = [];
   if (raw) {
     try {
-      const parsed = JSON.parse(raw);
+      const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
       if (Array.isArray(parsed)) list = parsed;
       else if (parsed && typeof parsed === "object") list = [parsed];
     } catch (_) {
@@ -4002,13 +4027,15 @@ function fileMatchesType(file, type) {
   if (t === "pdf") return hay.includes("pdf") || /\.pdf$/i.test(file.originalName || "");
   return hay.includes(t);
 }
+function sortFileList(files){return [...files].sort((a,b)=>String(b.uploadedAt||"").localeCompare(String(a.uploadedAt||""))||String(a.originalName||a.name||"").localeCompare(String(b.originalName||b.name||""),"ru"));}
+function fileListHtml(files){
+ return '<div class="crm-file-list" role="list">'+sortFileList(files).map(fileMiniHtml).join('')+'</div>';
+}
 function fileMiniHtml(file) {
-  const isImage = fileMatchesType(file, "фото") && (file.url || file.downloadUrl);
-  const thumb = isImage
-    ? `<button type="button" class="file-thumb file-thumb-btn" data-file-preview="${e(file.key)}" title="Посмотреть файл"><img src="${e(file.downloadUrl || file.url)}" alt="${e(file.originalName || "Файл")}" loading="lazy"></button>`
-    : `<button type="button" class="file-thumb file-thumb-btn file-thumb-icon" data-file-preview="${e(file.key)}" title="Посмотреть файл">${fileIcon(file)}</button>`;
-  const deleteButton = canDeleteRecords() ? `<button type="button" class="danger-mini" data-file-delete="${e(file.key)}" data-delete-only="1">Удалить</button>` : "";
-  return `<div class="file-chip file-chip-v53"><div class="file-chip__main">${thumb}<span><button type="button" class="file-title-button" data-file-preview="${e(file.key)}">${e(file.originalName || file.name || "Файл")}</button><small>${e(file.fileType || "файл")} · ${formatFileSize(file.size)} · ${e(formatDateTime(file.uploadedAt))}</small></span></div><div class="file-chip__actions"><button type="button" data-file-preview="${e(file.key)}">Посмотреть</button><button type="button" data-file-open="${e(file.key)}">Открыть</button><button type="button" data-file-download="${e(file.key)}">Скачать</button>${deleteButton}</div></div>`;
+ const name=file.originalName||file.name||"Файл",ext=(String(name).split(".").length>1?String(name).split(".").pop().slice(0,6).toUpperCase():fileIcon(file))||"FILE";
+ const storageLabel=file.provider==="b2"?"Backblaze B2":file.url||file.downloadUrl?"Google Drive / ссылка":"Вложение";
+ const deleteButton=canDeleteRecords()?`<button type="button" class="crm-file-delete" data-file-delete="${e(file.key)}" data-delete-only="1">Удалить</button>`:"";
+ return `<div class="file-chip crm-file-row" role="listitem"><div class="crm-file-main"><span class="crm-file-type-icon" aria-hidden="true">${e(ext)}</span><div class="crm-file-name-wrap"><button type="button" class="crm-file-name" data-file-preview="${e(file.key)}" title="${e(name)}">${e(name)}</button><div class="crm-file-info"><span>${e(file.fileType||"Файл")}</span><span>${file.size?formatFileSize(file.size):"Размер не указан"}</span><span>${e(formatDateTime(file.uploadedAt)||"Дата не указана")}</span><span>${e(storageLabel)}</span></div></div></div><div class="crm-file-actions"><button type="button" class="crm-file-view" data-file-preview="${e(file.key)}">Посмотреть</button><button type="button" data-file-download="${e(file.key)}">Скачать</button>${deleteButton}</div></div>`;
 }
 function renderRequestFiles(requestId) {
   const box = $("requestFilesBox");
@@ -4016,9 +4043,9 @@ function renderRequestFiles(requestId) {
   const record = records.find((r) => String(r.id) === String(requestId)) || current;
   const fromRecord = record ? parseRecordFiles(record) : [];
   const fromCache = filesCache.filter((file) => String(file.requestId) === String(requestId));
-  const files = mergeFilesUnique([...fromRecord, ...fromCache]);
+  const files = sortFileList(mergeFilesUnique([...fromRecord, ...fromCache]));
   box.innerHTML = files.length
-    ? `<div class="files-list-head"><b>Загружено файлов: ${files.length}</b><span>Нажмите на файл, чтобы посмотреть его.</span></div>${files.map(fileMiniHtml).join("")}`
+    ? `<div class="files-list-head"><b>Загружено файлов: ${files.length}</b><span>${formatFileSize(files.reduce((sum,f)=>sum+(Number(f.size)||0),0))}</span></div>${fileListHtml(files)}`
     : '<p class="muted-text">К этой заявке файлы пока не загружены.</p>';
   bindActionButtons();
 }
@@ -5171,7 +5198,7 @@ function openClientCard(key) {
 
   const requestIds = new Set(rows.map((r) => String(r.id)));
   const files = filesCache.filter((file) => requestIds.has(String(file.requestId)));
-  els.clientCardFiles.innerHTML = files.length ? files.map(fileMiniHtml).join("") : '<p class="muted-text">Файлов по клиенту пока нет.</p>';
+  els.clientCardFiles.innerHTML = files.length ? fileListHtml(files) : '<p class="muted-text">Файлов по клиенту пока нет.</p>';
 
   const comments = rows.map((r) => {
     const f = r.fields || {};
