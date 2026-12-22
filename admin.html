@@ -377,7 +377,7 @@
 
       <section id="filesSection" class="workspace-section" style="display:none">
         <header class="admin-head"><div><h1>Файлы</h1></div></header>
-        <section class="file-search-panel file-search-panel--wide"><input id="filesSearchInput" placeholder="Быстрый поиск: номер заявки, файл, телефон, адрес, объект, клиент..." /><select id="filesTypeFilter"><option value="">Все типы</option><option value="фото">Фото</option><option value="видео">Видео</option><option value="pdf">PDF / документы</option><option value="документ">Другие документы</option></select><button id="filesRefreshBtn" type="button">Обновить файлы</button><button id="googleDriveTestBtn" type="button">Проверить Google Drive</button></section>
+        <section class="file-search-panel file-search-panel--wide"><input id="filesSearchInput" placeholder="Быстрый поиск: номер заявки, файл, телефон, адрес, объект, клиент..." /><select id="filesTypeFilter"><option value="">Все типы</option><option value="фото">Фото</option><option value="видео">Видео</option><option value="pdf">PDF / документы</option><option value="документ">Другие документы</option></select><button id="filesRefreshBtn" type="button">Обновить файлы</button><button id="googleDriveTestBtn" type="button">Проверить Backblaze B2</button></section>
         <section class="files-dashboard"><div class="upload-zone" id="filesDropZone"><b>Загрузка файлов</b><label>Заявка<select id="filesRequestSelect"><option value="">Сначала загрузите заявки</option></select></label><input id="filesUploadInput" type="file" multiple /><button id="filesUploadBtn" type="button">Загрузить файлы</button><p id="filesStatus" class="muted-text"></p></div><div class="card files-card"><div id="filesBody" class="files-cards"></div></div></section>
       </section>
 
@@ -432,7 +432,7 @@
           <a href="/test" target="_blank">Проверить сайт</a>
           <a href="/nocodb-test" target="_blank">Проверить Supabase</a>
           <a href="/list-files" target="_blank">Проверить файлы</a>
-          <button id="googleDriveTestBtnSettings" type="button">Проверить Google Drive</button>
+          <button id="googleDriveTestBtnSettings" type="button">Проверить Backblaze B2</button>
           <a href="zapis.html" target="_blank">Открыть страницу записи</a>
         </section>
         
@@ -497,7 +497,7 @@
         <p id="editOrderBonusHelp" class="payroll-bonus-help">Каждому сотруднику можно назначить свою надбавку в рублях или процентах. Кнопка «+» добавляет отдельную строку. Общий объём м² не делится.</p>
         <div id="editOrderBonusPreview" class="payroll-bonus-preview" aria-live="polite"></div>
       </section>
-      <details class="files-box crm-accordion" id="requestFilesDetails" open><summary>Файлы этой заявки</summary><div class="request-file-upload"><input id="requestFileInput" type="file" multiple /><button id="requestUploadBtn" type="button">Загрузить</button><button id="requestFilesRefreshBtn" type="button" class="ghost-small">Обновить список</button><button id="requestCreateForFilesBtn" type="button" class="request-create-files-btn" hidden>Создать заявку и перейти к файлам</button></div><div id="requestFilesBox" class="request-files-box"></div><div id="requestR2FilesBox" class="request-r2-files"></div></details>
+      <details class="files-box crm-accordion" id="requestFilesDetails" open><summary>Файлы этой заявки</summary><div class="request-file-upload"><input id="requestFileInput" type="file" multiple /><button id="requestUploadBtn" type="button">Загрузить</button><button id="requestFilesRefreshBtn" type="button" class="ghost-small">Обновить список</button><button id="requestCreateForFilesBtn" type="button" class="request-create-files-btn" hidden>Создать заявку и перейти к файлам</button></div><p id="requestB2Status" class="muted-text" role="status"></p><div id="requestFilesBox" class="request-files-box"></div><div id="requestR2FilesBox" class="request-r2-files"></div></details>
       <details class="files-box google-calendar-box crm-accordion"><summary>Google Календарь</summary><div id="requestGoogleCalendarBox" class="google-calendar-status-box"></div><div class="dialog-actions"><button id="requestGoogleCreateBtn" type="button">Создать / обновить событие</button><a id="requestGoogleOpenLink" class="dialog-link-button ghost-link" href="#" target="_blank" rel="noopener" hidden>Открыть в Google</a></div><p id="requestGoogleStatus" class="muted-text"></p></details>
       <details class="files-box crm-accordion"><summary>История этой заявки</summary><div id="requestHistoryBox" class="history-box"></div></details>
       <section class="cancel-box"><h3>Удаление</h3><textarea id="cancelReason" placeholder="Причина удаления"></textarea></section>
@@ -635,7 +635,7 @@
       <p id="filePreviewMeta" class="modal-note">Информация о файле</p>
       <div id="filePreviewContent" class="file-preview-content"></div>
       <div class="dialog-actions">
-        <a id="filePreviewOpenLink" class="dialog-link-button" href="#" target="_blank" rel="noopener">Открыть в Google Drive</a>
+        <a id="filePreviewOpenLink" class="dialog-link-button" href="#" target="_blank" rel="noopener">Открыть файл</a>
         <a id="filePreviewDownloadLink" class="dialog-link-button" href="#" target="_blank" rel="noopener">Скачать</a>
         <button class="ghost" value="cancel">Закрыть</button>
       </div>
@@ -643,7 +643,7 @@
   </dialog>
 
   <script src="assets/ekb-streets.js?v=20260902-client-suggest-fix-v1"></script>
-  <script src="assets/admin.js?v=payroll-update-20261209-v2"></script>
-  <script src="assets/pwa.js?v=20261209-v2"></script>
+  <script src="assets/admin.js?v=b2-20261222-v1"></script>
+  <script src="assets/pwa.js?v=20261222-b2-v1"></script>
 </body>
 </html>

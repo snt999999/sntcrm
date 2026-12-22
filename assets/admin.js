@@ -3774,7 +3774,82 @@ function fieldText(value) {
 function downloadText(filename, content, type = "text/plain;charset=utf-8") { const blob = new Blob([content], { type }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename; a.click(); URL.revokeObjectURL(a.href); }
 
 
-// === V13: бесплатное файловое хранилище через Google Drive + Apps Script ===
+// CRM storage: Backblaze B2 for new staff uploads, legacy Google Drive files remain readable.
+async function b2Api(action, options={}, params={}) {
+  const response=await fetch('/b2-files?'+new URLSearchParams({action,...params}),{...options,cache:'no-store',headers:{'x-admin-password':pwd(),...(options.headers||{})}});
+  if(action==='read'&&response.ok)return response.blob();
+  const data=await response.json().catch(()=>({error:'Сервер вернул некорректный ответ'}));
+  if(!response.ok||!data.ok)throw new Error(data.error||'Ошибка Backblaze B2');
+  return data;
+}
+async function testB2Storage(){
+ const buttons=[$('googleDriveTestBtn'),$('googleDriveTestBtnSettings')].filter(Boolean);
+ buttons.forEach(b=>b.disabled=true);
+ try{msg('Проверяю Backblaze: загрузка, чтение и удаление...');const d=await b2Api('test',{method:'POST'});msg('Backblaze B2: '+d.message+' · '+d.bucket);setFilesStatus('Backblaze B2 подключён: '+d.bucket);}
+ catch(e){msg('Backblaze: '+e.message);setFilesStatus('Backblaze: '+e.message);}
+ finally{buttons.forEach(b=>b.disabled=false);}
+}
+let b2Uploading=false;
+async function uploadFilesB2(requestId,fileList,input,statusFn=setFilesStatus){
+ const files=[...(fileList||[])];
+ if(!files.length)return statusFn('Выберите файлы для загрузки');
+ if(b2Uploading)return statusFn('Дождитесь окончания предыдущей загрузки');
+ if(files.some(f=>!f.size||f.size>25*1024*1024))return statusFn('Размер каждого файла: от 1 байта до 25 МиБ.');
+ const buttons=[$('filesUploadBtn'),$('requestUploadBtn')].filter(Boolean);buttons.forEach(b=>b.disabled=true);b2Uploading=true;
+ let count=0;let failure='';
+ try{
+  for(const file of files){
+   statusFn('Backblaze B2: '+(count+1)+' из '+files.length+' — '+file.name);
+   const form=new FormData();form.append('requestId',String(requestId));form.append('file',file,file.name);
+   await b2Api('upload',{method:'POST',body:form});count++;
+  }
+ }catch(e){failure=e.message;}
+ finally{
+  if(input&&count)input.value='';
+  try{await reloadRecordsFromSupabase();if(current&&String(current.id)===String(requestId))current=records.find(r=>String(r.id)===String(requestId))||current;await loadFiles(true);renderAll();}
+  catch(e){failure+=(failure?' · ':'')+'Не удалось обновить список: '+e.message;}
+  b2Uploading=false;buttons.forEach(b=>b.disabled=false);
+  const notice='Загружено: '+count+' из '+files.length+(failure?' · '+failure:'');
+  if($('filesStatus'))$('filesStatus').textContent=notice;
+  if($('requestB2Status'))$('requestB2Status').textContent=notice;
+  // Preserve the files list in the request card; status messages go to the common notification.
+  msg(notice);
+ }
+}
+let b2PreviewUrl='',b2PreviewSeq=0;
+function releaseB2Preview(){b2PreviewSeq++;if(b2PreviewUrl)URL.revokeObjectURL(b2PreviewUrl);b2PreviewUrl='';}
+async function previewB2(file){
+ const dialog=$('filePreviewDialog'),content=$('filePreviewContent'),open=$('filePreviewOpenLink'),download=$('filePreviewDownloadLink');
+ if(!dialog||!content)return msg('Предпросмотр недоступен');
+ releaseB2Preview();const seq=b2PreviewSeq;
+ $('filePreviewTitle').textContent=file.originalName||file.name;
+ $('filePreviewMeta').textContent='Backblaze B2 · '+formatFileSize(file.size);
+ content.textContent='Загружаю файл...';for(const a of [open,download]){if(a){a.removeAttribute('href');a.style.display='none';}}
+ if(!dialog.open)dialog.showModal();
+ try{
+  const blob=await b2Api('read',{}, {requestId:file.requestId,key:file.key});
+  if(seq!==b2PreviewSeq||!dialog.open)return;
+  b2PreviewUrl=URL.createObjectURL(blob);content.textContent='';
+  const mime=blob.type;
+  let el;
+  if(/^image\/(jpeg|png|gif|webp)$/.test(mime)){el=document.createElement('img');el.alt=file.originalName;}
+  else if(/^(video\/mp4|video\/webm|video\/quicktime)$/.test(mime)){el=document.createElement('video');el.controls=true;el.playsInline=true;el.className='file-preview-video';}
+  else if(mime==='application/pdf'){el=document.createElement('iframe');el.className='file-preview-frame';el.title=file.originalName;}
+  if(el){el.src=b2PreviewUrl;content.append(el);}else{content.textContent='Для этого файла предпросмотр недоступен. Нажмите «Скачать».';}
+  if(open&&el){open.href=b2PreviewUrl;open.textContent='Открыть файл';open.style.display='';}
+  if(download){download.href=b2PreviewUrl;download.download=file.originalName||file.name;download.style.display='';}
+ }catch(e){if(seq===b2PreviewSeq)content.textContent='Не удалось открыть: '+e.message;}
+}
+async function downloadB2(file){
+ try{msg('Загружаю '+file.originalName+'...');const blob=await b2Api('read',{},{requestId:file.requestId,key:file.key});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=file.originalName||file.name||'file';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
+ catch(e){msg(e.message);}
+}
+async function deleteB2(file){
+ if(!confirm('Удалить файл из Backblaze B2 без возможности восстановления?'))return;
+ try{await b2Api('delete',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({requestId:file.requestId,key:file.key})});await reloadRecordsFromSupabase();if(current)current=records.find(r=>String(r.id)===String(current.id))||current;await loadFiles(true);renderAll();msg('Файл удалён');}
+ catch(e){msg('Ошибка удаления: '+e.message);}
+}
+
 function initFileServiceEvents() {
   const uploadBtn = $("filesUploadBtn");
   const refreshBtn = $("filesRefreshBtn");
@@ -3785,8 +3860,9 @@ function initFileServiceEvents() {
   const zone = $("filesDropZone");
   if (uploadBtn) uploadBtn.addEventListener("click", () => uploadFilesFromPanel());
   if (refreshBtn) refreshBtn.addEventListener("click", () => load());
-  if (testBtn) testBtn.addEventListener("click", openGoogleDriveTest);
-  if (testBtnSettings) testBtnSettings.addEventListener("click", openGoogleDriveTest);
+  if (testBtn) testBtn.addEventListener("click", testB2Storage);
+  if (testBtnSettings) testBtnSettings.addEventListener("click", testB2Storage);
+  $("filePreviewDialog")?.addEventListener("close",()=>{releaseB2Preview();});
   if (requestUploadBtn) requestUploadBtn.addEventListener("click", () => uploadFilesForCurrentRequest());
   if (requestFilesRefreshBtn) requestFilesRefreshBtn.addEventListener("click", () => loadFiles(false).then(() => current && renderRequestFiles(current.id)));
   if (zone) {
@@ -3873,7 +3949,7 @@ function parseRecordFiles(record) {
       list = String(raw).split(/\n+/).map((line) => ({ originalName: line.trim(), url: line.trim() })).filter((x) => x.originalName);
     }
   }
-  const local = getLocalFilesFallback()[String(record?.id)] || [];
+  const local = (getLocalFilesFallback()[String(record?.id)] || []).filter(f=>f.provider!=='b2');
   return mergeFilesUnique([...list, ...local]).map((file) => normalizeFileMeta(file, record.id, f));
 }
 function parseFilesFromRecords(sourceRecords) {
@@ -3961,10 +4037,13 @@ async function uploadFilesForCurrentRequest() {
   const input = $("requestFileInput");
   await uploadFiles(current.id, input?.files, input, (text) => {
     const box = $("requestFilesBox");
-    if (box) box.innerHTML = `<p class="muted-text">${e(text)}</p>`;
+    if ($("requestB2Status")) $("requestB2Status").textContent=text; else if (box) box.innerHTML = `<p class="muted-text">${e(text)}</p>`;
   });
 }
 async function uploadFiles(requestId, fileList, input, statusFn = setFilesStatus) {
+  return uploadFilesB2(requestId,fileList,input,statusFn);
+}
+async function uploadFilesLegacyDrive(requestId, fileList, input, statusFn = setFilesStatus) {
   const files = [...(fileList || [])];
   if (!files.length) return statusFn("Выберите файлы для загрузки");
   const record = records.find((r) => String(r.id) === String(requestId));
@@ -4084,6 +4163,7 @@ function fileDownloadUrl(file) {
 }
 function openFileInDrive(key) {
   const file = filesCache.find((x) => x.key === key);
+  if(file?.provider==='b2')return previewB2(file);
   if (!file) return msg("Файл не найден. Обновите страницу.");
   const url = fileOpenUrl(file);
   if (!url) return msg("У файла нет ссылки Google Drive");
@@ -4091,6 +4171,8 @@ function openFileInDrive(key) {
 }
 function openFilePreview(key) {
   const file = filesCache.find((x) => x.key === key);
+  if(file?.provider==='b2')return previewB2(file);
+  releaseB2Preview();
   if (!file) return msg("Файл не найден. Обновите страницу.");
   const dialog = $("filePreviewDialog");
   const title = $("filePreviewTitle");
@@ -4106,8 +4188,8 @@ function openFilePreview(key) {
   const previewUrl = fileDrivePreviewUrl(file);
   const downloadUrl = fileDownloadUrl(file);
   const openUrl = fileOpenUrl(file);
-  if (openLink) openLink.href = openUrl || previewUrl || "#";
-  if (downloadLink) downloadLink.href = downloadUrl || openUrl || previewUrl || "#";
+  if (openLink) {openLink.href = openUrl || previewUrl || "#";openLink.style.display="";openLink.textContent="Открыть в Google Drive";}
+  if (downloadLink) {downloadLink.href = downloadUrl || openUrl || previewUrl || "#";downloadLink.style.display="";downloadLink.removeAttribute("download");}
 
   if (fileMatchesType(file, "фото")) {
     content.innerHTML = `<img src="${e(downloadUrl || openUrl || previewUrl)}" alt="${e(file.originalName || "Файл")}">`;
@@ -4125,6 +4207,7 @@ function openFilePreview(key) {
 
 async function downloadAdminFile(key) {
   const file = filesCache.find((x) => x.key === key);
+  if(file?.provider==='b2')return downloadB2(file);
   if (!file) return msg("Файл не найден в заявках. Обновите страницу.");
   const url = fileDownloadUrl(file);
   if (!url) return msg("У файла нет ссылки Google Drive");
@@ -4132,6 +4215,7 @@ async function downloadAdminFile(key) {
 }
 async function deleteAdminFile(key) {
   const file = filesCache.find((x) => x.key === key);
+  if(file?.provider==='b2')return deleteB2(file);
   if (!file) return msg("Файл не найден в заявках. Обновите страницу.");
   if (!confirm("Удалить файл из Google Drive и убрать его из заявки?")) return;
   try {
