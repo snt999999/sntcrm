@@ -870,3 +870,5 @@ html.crm-visual-viewport-reduced dialog[open]{top:calc(var(--crm-visual-top,0px)
 .file-pending-row span{min-width:0;overflow-wrap:anywhere}.file-pending-row small{flex:0 0 auto;color:#64748b}
 @media(max-width:850px){.crm-file-row.file-chip{grid-template-columns:minmax(0,1fr)!important}.crm-file-actions{justify-content:flex-start}.crm-file-row .crm-file-actions button{flex:1 1 auto;min-height:40px}}
 @media(max-width:410px){.crm-file-row.file-chip{padding:10px!important}.crm-file-main{gap:8px}.crm-file-type-icon{flex-basis:34px;height:38px}.crm-file-row .crm-file-name{font-size:14px!important}}
+
+.crm-push-panel{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0;padding:10px 12px;border:1px solid #e5e7eb;border-radius:12px;background:#fff}.crm-push-panel button{white-space:normal;min-height:36px}.crm-push-panel span{font-size:13px;color:#475569;flex:1;min-width:140px}.crm-push-panel [hidden]{display:none!important}@media(max-width:600px){.crm-push-panel span{flex-basis:100%}}

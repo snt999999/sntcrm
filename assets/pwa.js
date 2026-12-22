@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  const VERSION = "2026.12.22-b2-2";
+  const VERSION = "2026.12.22-4";
   let checking = false, availableVersion = "";
   document.querySelectorAll("[data-app-version]").forEach(node => { node.textContent = VERSION; });
   // The old CRM used a cache-first service worker. Remove only its own caches
@@ -57,7 +57,7 @@
       const r=await fetch("/app-version?_="+Date.now(),{cache:"no-store"});
       if(!r.ok)throw Error();
       const data=await r.json();
-      if(typeof data.version!=="string"||!/^\d{4}\.\d{2}\.\d{2}-\d+$/.test(data.version))throw Error();
+      if(typeof data.version!=="string"||!/^\d{4}\.\d{2}\.\d{2}-[a-z0-9-]+$/.test(data.version))throw Error();
       if(data.version!==VERSION)showUpdate(data.version);
       else if(manual)status("Установлена актуальная версия.");
     }catch(_){if(manual)status("Не удалось проверить обновления. Попробуйте позже.");}

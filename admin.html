@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="СОЛНЦАНЕТ" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="assets/admin.css?v=b2-20261222-v2" />
+  <link rel="stylesheet" href="assets/admin.css?v=20261222-v4" />
 
 
 </head>
@@ -70,6 +70,11 @@
       </section>
 
       <section id="requestsSection" class="workspace-section">
+        <section class="crm-push-panel" aria-label="Уведомления календаря">
+          <button type="button" id="crmPushEnable">Включить уведомления</button>
+          <button type="button" id="crmPushTest" hidden>Тест уведомлений</button>
+          <span id="crmPushStatus" role="status">Уведомления о новых записях</span>
+        </section>
         <header class="admin-head">
           <div>
             <h1>Заявки</h1>
@@ -643,7 +648,8 @@
   </dialog>
 
   <script src="assets/ekb-streets.js?v=20260902-client-suggest-fix-v1"></script>
-  <script src="assets/admin.js?v=b2-20261222-v2"></script>
-  <script src="assets/pwa.js?v=20261222-b2-v2"></script>
+  <script src="assets/admin.js?v=20261222-v4"></script>
+  <script src="assets/pwa.js?v=20261222-v4"></script>
+  <script src="assets/calendar-push.js?v=20261222-v4"></script>
 </body>
 </html>

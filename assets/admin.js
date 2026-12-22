@@ -310,7 +310,7 @@ function init() {
   if (saved) login(saved);
 
   els.loginForm.addEventListener("submit", (e) => { e.preventDefault(); login(els.passwordInput.value.trim()); });
-  els.logoutBtn.addEventListener("click", () => { localStorage.removeItem(storage.password); localStorage.removeItem(storage.userName); records = []; currentUser = null; clearPersonalPayroll(); showLogin(); });
+  els.logoutBtn.addEventListener("click", async () => { els.logoutBtn.disabled=true; try { await window.crmPushLogout?.(pwd()); } finally { els.logoutBtn.disabled=false; } localStorage.removeItem(storage.password); localStorage.removeItem(storage.userName); records = []; currentUser = null; clearPersonalPayroll(); showLogin(); });
   els.refreshBtn.addEventListener("click", load);
   els.listBtn.addEventListener("click", () => setView("list"));
   els.calendarBtn.addEventListener("click", () => setView("calendar"));
@@ -886,6 +886,7 @@ async function login(password) {
     await loadFiles(true);
     await loadSmsQueue(true);
     showApp();
+    window.crmPushLogin?.();
     const destination=location.hash.slice(1);
     setSection(destination && (destination==="calendar"||$(destination+"Section")) && canAccessSection(destination)?destination:"calendar");
     renderAll();
@@ -3783,7 +3784,7 @@ async function b2Api(action, options={}, params={}) {
   const response=await fetch('/b2-files?'+new URLSearchParams({action,...params}),{...options,cache:'no-store',headers:{'x-admin-password':pwd(),...(options.headers||{})}});
   if(action==='read'&&response.ok)return response.blob();
   const data=await response.json().catch(()=>({error:'Сервер вернул некорректный ответ'}));
-  if(!response.ok||!data.ok)throw new Error(data.error||'Ошибка Backblaze B2');
+  if(!response.ok||!data.ok)throw new Error((data.error||'Ошибка Backblaze B2')+(data.stage?' · этап: '+data.stage:'')+(data.version?' · сервер: '+data.version:' · сервер вернул ответ без номера новой версии'));
   return data;
 }
 let b2TestRunning=false;
@@ -3799,7 +3800,7 @@ async function testB2Storage(){
  buttons.forEach(b=>{b.disabled=true;b.textContent='Проверяю…';});
  setB2ConnectionStatus('pending','Проверяем Backblaze B2: загрузка, чтение и удаление тестового файла…');
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);
- try{const d=await b2Api('test',{method:'POST',signal:controller.signal});const text='Backblaze B2 подключён. '+d.message+' · '+d.bucket;setB2ConnectionStatus('success',text);msg(text);}
+ try{const vr=await fetch('/app-version?_='+Date.now(),{cache:'no-store',signal:controller.signal});const v=await vr.json();if(v.version!=='2026.12.22-4')throw Error('На сервере работает версия '+(v.version||'неизвестна')+'. Требуется 2026.12.22-4. Проверьте Production deployment Cloudflare Pages.');const d=await b2Api('test',{method:'POST',signal:controller.signal});if(d.version!==v.version)throw Error('Ответ B2 получен от старого обработчика. Требуется Production deployment новой версии.');const text='Backblaze B2 подключён. '+d.message+' · '+d.bucket+' · сервер: '+d.version;setB2ConnectionStatus('success',text);msg(text);}
  catch(e){const text='Проверка не пройдена: '+(e.name==='AbortError'?'сервер не ответил за 45 секунд. Повторите проверку.':e.message);setB2ConnectionStatus('error',text);msg(text);}
  finally{clearTimeout(timer);b2TestRunning=false;buttons.forEach((b,i)=>{b.disabled=false;b.textContent=labels[i];});}
 }
