@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="СОЛНЦАНЕТ" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="assets/admin.css?v=20261222-v4" />
+  <link rel="stylesheet" href="assets/admin.css?v=20261222-v5" />
 
 
 </head>
@@ -382,8 +382,8 @@
 
       <section id="filesSection" class="workspace-section" style="display:none">
         <header class="admin-head"><div><h1>Файлы</h1></div></header>
-        <section class="file-search-panel file-search-panel--wide"><input id="filesSearchInput" placeholder="Быстрый поиск: номер заявки, файл, телефон, адрес, объект, клиент..." /><select id="filesTypeFilter"><option value="">Все типы</option><option value="фото">Фото</option><option value="видео">Видео</option><option value="pdf">PDF / документы</option><option value="документ">Другие документы</option></select><button id="filesRefreshBtn" type="button">Обновить файлы</button><button id="googleDriveTestBtn" type="button">Проверить Backblaze B2</button></section><div id="b2FilesConnectionStatus" class="b2-connection-status" role="status" aria-live="polite" hidden></div>
-        <section class="files-dashboard"><div class="upload-zone" id="filesDropZone"><b>Загрузка файлов</b><label>Заявка<select id="filesRequestSelect"><option value="">Сначала загрузите заявки</option></select></label><input id="filesUploadInput" type="file" multiple /><button id="filesUploadBtn" type="button">Загрузить файлы</button><div id="filesPendingList" class="file-pending-list" hidden></div><p id="filesStatus" class="muted-text" role="status"></p></div><div class="card files-card"><div id="filesTotalSummary" class="file-list-summary" aria-live="polite"></div><div id="filesBody" class="files-cards"></div></div></section>
+        <section class="file-search-panel file-search-panel--wide"><input id="filesSearchInput" placeholder="Быстрый поиск: номер заявки, файл, телефон, адрес, объект, клиент..." /><select id="filesTypeFilter"><option value="">Все типы</option><option value="фото">Фото</option><option value="видео">Видео</option><option value="аудио">Аудио</option><option value="pdf">PDF / документы</option><option value="документ">Другие документы</option></select><button id="filesRefreshBtn" type="button">Обновить файлы</button><button id="googleDriveTestBtn" type="button">Проверить Backblaze B2</button></section><div id="b2FilesConnectionStatus" class="b2-connection-status" role="status" aria-live="polite" hidden></div>
+        <section class="files-dashboard"><div class="upload-zone" id="filesDropZone"><b>Загрузка файлов</b><label>Заявка<select id="filesRequestSelect"><option value="">Сначала загрузите заявки</option></select></label><input id="filesUploadInput" type="file" multiple /><small class="fv-limit">До 25 МиБ на файл · до 100 файлов в заявке</small><button id="filesUploadBtn" type="button">Загрузить файлы</button><div id="filesPendingList" class="file-pending-list" hidden></div><p id="filesStatus" class="muted-text" role="status"></p></div><div class="card files-card"><div id="filesTotalSummary" class="file-list-summary" aria-live="polite"></div><div id="filesBody" class="files-cards"></div></div></section>
       </section>
 
       <section id="myPayrollSection" class="workspace-section" style="display:none">
@@ -502,7 +502,7 @@
         <p id="editOrderBonusHelp" class="payroll-bonus-help">Каждому сотруднику можно назначить свою надбавку в рублях или процентах. Кнопка «+» добавляет отдельную строку. Общий объём м² не делится.</p>
         <div id="editOrderBonusPreview" class="payroll-bonus-preview" aria-live="polite"></div>
       </section>
-      <details class="files-box crm-accordion" id="requestFilesDetails" open><summary>Файлы этой заявки</summary><div class="request-file-upload"><input id="requestFileInput" type="file" multiple /><button id="requestUploadBtn" type="button">Загрузить</button><button id="requestFilesRefreshBtn" type="button" class="ghost-small">Обновить список</button><button id="requestCreateForFilesBtn" type="button" class="request-create-files-btn" hidden>Создать заявку и перейти к файлам</button></div><div id="requestFilesPendingList" class="file-pending-list" hidden></div><p id="requestB2Status" class="muted-text" role="status"></p><div id="requestFilesBox" class="request-files-box"></div><div id="requestR2FilesBox" class="request-r2-files"></div></details>
+      <details class="files-box crm-accordion" id="requestFilesDetails" open><summary>Файлы этой заявки</summary><div class="request-file-upload"><input id="requestFileInput" type="file" multiple /><button id="requestUploadBtn" type="button">Загрузить</button><button id="requestFilesRefreshBtn" type="button" class="ghost-small">Обновить список</button><button id="requestCreateForFilesBtn" type="button" class="request-create-files-btn" hidden>Создать заявку и перейти к файлам</button></div><small class="fv-limit">До 25 МиБ на файл · до 100 файлов в заявке</small><div id="requestFilesPendingList" class="file-pending-list" hidden></div><p id="requestB2Status" class="muted-text" role="status"></p><div id="requestFilesBox" class="request-files-box"></div><div id="requestR2FilesBox" class="request-r2-files"></div></details>
       <details class="files-box google-calendar-box crm-accordion"><summary>Google Календарь</summary><div id="requestGoogleCalendarBox" class="google-calendar-status-box"></div><div class="dialog-actions"><button id="requestGoogleCreateBtn" type="button">Создать / обновить событие</button><a id="requestGoogleOpenLink" class="dialog-link-button ghost-link" href="#" target="_blank" rel="noopener" hidden>Открыть в Google</a></div><p id="requestGoogleStatus" class="muted-text"></p></details>
       <details class="files-box crm-accordion"><summary>История этой заявки</summary><div id="requestHistoryBox" class="history-box"></div></details>
       <section class="cancel-box"><h3>Удаление</h3><textarea id="cancelReason" placeholder="Причина удаления"></textarea></section>
@@ -648,8 +648,9 @@
   </dialog>
 
   <script src="assets/ekb-streets.js?v=20260902-client-suggest-fix-v1"></script>
-  <script src="assets/admin.js?v=20261222-v4"></script>
-  <script src="assets/pwa.js?v=20261222-v4"></script>
-  <script src="assets/calendar-push.js?v=20261222-v4"></script>
+  <script src="assets/file-viewer.js?v=20261222-v5"></script>
+  <script src="assets/admin.js?v=20261222-v5"></script>
+  <script src="assets/pwa.js?v=20261222-v5"></script>
+  <script src="assets/calendar-push.js?v=20261222-v5"></script>
 </body>
 </html>
