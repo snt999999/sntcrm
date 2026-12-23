@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  const VERSION = "2026.12.22-4";
+  const VERSION = "2026.12.22-5";
   let checking = false, availableVersion = "";
   document.querySelectorAll("[data-app-version]").forEach(node => { node.textContent = VERSION; });
   // The old CRM used a cache-first service worker. Remove only its own caches

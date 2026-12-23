@@ -1731,6 +1731,7 @@ function updateEditDirectionUI() {
 }
 
 function openRequest(id) {
+  if(b2Uploading&&b2ActiveInput?.id==="requestFileInput"){msg("Дождитесь окончания загрузки файлов заявки.");return;}
   requestCreateMode = false;
   requestCreateCalendarEvent = null;
   current = records.find((r) => String(r.id) === String(id));
@@ -3800,73 +3801,115 @@ async function testB2Storage(){
  buttons.forEach(b=>{b.disabled=true;b.textContent='Проверяю…';});
  setB2ConnectionStatus('pending','Проверяем Backblaze B2: загрузка, чтение и удаление тестового файла…');
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);
- try{const vr=await fetch('/app-version?_='+Date.now(),{cache:'no-store',signal:controller.signal});const v=await vr.json();if(v.version!=='2026.12.22-4')throw Error('На сервере работает версия '+(v.version||'неизвестна')+'. Требуется 2026.12.22-4. Проверьте Production deployment Cloudflare Pages.');const d=await b2Api('test',{method:'POST',signal:controller.signal});if(d.version!==v.version)throw Error('Ответ B2 получен от старого обработчика. Требуется Production deployment новой версии.');const text='Backblaze B2 подключён. '+d.message+' · '+d.bucket+' · сервер: '+d.version;setB2ConnectionStatus('success',text);msg(text);}
+ try{const vr=await fetch('/app-version?_='+Date.now(),{cache:'no-store',signal:controller.signal});const v=await vr.json();if(v.version!=='2026.12.22-5')throw Error('На сервере работает версия '+(v.version||'неизвестна')+'. Требуется 2026.12.22-5. Проверьте Production deployment Cloudflare Pages.');const d=await b2Api('test',{method:'POST',signal:controller.signal});if(d.version!==v.version)throw Error('Ответ B2 получен от старого обработчика. Требуется Production deployment новой версии.');const text='Backblaze B2 подключён. '+d.message+' · '+d.bucket+' · сервер: '+d.version;setB2ConnectionStatus('success',text);msg(text);}
  catch(e){const text='Проверка не пройдена: '+(e.name==='AbortError'?'сервер не ответил за 45 секунд. Повторите проверку.':e.message);setB2ConnectionStatus('error',text);msg(text);}
  finally{clearTimeout(timer);b2TestRunning=false;buttons.forEach((b,i)=>{b.disabled=false;b.textContent=labels[i];});}
 }
-function showPendingFiles(input,states=[]){
- const box=$(input?.id==='requestFileInput'?'requestFilesPendingList':'filesPendingList');
- if(!box)return;
- const list=Array.from(input?.files||[]);
- box.hidden=!list.length;
- box.innerHTML=list.length?'<b>Выбрано файлов: '+list.length+'</b>'+list.map((f,i)=>'<div class="file-pending-row"><span>'+e(f.name)+'</span><small>'+e(states[i]||formatFileSize(f.size))+'</small></div>').join(''):'';
+const B2_MAX_FILE_BYTES=25*1024*1024;
+let b2Uploading=false,b2ActiveInput=null;
+function pendingBox(input){return $(input?.id==='requestFileInput'?'requestFilesPendingList':'filesPendingList');}
+function showPendingFiles(input,states=[],snapshot=null){
+ if(b2Uploading&&input===b2ActiveInput&&!snapshot)return;
+ const box=pendingBox(input);if(!box)return;
+ const list=snapshot||Array.from(input?.files||[]);
+ box.hidden=!list.length;box.replaceChildren();if(!list.length)return;
+ const title=document.createElement('b');title.textContent='Файлов: '+list.length;box.append(title);
+ list.forEach((f,i)=>{
+  const row=document.createElement('div');row.className='file-pending-row';row.dataset.uploadIndex=String(i);
+  const top=document.createElement('div');top.className='file-pending-heading';
+  const name=document.createElement('span');name.className='file-pending-name';name.textContent=f.name;name.title=f.name;
+  const pct=document.createElement('b');pct.className='file-pending-percent';pct.textContent='0%';top.append(name,pct);
+  const bar=document.createElement('progress');bar.max=100;bar.value=0;bar.setAttribute('aria-label','Загрузка: '+f.name);bar.className='file-upload-progress';
+  const sub=document.createElement('small');sub.className='file-pending-status';row.append(top,bar,sub);box.append(row);
+  updatePendingFile(input,i,states[i]||{pct:0,state:'waiting',text:'Ожидает загрузки · '+formatFileSize(f.size)});
+ });
 }
-let b2Uploading=false;
+function updatePendingFile(input,index,state){
+ const row=pendingBox(input)?.querySelector('[data-upload-index="'+index+'"]');if(!row)return;
+ const pct=Math.max(0,Math.min(100,Math.round(Number(state.pct)||0)));
+ row.dataset.state=state.state;row.querySelector('progress').value=pct;row.querySelector('.file-pending-percent').textContent=pct+'%';row.querySelector('.file-pending-status').textContent=state.text||'';
+}
+function uploadB2XHR(requestId,file,onProgress){
+ return new Promise((resolve,reject)=>{
+  const xhr=new XMLHttpRequest(),form=new FormData();form.append('requestId',String(requestId));form.append('file',file,file.name);
+  xhr.open('POST','/b2-files?action=upload');xhr.setRequestHeader('x-admin-password',pwd());xhr.timeout=300000;
+  xhr.upload.addEventListener('progress',event=>{if(event.lengthComputable&&event.total)onProgress(Math.min(99,Math.floor(event.loaded/event.total*100)),'Передача файла…');else onProgress(null,'Передача файла…');});
+  xhr.upload.addEventListener('load',()=>onProgress(99,'Передано · сохраняем в хранилище…'));
+  xhr.onload=()=>{let data;try{data=JSON.parse(xhr.responseText);}catch{reject(Error('Сервер вернул некорректный ответ (HTTP '+xhr.status+')'));return;}
+   if(xhr.status>=200&&xhr.status<300&&data.ok){resolve(data);return;}
+   reject(Error((data.error||'Ошибка загрузки (HTTP '+xhr.status+')')+(data.stage?' · этап: '+data.stage:'')));
+  };
+  xhr.onerror=()=>reject(Error('Соединение прервано. Проверьте список файлов перед повторной загрузкой.'));
+  xhr.ontimeout=()=>reject(Error('Истекло время ожидания. Проверьте список файлов перед повторной загрузкой.'));
+  xhr.onabort=()=>reject(Error('Загрузка прервана'));
+  xhr.send(form);
+ });
+}
 async function uploadFilesB2(requestId,fileList,input,statusFn=setFilesStatus){
  const files=[...(fileList||[])];
  if(!files.length)return statusFn('Выберите файлы для загрузки');
  if(b2Uploading)return statusFn('Дождитесь окончания предыдущей загрузки');
- if(files.some(f=>!f.size||f.size>25*1024*1024))return statusFn('Размер каждого файла: от 1 байта до 25 МиБ.');
- const buttons=[$('filesUploadBtn'),$('requestUploadBtn'),$('filesUploadInput'),$('requestFileInput')].filter(Boolean);buttons.forEach(b=>b.disabled=true);b2Uploading=true;
- let count=0;let failure='';const states=files.map(()=> 'Ожидает загрузки');showPendingFiles(input,states);
+ const buttons=[$('filesUploadBtn'),$('requestUploadBtn'),$('filesUploadInput'),$('requestFileInput'),$('filesRequestSelect')].filter(Boolean);
+ const oldDisabled=buttons.map(b=>b.disabled);buttons.forEach(b=>b.disabled=true);b2Uploading=true;b2ActiveInput=input;
+ const states=files.map(f=>({pct:0,state:'waiting',text:'Ожидает загрузки · '+formatFileSize(f.size)}));
+ let count=0;let failure='';const failed=[];showPendingFiles(input,states,files);
+ const set=(i,state,pct,message)=>{states[i]={pct:pct==null?states[i].pct:Math.max(states[i].pct,pct),state,text:message};updatePendingFile(input,i,states[i]);};
  try{
-  for(const file of files){
-   states[count]='Загружается…';showPendingFiles(input,states);statusFn('Backblaze B2: '+(count+1)+' из '+files.length+' — '+file.name);
-   const form=new FormData();form.append('requestId',String(requestId));form.append('file',file,file.name);
-   const result=await b2Api('upload',{method:'POST',body:form});
-   states[count]='Загружен';count++;showPendingFiles(input,states);
-   if(result.file){filesCache=mergeFilesUnique([normalizeFileMeta(result.file,requestId),...filesCache]);renderFiles();if(current&&String(current.id)===String(requestId))renderRequestFiles(requestId);}
+  for(let i=0;i<files.length;i++){
+   const file=files[i];
+   try{
+    if(!file.size||file.size>B2_MAX_FILE_BYTES)throw Error('Размер файла должен быть от 1 байта до 25 МиБ');
+    if(!window.CRMFileViewer||!Object.hasOwn(window.CRMFileViewer.formats,window.CRMFileViewer.ext(file.name)))throw Error('Формат файла не поддерживается');
+    set(i,'uploading',0,'Начинаем загрузку…');statusFn('Backblaze B2: '+(i+1)+' из '+files.length+' — '+file.name);
+    const result=await uploadB2XHR(requestId,file,(pct,message)=>set(i,'uploading',pct,message));
+    count++;set(i,'done',100,'Загружен и прикреплён к заявке');
+    if(result.file){try{filesCache=mergeFilesUnique([normalizeFileMeta(result.file,requestId),...filesCache]);renderFiles();if(current&&String(current.id)===String(requestId))renderRequestFiles(requestId);}catch(err){console.warn('Файл сохранён, но обновление списка отложено',err);}}
+   }catch(e){failed.push(file);set(i,'error',null,'Ошибка: '+e.message);if(!failure)failure=e.message;}
   }
- }catch(e){failure=e.message;states[count]='Ошибка загрузки';showPendingFiles(input,states);}
- finally{
-  if(input&&count===files.length){input.value='';showPendingFiles(input);}
-  else if(input&&count){try{const dt=new DataTransfer();files.slice(count).forEach(f=>dt.items.add(f));input.files=dt.files;showPendingFiles(input,states.slice(count));}catch{input.value='';showPendingFiles(input);}}
-  try{await reloadRecordsFromSupabase();if(current&&String(current.id)===String(requestId))current=records.find(r=>String(r.id)===String(requestId))||current;await loadFiles(true);renderAll();}
+ }finally{
+  try{await reloadRecordsFromSupabase();if(current&&String(current.id)===String(requestId))current=records.find(r=>String(r.id)===String(current.id))||current;await loadFiles(true);renderAll();}
   catch(e){failure+=(failure?' · ':'')+'Не удалось обновить список: '+e.message;}
-  b2Uploading=false;buttons.forEach(b=>b.disabled=false);
-  const notice='Загружено: '+count+' из '+files.length+(failure?' · '+failure:'');
+  let reselect=false;
+  if(input){input.value='';if(failed.length){try{const dt=new DataTransfer();failed.forEach(f=>dt.items.add(f));input.files=dt.files;if(input.files.length!==failed.length)reselect=true;}catch{reselect=true;}}}
+  b2Uploading=false;b2ActiveInput=null;buttons.forEach((b,i)=>b.disabled=oldDisabled[i]);
+  // Keep the result of every upload visible until a new selection is made.
+  showPendingFiles(input,states,files);
+  const notice='Загружено: '+count+' из '+files.length+(failed.length?' · Ошибок: '+failed.length+(reselect?' · Выберите неудачные файлы заново':' · Для повтора нажмите «Загрузить»'):'')+(failure?' · '+failure:'');
   if($('filesStatus'))$('filesStatus').textContent=notice;
   if($('requestB2Status')&&current&&String(current.id)===String(requestId))$('requestB2Status').textContent=notice;
-  // Preserve the files list in the request card; status messages go to the common notification.
   msg(notice);
  }
 }
-let b2PreviewUrl='',b2PreviewSeq=0;
-function releaseB2Preview(){b2PreviewSeq++;if(b2PreviewUrl)URL.revokeObjectURL(b2PreviewUrl);b2PreviewUrl='';}
+let b2PreviewUrl='',b2PreviewSeq=0,b2PreviewController=null,b2PreviewUrls=[],b2PreviewCleanup=[];
+function releaseB2Preview(){
+ b2PreviewSeq++;b2PreviewController?.abort();b2PreviewController=null;
+ for(const fn of b2PreviewCleanup.splice(0).reverse()){try{fn();}catch{}}
+ for(const url of b2PreviewUrls.splice(0))URL.revokeObjectURL(url);
+ b2PreviewUrl='';
+}
 async function previewB2(file){
  const dialog=$('filePreviewDialog'),content=$('filePreviewContent'),open=$('filePreviewOpenLink'),download=$('filePreviewDownloadLink');
  if(!dialog||!content)return msg('Предпросмотр недоступен');
- releaseB2Preview();const seq=b2PreviewSeq;
+ releaseB2Preview();const seq=b2PreviewSeq;const controller=new AbortController();b2PreviewController=controller;
  $('filePreviewTitle').textContent=file.originalName||file.name;
  $('filePreviewMeta').textContent='Backblaze B2 · '+formatFileSize(file.size);
- content.textContent='Загружаю файл...';for(const a of [open,download]){if(a){a.removeAttribute('href');a.style.display='none';}}
+ content.classList.add('fv-mode');content.textContent='Загружаю файл…';for(const a of [open,download]){if(a){a.removeAttribute('href');a.style.display='none';}}
  if(!dialog.open)dialog.showModal();
+ const active=()=>seq===b2PreviewSeq&&dialog.open;
+ const ctx={active,url(blob){if(!active())throw Error('Просмотр закрыт');const url=URL.createObjectURL(blob);b2PreviewUrls.push(url);return url;},cleanup(fn){if(active())b2PreviewCleanup.push(fn);else fn();}};
  try{
-  const blob=await b2Api('read',{}, {requestId:file.requestId,key:file.key});
-  if(seq!==b2PreviewSeq||!dialog.open)return;
-  b2PreviewUrl=URL.createObjectURL(blob);content.textContent='';
-  const mime=blob.type;
-  let el;
-  if(/^image\/(jpeg|png|gif|webp)$/.test(mime)){el=document.createElement('img');el.alt=file.originalName;}
-  else if(/^(video\/mp4|video\/webm|video\/quicktime)$/.test(mime)){el=document.createElement('video');el.controls=true;el.playsInline=true;el.className='file-preview-video';}
-  else if(mime==='application/pdf'){el=document.createElement('iframe');el.className='file-preview-frame';el.title=file.originalName;}
-  if(el){el.src=b2PreviewUrl;content.append(el);}else{content.textContent='Для этого файла предпросмотр недоступен. Нажмите «Скачать».';}
-  if(open&&el){open.href=b2PreviewUrl;open.textContent='Открыть файл';open.style.display='';}
+  const blob=await b2Api('read',{signal:controller.signal},{requestId:file.requestId,key:file.key});
+  if(!active())return;
+  // Always download the original as a non-executable blob, never navigate to user-controlled HTML/SVG.
+  b2PreviewUrl=ctx.url(new Blob([blob],{type:'application/octet-stream'}));
   if(download){download.href=b2PreviewUrl;download.download=file.originalName||file.name;download.style.display='';}
- }catch(e){if(seq===b2PreviewSeq)content.textContent='Не удалось открыть: '+e.message;}
+  const view=document.createElement('div');view.className='fv-view';content.replaceChildren(view);
+  if(!window.CRMFileViewer)throw Error('Просмотрщик не загрузился. Обновите CRM.');
+  await window.CRMFileViewer.render(blob,file.originalName||file.name,view,ctx);
+ }catch(e){if(active()){content.textContent='Не удалось показать файл: '+e.message+(b2PreviewUrl?' · Скачайте оригинал.':'');}}
 }
 async function downloadB2(file){
- try{msg('Загружаю '+file.originalName+'...');const blob=await b2Api('read',{},{requestId:file.requestId,key:file.key});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=file.originalName||file.name||'file';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
+ try{msg('Загружаю '+file.originalName+'...');const blob=await b2Api('read',{},{requestId:file.requestId,key:file.key});const url=URL.createObjectURL(new Blob([blob],{type:"application/octet-stream"}));const a=document.createElement('a');a.href=url;a.download=file.originalName||file.name||'file';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
  catch(e){msg(e.message);}
 }
 async function deleteB2(file){
@@ -3897,6 +3940,7 @@ function initFileServiceEvents() {
     zone.addEventListener("drop", (event) => {
       event.preventDefault();
       zone.classList.remove("is-dragover");
+      if(b2Uploading)return;
       const input = $("filesUploadInput");
       if (input && event.dataTransfer?.files?.length) {input.files = event.dataTransfer.files;showPendingFiles(input);}
     });
@@ -4016,7 +4060,8 @@ function fileTypeByMime(mime, name) {
   const m = String(mime || "").toLowerCase();
   const n = String(name || "").toLowerCase();
   if (m.startsWith("image/") || /\.(jpg|jpeg|png|webp|gif|heic)$/i.test(n)) return "фото";
-  if (m.startsWith("video/") || /\.(mp4|mov|avi|mkv|webm)$/i.test(n)) return "видео";
+  if (m.startsWith("video/") || /\.(mp4|mov|avi|mkv|webm|m4v|mpg|mpeg|wmv|ogv|3gp)$/i.test(n)) return "видео";
+  if (m.startsWith("audio/") || /\.(mp3|wav|m4a|aac|ogg|flac|opus)$/i.test(n)) return "аудио";
   if (m.includes("pdf") || /\.pdf$/i.test(n)) return "pdf";
   return "документ";
 }
@@ -4209,13 +4254,15 @@ function openFilePreview(key) {
   const openLink = $("filePreviewOpenLink");
   const downloadLink = $("filePreviewDownloadLink");
   if (!dialog || !title || !content) return openFileInDrive(key);
+  content.classList.remove("fv-mode");
 
   title.textContent = file.originalName || file.name || "Просмотр файла";
   meta.innerHTML = `Заявка: <b>${e(requestDisplayNumber(file.requestId) || file.requestId || "—")}</b> · Клиент: <b>${e(file.client || "—")}</b> · Тип: <b>${e(file.fileType || "файл")}</b> · Размер: <b>${formatFileSize(file.size)}</b><br>Адрес: ${e(file.address || "—")}`;
 
-  const previewUrl = fileDrivePreviewUrl(file);
-  const downloadUrl = fileDownloadUrl(file);
-  const openUrl = fileOpenUrl(file);
+  const validPreviewUrl = value => { try { const u=new URL(value);return u.protocol==="https:"?u.href:""; } catch {return "";} };
+  const previewUrl = validPreviewUrl(fileDrivePreviewUrl(file));
+  const downloadUrl = validPreviewUrl(fileDownloadUrl(file));
+  const openUrl = validPreviewUrl(fileOpenUrl(file));
   if (openLink) {openLink.href = openUrl || previewUrl || "#";openLink.style.display="";openLink.textContent="Открыть в Google Drive";}
   if (downloadLink) {downloadLink.href = downloadUrl || openUrl || previewUrl || "#";downloadLink.style.display="";downloadLink.removeAttribute("download");}
 
@@ -4230,7 +4277,7 @@ function openFilePreview(key) {
     content.innerHTML = `<div class="file-preview-empty">Предпросмотр для этого типа файла может быть недоступен.<br><br><a class="dialog-link-button" href="${e(openUrl || downloadUrl)}" target="_blank" rel="noopener">Открыть файл</a></div>`;
   }
 
-  dialog.showModal();
+  if(!dialog.open)dialog.showModal();
 }
 
 async function downloadAdminFile(key) {
