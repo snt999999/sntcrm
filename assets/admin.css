@@ -974,3 +974,6 @@ body[data-google-calendar="disabled"] [data-section="calendarImport"]{display:no
  .directory-table td,.directory-table th{padding:9px 8px}
  .directory-actions button{min-height:44px}
 }
+
+/* Rate rows excluded from current report scope remain in the form to preserve saved rates. */
+#payrollSettingsBody tr[hidden]{display:none!important}.payroll-all-rates{display:flex;align-items:center;gap:8px;margin:12px 0;font-size:13px;font-weight:600}.payroll-all-rates input{width:18px;height:18px;flex-shrink:0}
