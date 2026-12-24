@@ -3881,7 +3881,7 @@ async function testB2Storage(){
  buttons.forEach(b=>{b.disabled=true;b.textContent='Проверяю…';});
  setB2ConnectionStatus('pending','Проверяем Backblaze B2: загрузка, чтение и удаление тестового файла…');
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);
- try{const vr=await crmFetch('/app-version?_='+Date.now(),{cache:'no-store',signal:controller.signal});const v=await vr.json();if(v.version!=='2026.12.24-1')throw Error('На сервере работает версия '+(v.version||'неизвестна')+'. Требуется 2026.12.24-1. Проверьте Production deployment Cloudflare Pages.');const d=await b2Api('test',{method:'POST',signal:controller.signal});if(d.version!==v.version)throw Error('Ответ B2 получен от старого обработчика. Требуется Production deployment новой версии.');const text='Backblaze B2 подключён. '+d.message+' · '+d.bucket+' · сервер: '+d.version;setB2ConnectionStatus('success',text);msg(text);}
+ try{const vr=await crmFetch('/app-version?_='+Date.now(),{cache:'no-store',signal:controller.signal});const v=await vr.json();if(v.version!=='2026.12.24-2')throw Error('На сервере работает версия '+(v.version||'неизвестна')+'. Требуется 2026.12.24-2. Проверьте Production deployment Cloudflare Pages.');const d=await b2Api('test',{method:'POST',signal:controller.signal});if(d.version!==v.version)throw Error('Ответ B2 получен от старого обработчика. Требуется Production deployment новой версии.');const text='Backblaze B2 подключён. '+d.message+' · '+d.bucket+' · сервер: '+d.version;setB2ConnectionStatus('success',text);msg(text);}
  catch(e){const text='Проверка не пройдена: '+(e.name==='AbortError'?'сервер не ответил за 45 секунд. Повторите проверку.':e.message);setB2ConnectionStatus('error',text);msg(text);}
  finally{clearTimeout(timer);b2TestRunning=false;buttons.forEach((b,i)=>{b.disabled=false;b.textContent=labels[i];});}
 }
@@ -5701,59 +5701,49 @@ function directoryMessage(text,error=false){const node=$('directoryMessage');nod
 function renderBranchDirectory(){
  const d=crmDirectoryState;if(!d)return;
  $('directoryCity').textContent=crmCityName();
- $('directoryAccounts').innerHTML=d.accounts.filter(a=>a.role!=='owner'||crmActiveBranch==='ekb').map(a=>{
-  const role=a.role==='owner'?'Владелец':a.role==='admin'?'Руководитель':'Сотрудник';
-  const canEdit=d.canManageAdmins||a.id===currentUser.id||a.role==='staff';
-  return '<tr><td><b>'+e(a.name)+'</b><small>'+e(a.worker?workerLabel(a.worker):'Без привязки к монтажнику')+'</small></td><td>'+role+'</td><td><span class="directory-state '+(a.active?'enabled':'disabled')+'">'+(a.active?'Активен':'Отключён')+'</span></td><td>'+(canEdit?'<button type="button" class="ghost-small" data-dir-account="'+e(a.id)+'">Изменить</button>':'—')+'</td></tr>';
- }).join('')||'<tr><td colspan="4">Нет аккаунтов</td></tr>';
- $('directoryInstallers').innerHTML=d.installers.map(w=>'<tr><td><b>'+e(w.full)+'</b><small>'+e(w.key)+'</small></td><td>'+ (w.active===false?'Архив':'Активен')+'</td><td><button type="button" class="ghost-small" data-dir-installer="'+e(w.key)+'">Изменить</button></td></tr>').join('')||'<tr><td colspan="3">Список пуст. Добавьте первого монтажника.</td></tr>';
+ const accounts=d.accounts.filter(a=>a.role!=='owner'||crmActiveBranch==='ekb');
+ const rows=accounts.map(a=>({a,w:d.installers.find(w=>w.key===a.worker)}));
+ for(const w of d.installers)if(!w.deleted&&!accounts.some(a=>a.worker===w.key))rows.push({a:null,w});
+ $('directoryAccounts').innerHTML=rows.map(({a,w})=>{
+  const role=a?.role==='owner'?'Владелец':a?.role==='admin'?'Руководитель':'Сотрудник';
+  const canEdit=!a||d.canManageAdmins||a.id===currentUser.id||a.role==='staff';
+  const attr=a?'data-dir-account="'+e(a.id)+'"':'data-dir-worker="'+e(w.key)+'"';
+  return '<tr><td><b>'+e(w?.full||a.name)+'</b></td><td>'+role+(w&&w.active!==false?' · Монтажник':'')+'</td><td>'+(!a?'Без аккаунта':a.active?'Активен':'Отключён')+'</td><td>'+(canEdit?'<button type="button" class="ghost-small" '+attr+'>Изменить</button>':'—')+'</td></tr>';
+ }).join('')||'<tr><td colspan="4">Нет сотрудников</td></tr>';
 }
 async function loadBranchDirectory(){
- if(!hasFullAccess())return;
- directoryMessage('Загрузка…');
- try{crmDirectoryState=await crmDirectoryApi();setWorkerDirectory(crmDirectoryState.installers);renderBranchDirectory();directoryMessage('');}
- catch(error){directoryMessage(error.message,true);}
+ if(!hasFullAccess())return;directoryMessage('Загрузка…');
+ try{crmDirectoryState=await crmDirectoryApi();setWorkerDirectory(crmDirectoryState.installers);renderBranchDirectory();directoryMessage('');}catch(error){directoryMessage(error.message,true);}
 }
-function openAccountEditor(id=''){
- const d=crmDirectoryState;if(!d)return;
- const a=d.accounts.find(x=>x.id===id);
- $('accountEditor').hidden=false;$('installerEditor').hidden=true;
- $('accountId').value=a?.id||'';$('accountName').value=a?.name||'';$('accountPassword').value='';
+function openAccountEditor(id='',key=''){
+ const d=crmDirectoryState;if(!d)return;const a=d.accounts.find(x=>x.id===id),w=d.installers.find(x=>x.key===(a?.worker||key));
+ $('accountEditor').hidden=false;$('accountId').value=a?.id||'';$('accountWorker').value=w?.key||'';$('accountName').value=w?.full||a?.name||'';$('accountPassword').value='';
  const own=a?.id===currentUser.id;
  const roles=a?.role==='owner'?[['owner','Владелец обоих филиалов']]:d.canManageAdmins?[['staff','Сотрудник'],['admin','Руководитель филиала']]:own&&a.role==='admin'?[['admin','Руководитель филиала']]:[['staff','Сотрудник']];
- $('accountRole').innerHTML=roles.map(([val,title])=>'<option value="'+val+'">'+title+'</option>').join('');
- $('accountRole').value=a?.role||'staff';$('accountRole').disabled=own||a?.role==='owner';
- $('accountWorker').innerHTML='<option value="">Без привязки</option>'+d.installers.map(w=>'<option value="'+e(w.key)+'">'+e(w.full)+(w.active===false?' (архив)':'')+'</option>').join('');
- $('accountWorker').value=a?.worker||'';$('accountActive').checked=a?.active!==false;$('accountActive').disabled=own||a?.role==='owner';
- $('accountPassword').required=!a;$('accountPassword').placeholder=a?'Оставьте пустым, чтобы не менять':'Не менее 10 символов';
- $('accountName').focus();
+ $('accountRole').innerHTML=roles.map(([val,title])=>'<option value="'+val+'">'+title+'</option>').join('');$('accountRole').value=a?.role||'staff';$('accountRole').disabled=own||a?.role==='owner'||(!a&&!!w);$('accountPassword').oninput=()=>{if(!a&&w){$('accountRole').disabled=!$('accountPassword').value.trim();$('accountActive').disabled=!$('accountPassword').value.trim();}};
+ $('accountInstaller').checked=!!w&&w.active!==false;$('accountActive').checked=a?.active!==false;$('accountActive').disabled=own||a?.role==='owner'||(!a&&!!w);
+ $('accountPassword').required=!a&&!w;$('accountPassword').placeholder=a?'Оставьте пустым, чтобы не менять':w?'Для создания аккаунта — от 10 символов':'Не менее 10 символов';
+ $('directoryDeleteEmployee').hidden=(!a&&!w)||own||a?.role==='owner';$('accountName').focus();
 }
-function openInstallerEditor(key=''){
- const d=crmDirectoryState;if(!d)return;const w=d.installers.find(x=>x.key===key);
- $('accountEditor').hidden=true;$('installerEditor').hidden=false;
- $('installerKey').value=w?.key||'';$('installerFull').value=w?.full||'';$('installerShort').value=w?.key||'';$('installerShort').readOnly=!!w;$('installerActive').checked=w?.active!==false;$('installerFull').focus();
-}
+function applyEmployeeDirectory(data,message){crmDirectoryState=data;setWorkerDirectory(data.installers);renderPayrollSettings();$('accountEditor').hidden=true;renderBranchDirectory();renderAll();directoryMessage(message);}
 function initBranchDirectoryUI(){
- const a=$('directoryAccounts'),w=$('directoryInstallers');if(!a||!w)return;
- a.addEventListener('click',ev=>{const b=ev.target.closest('[data-dir-account]');if(b)openAccountEditor(b.dataset.dirAccount);});
- w.addEventListener('click',ev=>{const b=ev.target.closest('[data-dir-installer]');if(b)openInstallerEditor(b.dataset.dirInstaller);});
- $('directoryAddAccount').onclick=()=>openAccountEditor();$('directoryAddInstaller').onclick=()=>openInstallerEditor();
- $('directoryRefresh').onclick=loadBranchDirectory;
- document.querySelectorAll('[data-dir-close]').forEach(b=>b.onclick=()=>{$('accountEditor').hidden=true;$('installerEditor').hidden=true;});
+ const a=$('directoryAccounts');if(!a)return;
+ a.addEventListener('click',ev=>{const b=ev.target.closest('[data-dir-account],[data-dir-worker]');if(b)openAccountEditor(b.dataset.dirAccount||'',b.dataset.dirWorker||'');});
+ $('directoryAddAccount').onclick=()=>openAccountEditor();$('directoryRefresh').onclick=loadBranchDirectory;
+ document.querySelectorAll('[data-dir-close]').forEach(b=>b.onclick=()=>{$('accountEditor').hidden=true;});
  $('accountEditor').onsubmit=async ev=>{
-  ev.preventDefault();if(!crmDirectoryState)return;const b=$('directoryAccountSave');b.disabled=true;
-  const password=$('accountPassword').value.trim(),id=$('accountId').value;
+  ev.preventDefault();if(!crmDirectoryState)return;const b=$('directoryAccountSave');b.disabled=true;$('directoryDeleteEmployee').disabled=true;
+  const password=$('accountPassword').value.trim(),id=$('accountId').value,key=$('accountWorker').value,name=$('accountName').value,installer=$('accountInstaller').checked;
   try{
-   const data=await crmDirectoryApi({action:'account',revision:crmDirectoryState.revision,id,name:$('accountName').value,role:$('accountRole').value,worker:$('accountWorker').value,active:$('accountActive').checked,password});
+   const payload=!id&&key&&!password?{action:'installer',key,full:name,active:installer}:{action:'account',id,name,role:$('accountRole').value,worker:key,installer,active:$('accountActive').checked,password};
+   const data=await crmDirectoryApi({...payload,revision:crmDirectoryState.revision});
    if(id===currentUser.id){if(password)localStorage.setItem(storage.password,password);location.reload();return;}
-   crmDirectoryState=data;$('accountEditor').hidden=true;renderBranchDirectory();directoryMessage('Аккаунт сохранён.');
-  }catch(error){directoryMessage(error.message,true);}finally{b.disabled=false;}
+   applyEmployeeDirectory(data,'Сотрудник сохранён.');
+  }catch(error){directoryMessage(error.message,true);}finally{b.disabled=false;$('directoryDeleteEmployee').disabled=false;}
  };
- $('installerEditor').onsubmit=async ev=>{
-  ev.preventDefault();if(!crmDirectoryState)return;const b=$('directoryInstallerSave');b.disabled=true;
-  try{
-   crmDirectoryState=await crmDirectoryApi({action:'installer',revision:crmDirectoryState.revision,key:$('installerKey').value,full:$('installerFull').value,short:$('installerShort').value,active:$('installerActive').checked});
-   setWorkerDirectory(crmDirectoryState.installers);renderPayrollSettings();$('installerEditor').hidden=true;renderBranchDirectory();directoryMessage('Монтажник сохранён. Ставки можно настроить в отчёте по зарплате.');renderAll();
-  }catch(error){directoryMessage(error.message,true);}finally{b.disabled=false;}
+ $('directoryDeleteEmployee').onclick=async()=>{
+  if(!confirm('Удалить сотрудника? Доступ будет закрыт, история монтажей и выплат сохранится.'))return;
+  const b=$('directoryDeleteEmployee');b.disabled=true;$('directoryAccountSave').disabled=true;
+  try{const data=await crmDirectoryApi({action:'deleteEmployee',revision:crmDirectoryState.revision,id:$('accountId').value,key:$('accountWorker').value});applyEmployeeDirectory(data,'Сотрудник удалён.');}catch(error){directoryMessage(error.message,true);}finally{b.disabled=false;$('directoryAccountSave').disabled=false;}
  };
 }

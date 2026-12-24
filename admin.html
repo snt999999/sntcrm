@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="СОЛНЦАНЕТ" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="assets/admin.css?v=20261224-v1" />
+  <link rel="stylesheet" href="assets/admin.css?v=20261224-v2" />
 
 
 </head>
@@ -432,34 +432,22 @@
         <section class="card branch-directory">
           <div class="section-head directory-header"><div><h2>Сотрудники и доступ</h2><p class="muted-text">Филиал: <b id="directoryCity"></b>. Изменения действуют на всех устройствах.</p></div><button id="directoryRefresh" type="button" class="ghost-small">Обновить</button></div>
           <div id="directoryMessage" class="directory-message" role="status" aria-live="polite"></div>
-          <div class="section-head"><h3>Аккаунты</h3><button id="directoryAddAccount" type="button" class="primary">+ Аккаунт</button></div>
-          <div class="directory-table"><table><thead><tr><th>Аккаунт</th><th>Роль</th><th>Доступ</th><th></th></tr></thead><tbody id="directoryAccounts"></tbody></table></div>
+          <div class="section-head"><h3>Сотрудники</h3><button id="directoryAddAccount" type="button" class="primary">+ Сотрудник</button></div>
+          <div class="directory-table"><table><thead><tr><th>Имя</th><th>Роль</th><th>Доступ</th><th></th></tr></thead><tbody id="directoryAccounts"></tbody></table></div>
           <form id="accountEditor" class="directory-editor" hidden>
-            <input id="accountId" type="hidden">
-            <h3>Настройки аккаунта</h3>
+            <input id="accountId" type="hidden"><input id="accountWorker" type="hidden">
+            <h3>Карточка сотрудника</h3>
             <div class="directory-form-grid">
               <label>Имя<input id="accountName" required maxlength="100" autocomplete="off"></label>
-              <label>Роль<select id="accountRole"></select></label>
-              <label>Связанный монтажник<select id="accountWorker"></select></label>
-              <label>Новый пароль<input id="accountPassword" type="password" minlength="10" maxlength="128" autocomplete="new-password"></label>
+              <label>Роль доступа<select id="accountRole"></select></label>
+              <label class="directory-check"><input id="accountInstaller" type="checkbox"> Монтажник</label>
+              <label>Пароль<input id="accountPassword" type="password" minlength="10" maxlength="128" autocomplete="new-password"></label>
               <label class="directory-check"><input id="accountActive" type="checkbox" checked> Аккаунт активен</label>
             </div>
-            <p class="muted-text">Сотрудник видит рабочие разделы и свои выплаты. Руководитель управляет филиалом; только владелец назначает руководителей и переключает города.</p>
-            <div class="directory-actions"><button id="directoryAccountSave" type="submit">Сохранить аккаунт</button><button type="button" class="ghost" data-dir-close>Отмена</button></div>
+            <p class="muted-text">Монтажники доступны в заявках и отчётах по зарплате. Удаление сохраняет историю работ и выплат.</p>
+            <div class="directory-actions"><button id="directoryAccountSave" type="submit">Сохранить</button><button id="directoryDeleteEmployee" type="button" class="ghost">Удалить сотрудника</button><button type="button" class="ghost" data-dir-close>Отмена</button></div>
           </form>
-          <div class="section-head directory-installers-head"><h3>Монтажники</h3><button id="directoryAddInstaller" type="button" class="primary">+ Монтажник</button></div>
-          <div class="directory-table"><table><thead><tr><th>Монтажник</th><th>Статус</th><th></th></tr></thead><tbody id="directoryInstallers"></tbody></table></div>
-          <p class="muted-text">Архивирование скрывает монтажника из новых назначений, но сохраняет его выполненные работы, ставки и выплаты. Имя можно изменить без потери истории.</p>
-          <form id="installerEditor" class="directory-editor" hidden>
-            <input id="installerKey" type="hidden">
-            <h3>Настройки монтажника</h3>
-            <div class="directory-form-grid">
-              <label>Фамилия и имя<input id="installerFull" required maxlength="100" autocomplete="off"></label>
-              <label>Короткое имя (необязательно)<input id="installerShort" maxlength="100" autocomplete="off"></label>
-              <label class="directory-check"><input id="installerActive" type="checkbox" checked> Активен</label>
-            </div>
-            <div class="directory-actions"><button id="directoryInstallerSave" type="submit">Сохранить монтажника</button><button type="button" class="ghost" data-dir-close>Отмена</button></div>
-          </form>
+          <div id="installerEditor" hidden></div>
         </section>
 
         <section class="settings-grid">
@@ -677,9 +665,9 @@
   </dialog>
 
   <script src="assets/ekb-streets.js?v=20260902-client-suggest-fix-v1"></script>
-  <script src="assets/file-viewer.js?v=20261224-v1"></script>
-  <script src="assets/admin.js?v=20261224-v1"></script>
-  <script src="assets/pwa.js?v=20261224-v1"></script>
-  <script src="assets/calendar-push.js?v=20261224-v1"></script>
+  <script src="assets/file-viewer.js?v=20261224-v2"></script>
+  <script src="assets/admin.js?v=20261224-v2"></script>
+  <script src="assets/pwa.js?v=20261224-v2"></script>
+  <script src="assets/calendar-push.js?v=20261224-v2"></script>
 </body>
 </html>
