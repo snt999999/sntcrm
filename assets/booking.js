@@ -1,6 +1,13 @@
 'use strict';
 (() => {
  const $=id=>document.getElementById(id);
+ const branch=new URLSearchParams(location.search).get('branch')==='tyumen'?'tyumen':'ekb';
+ const city=branch==='tyumen'?'Тюмень':'Екатеринбург';
+ const branchUrl=url=>branch==='tyumen'?url+(url.includes('?')?'&':'?')+'branch=tyumen':url;
+ if(branch==='tyumen'){document.body.dataset.branch='tyumen';document.querySelector('[data-direction="Авто"]')?.remove();const addr=$('bookingAddress');if(addr)addr.placeholder='Тюмень, улица, дом';}
+ const cityLabel=$('bookingBranchName');if(cityLabel)cityLabel.textContent=city;
+ document.querySelector('.booking-eyebrow').textContent='СОЛНЦАНЕТ · '+city.toUpperCase();
+ if(branch==='tyumen'){document.querySelector('meta[name=description]').content='Онлайн-запись на архитектурное тонирование СОЛНЦАНЕТ в Тюмени. Заявка на бесплатный замер.';document.querySelectorAll('.booking-success-links a[href^="/zapis.html"]').forEach(a=>a.href=branchUrl(a.getAttribute('href')));}
  const state={step:1,direction:'',kind:'',serviceId:'',date:'',time:'',month:'',services:[],turnstileToken:'',turnstileId:null,started:Date.now(),requestKey:crypto.randomUUID(),submitted:null,files:[],busy:false,uploading:false,abortRequested:false,activeXhr:null,activeSession:null,uploaded:new Set(),slots:[],ready:false,uploadAvailable:false,maxFileSizeBytes:10*1024*1024,siteKey:null};
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const ekbDay=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Yekaterinburg',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -10,7 +17,7 @@
  const nextMonth=(s,delta)=>{const d=dateUTC(s);d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+delta);return d.toISOString().slice(0,10)};
  const money=(v,s)=>v===null||v===undefined?'Цена уточняется':Number(v)===0?'Бесплатно':'от '+Number(v).toLocaleString('ru-RU')+' ₽'+(s?.direction==='Архитектура'&&s?.kind==='Монтаж'?'/м²':s?.name==='Бронирование порогов'?'/шт.':'');
  const alert=(message,good=false)=>{const e=$('bookingAlert');e.textContent=message;e.classList.toggle('good',good);e.hidden=!message;};
- const api=async (url,init={})=>{const r=await fetch(url,{cache:'no-store',...init});const raw=await r.text();let d;try{d=JSON.parse(raw)}catch{throw new Error('Не удалось получить ответ. Повторите попытку позже.');}if(!r.ok||!d.ok){const message=String(d.error||'');const internal=/supabase|postgres|cloudflare|\br2\b|booking_|stack|rpc|column|schema|relation|function|database|SQL|миграц|секрет|ключ доступа|syntax error/i.test(message);throw new Error(r.status>=500||internal?'Не удалось выполнить запрос. Повторите попытку позже.':message||'Ошибка соединения');}return d;};
+ const api=async (url,init={})=>{const r=await fetch(branchUrl(url),{cache:'no-store',...init});const raw=await r.text();let d;try{d=JSON.parse(raw)}catch{throw new Error('Не удалось получить ответ. Повторите попытку позже.');}if(!r.ok||!d.ok){const message=String(d.error||'');const internal=/supabase|postgres|cloudflare|\br2\b|booking_|stack|rpc|column|schema|relation|function|database|SQL|миграц|секрет|ключ доступа|syntax error/i.test(message);throw new Error(r.status>=500||internal?'Не удалось выполнить запрос. Повторите попытку позже.':message||'Ошибка соединения');}return d;};
  const service=()=>state.services.find(s=>s.id===state.serviceId);
  function step(n){state.step=n;alert('');const measure=state.kind==='Замер'&&state.direction==='Архитектура';$('bookingProgress').classList.toggle('is-measure',measure);const contactProgress=$('bookingProgress').querySelector('span:nth-child(3)');if(contactProgress)contactProgress.innerHTML=(measure?'2':'3')+' <b>Контакты</b>';document.querySelectorAll('.booking-step').forEach(x=>x.hidden=Number(x.dataset.step)!==n);document.querySelectorAll('#bookingProgress span').forEach((x,i)=>{x.classList.toggle('current',i+1===n);x.classList.toggle('done',i+1<n)});$('bookingBack').hidden=n===1;$('bookingNext').hidden=n===3;$('bookingNavigation').hidden=n===3;validate();if(n===2)renderCalendar();if(n===3){summary();renderTurnstile();}window.scrollTo({top:0,behavior:'smooth'});}
  function validate(){const allowed=state.step===1?Boolean(state.serviceId):state.step===2?Boolean(state.date&&state.time):true;$('bookingNext').disabled=!allowed;}
@@ -63,7 +70,7 @@
    const s=service();
    $('bookingSummary').innerHTML=measure
      ?'<b>Бесплатный замер</b><div>Оставьте имя и телефон. Сотрудник позвонит и согласует удобную дату.</div>'
-     :`<b>${esc(state.kind)} · ${esc(s?.name||'')}</b><div>${esc(state.date.split('-').reverse().join('.'))} в ${esc(state.time)} · Екатеринбург</div><div>${esc(money(s?.price_from,s))}</div>`;
+     :`<b>${esc(state.kind)} · ${esc(s?.name||'')}</b><div>${esc(state.date.split('-').reverse().join('.'))} в ${esc(state.time)} · ${city}</div><div>${esc(money(s?.price_from,s))}</div>`;
    $('bookingAddressBox').hidden=measure||state.direction!=='Архитектура';
    $('bookingCarBox').hidden=state.direction!=='Авто';
  }
@@ -89,13 +96,13 @@
        else{alert('Заявка отправлена, но не все файлы прикрепились. Повторите загрузку или нажмите «Завершить без файлов».');}
      }else{showSuccess();}}catch(error){alert(error.message);if(window.turnstile&&state.turnstileId!==null)window.turnstile.reset(state.turnstileId);state.turnstileToken='';}finally{state.busy=false;button.disabled=false;button.textContent=state.submitted?'Завершить без файлов':'Отправить заявку';}
  }
- const bookingSessionKey='solncanet_public_booking_drive_v2';
+ const bookingSessionKey='solncanet_public_booking_drive_v2'+(branch==='tyumen'?':tyumen':'');
  function savedUploadKey(file){return `solncanet_upload_${state.submitted.bookingId}_${encodeURIComponent(file.name)}_${file.size}_${file.lastModified}`;}
  function saveSession(){try{sessionStorage.setItem(bookingSessionKey,JSON.stringify({response:state.submitted,savedAt:Date.now()}));}catch{}}
  function showSuccess(){
    saveSession();$('bookingApp').hidden=true;$('bookingSuccess').hidden=false;
    $('bookingReference').textContent=state.submitted.reference||'';const measure=Boolean(state.submitted.measureLead);$('bookingSuccessMessage').textContent=measure?'Мы свяжемся с вами для согласования бесплатного замера.':'Мы свяжемся с вами для подтверждения записи.';$('bookingManageLinkBox').hidden=measure;
-   $('bookingManageLink').value=location.origin+'/zapis.html?manage='+encodeURIComponent(state.submitted.manageToken);
+   $('bookingManageLink').value=location.origin+branchUrl('/zapis.html?manage='+encodeURIComponent(state.submitted.manageToken));
    window.scrollTo({top:0,behavior:'smooth'});
  }
  function renderUploadList(){
@@ -115,7 +122,7 @@
  // transfer and becomes 100% only after Drive AND Supabase acknowledge success.
  function singleFileXHR(file,token,onProgress){return new Promise((resolve,reject)=>{
    const xhr=new XMLHttpRequest();state.activeXhr=xhr;
-   xhr.open('POST','/booking-upload');xhr.setRequestHeader('Authorization','Bearer '+token);
+   xhr.open('POST',branchUrl('/booking-upload'));xhr.setRequestHeader('Authorization','Bearer '+token);
    xhr.upload.onprogress=e=>{if(e.lengthComputable)onProgress(Math.min(95,Math.round(e.loaded*95/e.total)))};
    xhr.upload.onload=()=>onProgress(96,'Сохраняем файл…');
    xhr.onload=()=>{state.activeXhr=null;let data;try{data=JSON.parse(xhr.responseText)}catch{reject(new Error('Сервер загрузки вернул некорректный ответ'));return;}
@@ -161,7 +168,7 @@
    return !state.abortRequested && state.files.every(f=>state.uploaded.has(savedUploadKey(f)));
  }
  async function manageInit(raw){$('bookingApp').hidden=true;$('bookingManagePane').hidden=false;
-   try{const d=await api('/booking-manage?token='+encodeURIComponent(raw));const b=d.booking;const statuses={pending:'Ожидает подтверждения',confirmed:'Подтверждена',change_requested:'Запрошен перенос',cancel_requested:'Запрошена отмена',cancelled:'Отменена',rejected:'Отклонена',expired:'Срок брони истёк',completed:'Выполнена'};const date=b.startAt?new Intl.DateTimeFormat('ru-RU',{timeZone:'Asia/Yekaterinburg',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(b.startAt)):'дата и время уточняются';$('bookingManageInfo').textContent=`Заявка № ${b.reference} · ${b.kind}: ${b.service} · ${date} (Екатеринбург). Статус: ${statuses[b.status]||'Уточняется'}`;
+   try{const d=await api('/booking-manage?token='+encodeURIComponent(raw));const b=d.booking;const statuses={pending:'Ожидает подтверждения',confirmed:'Подтверждена',change_requested:'Запрошен перенос',cancel_requested:'Запрошена отмена',cancelled:'Отменена',rejected:'Отклонена',expired:'Срок брони истёк',completed:'Выполнена'};const date=b.startAt?new Intl.DateTimeFormat('ru-RU',{timeZone:'Asia/Yekaterinburg',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(b.startAt)):'дата и время уточняются';$('bookingManageInfo').textContent=`Заявка № ${b.reference} · ${b.kind}: ${b.service} · ${date} (${city}). Статус: ${statuses[b.status]||'Уточняется'}`;
      $('bookingManageForm').hidden=!['confirmed','change_requested','cancel_requested'].includes(b.status);}
    catch(e){$('bookingManageInfo').textContent=e.message;}
    let action='';document.querySelectorAll('[data-manage]').forEach(b=>b.onclick=()=>{action=b.dataset.manage;document.querySelectorAll('[data-manage]').forEach(x=>x.classList.toggle('selected',x===b));$('bookingManageChange').hidden=action!=='change';});
@@ -179,7 +186,7 @@
      $('bookingAttachments').closest('.booking-field').hidden=true;
    }
    $('bookingWizard').hidden=false;step(1);
-   document.querySelectorAll('[data-direction]').forEach(x=>x.onclick=()=>selectDirection(x.dataset.direction));
+   document.querySelectorAll('[data-direction]').forEach(x=>x.onclick=()=>selectDirection(x.dataset.direction));if(branch==='tyumen')selectDirection('Архитектура');
    document.querySelectorAll('[data-kind]').forEach(x=>x.onclick=()=>selectKind(x.dataset.kind));
    $('bookingService').onchange=e=>pickService(e.target.value);
    $('bookingPrevMonth').onclick=()=>{state.month=nextMonth(state.month,-1);renderCalendar()};

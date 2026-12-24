@@ -920,3 +920,57 @@ html.crm-visual-viewport-reduced dialog[open]{top:calc(var(--crm-visual-top,0px)
 .fv-zip-list{padding:12px 16px 12px 30px;margin:0;background:#fff;border-radius:8px;max-height:55dvh;overflow:auto}
 .fv-zip-list li{padding:5px 0;overflow-wrap:anywhere}
 @media(max-width:620px){.file-preview-content.fv-mode{padding:6px;max-height:62dvh}.fv-tools button{min-width:34px}.fv-sheet-scroll,.fv-pdf-scroll{max-height:48dvh}.fv-table td,.fv-table th{min-width:60px;padding:5px 7px}.fv-document,.fv-slide{padding:12px}}
+
+/* Independent branch workspace and shared employee directory */
+.branch-control{display:flex;align-items:center;gap:12px;padding:12px 16px;margin:0 0 12px;border:1px solid #dbe4f0;border-radius:14px;background:#fff;box-shadow:0 4px 12px rgba(15,23,42,.04);min-width:0}
+.branch-control label{font-weight:750;color:#64748b;font-size:13px;white-space:nowrap;margin:0}
+.branch-control select{min-width:180px;max-width:100%;width:auto;min-height:44px;background:#f8fafc;color:#0f172a;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit;font-weight:700;font-size:15px;padding:7px 12px}
+.branch-control b{color:#0f172a;font-size:16px}
+.branch-control [hidden],.branch-directory [hidden]{display:none!important}
+.branch-directory{padding:20px!important;margin-bottom:16px;min-width:0}
+.branch-directory h2,.branch-directory h3{margin:0;color:#111827}
+.directory-header{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.directory-header p{margin:5px 0 0}
+.directory-table{overflow-x:auto;border:1px solid #e2e8f0;border-radius:12px;margin:10px 0 14px}
+.directory-table table{width:100%;min-width:430px;border-collapse:collapse}
+.directory-table th,.directory-table td{padding:11px 12px;vertical-align:middle;text-align:left;border-bottom:1px solid #e2e8f0}
+.directory-table th{background:#f8fafc;color:#475569;font-size:12px;font-weight:750;white-space:nowrap}
+.directory-table td small{display:block;color:#64748b;font-size:12px;line-height:1.4;margin-top:3px}
+.directory-table td:last-child,.directory-table th:last-child{text-align:right}
+.directory-table tr:last-child td{border-bottom:0}
+.directory-state{display:inline-block;padding:4px 8px;border-radius:999px;font-weight:700;font-size:12px;background:#f1f5f9;color:#64748b;white-space:nowrap}
+.directory-state.enabled{color:#166534;background:#dcfce7}
+.directory-state.disabled{color:#991b1b;background:#fee2e2}
+.directory-message:not(:empty){padding:10px 12px;border:1px solid #bbf7d0;background:#f0fdf4;color:#166534;border-radius:10px;margin:10px 0}
+.directory-message.is-error:not(:empty){border-color:#fecaca;background:#fef2f2;color:#991b1b}
+.directory-editor{border:1px solid #cbd5e1;border-radius:12px;padding:16px;background:#f8fafc;margin:12px 0}
+.directory-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.directory-form-grid label{display:flex;flex-direction:column;gap:5px;font-weight:650;font-size:13px;min-width:0}
+.directory-form-grid input,.directory-form-grid select{min-width:0;width:100%;min-height:42px}
+.directory-form-grid .directory-check{display:flex;flex-direction:row;align-items:center;gap:8px;align-self:end}
+.directory-check input{width:18px;height:18px;min-height:0}
+.directory-actions{display:flex;flex-wrap:wrap;gap:8px}
+.directory-installers-head{margin-top:22px}
+.directory-choices{display:flex;flex-wrap:wrap;gap:9px 16px;padding:4px 0;min-width:0}
+.directory-choices label{display:inline-flex!important;align-items:center;gap:7px;margin:0!important}
+.archived-installer{color:#64748b}
+body[data-branch="tyumen"] .workspace-segment,
+body[data-branch="tyumen"] [data-report="autoPayroll"],
+body[data-branch="tyumen"] [data-workspace-mode="auto"],
+body[data-branch="tyumen"] [data-workspace-mode="all"],
+body[data-branch="tyumen"] .auto-only-fields{display:none!important}
+body[data-branch="tyumen"] label:has(> #editDirection),
+body[data-branch="tyumen"] label:has(> #quickDirection){display:none!important}
+body[data-google-calendar="disabled"] .google-calendar-box,
+body[data-google-calendar="disabled"] .quick-google-sync,
+body[data-google-calendar="disabled"] [data-section="calendarImport"]{display:none!important}
+@media(max-width:620px){
+ .branch-control{padding:10px 12px;gap:8px;margin-bottom:10px}
+ .branch-control select{min-width:0;flex:1;font-size:16px}
+ .branch-directory{padding:12px!important}
+ .directory-form-grid{grid-template-columns:minmax(0,1fr)}
+ .directory-form-grid input,.directory-form-grid select{font-size:16px}
+ .directory-table table{min-width:385px}
+ .directory-table td,.directory-table th{padding:9px 8px}
+ .directory-actions button{min-height:44px}
+}

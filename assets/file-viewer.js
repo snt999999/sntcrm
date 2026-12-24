@@ -277,11 +277,28 @@ function rtfText(s){
  }
  return out;
 }
+// Keep PDF.js CMaps intact in one bundled resource so a GitHub web upload
+// can deploy the entire CRM without exceeding its 100-file selection limit.
+let pdfCMapBundlePromise;
+class SolncanetPdfBinaryFactory {
+ constructor({cMapUrl,standardFontDataUrl,wasmUrl}){Object.assign(this,{cMapUrl,standardFontDataUrl,wasmUrl});}
+ async fetch({kind,filename}){
+  if(kind==='cMapUrl'){
+   if(!pdfCMapBundlePromise)pdfCMapBundlePromise=fetch(this.cMapUrl+'../cmaps.bundle.json').then(r=>{if(!r.ok)throw Error('CMap bundle');return r.json();}).catch(e=>{pdfCMapBundlePromise=null;throw e;});
+   const maps=await pdfCMapBundlePromise,encoded=Object.hasOwn(maps,filename)?maps[filename]:null;
+   if(!encoded)throw Error('Не найдена таблица символов PDF: '+filename);
+   return Uint8Array.from(atob(encoded),ch=>ch.charCodeAt(0));
+  }
+  if(kind!=='standardFontDataUrl'&&kind!=='wasmUrl')throw Error('Неизвестный ресурс PDF');
+  const response=await fetch(this[kind]+filename);if(!response.ok)throw Error('Не удалось загрузить ресурс PDF');
+  return new Uint8Array(await response.arrayBuffer());
+ }
+}
 async function pdf(blob,host,ctx){
  const lib=await import('/assets/file-viewer/pdf/pdf.min.mjs');if(!ctx.active())return;
  lib.GlobalWorkerOptions.workerSrc='/assets/file-viewer/pdf/pdf.worker.min.mjs';
  const root='/assets/file-viewer/pdf/';
- const task=lib.getDocument({data:new Uint8Array(await blob.arrayBuffer()),cMapUrl:root+'cmaps/',cMapPacked:true,standardFontDataUrl:root+'standard_fonts/',wasmUrl:root+'wasm/',iccUrl:root+'iccs/',isEvalSupported:false,enableXfa:false,maxImageSize:16_000_000,disableAutoFetch:true});
+ const task=lib.getDocument({data:new Uint8Array(await blob.arrayBuffer()),cMapUrl:root+'cmaps/',cMapPacked:true,BinaryDataFactory:SolncanetPdfBinaryFactory,useWorkerFetch:false,standardFontDataUrl:root+'standard_fonts/',wasmUrl:root+'wasm/',iccUrl:root+'iccs/',isEvalSupported:false,enableXfa:false,maxImageSize:16_000_000,disableAutoFetch:true});
  ctx.cleanup(()=>{task.destroy().catch(()=>{});});
  const doc=await task.promise;if(!ctx.active())return;
  const tools=node('div',null,'fv-tools'),prev=node('button','‹'),next=node('button','›'),zoomOut=node('button','−'),zoomIn=node('button','+'),label=node('span',''),canvas=node('canvas',null,'fv-pdf-canvas'),wrap=node('div',null,'fv-pdf-scroll');

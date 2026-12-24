@@ -8,7 +8,7 @@
  function msg(s){status.textContent=s;}
  function decode(x){return Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-x.length%4)%4)),c=>c.charCodeAt(0));}
  async function api(action,subscription,password=pass()){
-  const r=await fetch('/crm-push?action='+action,{method:subscription?'POST':'GET',headers:{'x-admin-password':password,'content-type':'application/json'},cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(20000):undefined,body:subscription?JSON.stringify(subscription):undefined});
+  const r=await crmFetch('/crm-push?action='+action,{method:subscription?'POST':'GET',headers:{'x-admin-password':password,'content-type':'application/json'},cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(20000):undefined,body:subscription?JSON.stringify(subscription):undefined});
   const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||'Ошибка сервера уведомлений');return d;
  }
  async function registration(){
@@ -65,6 +65,7 @@
  if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',event=>{
   if(event.data?.type!=='crm-calendar-push'||!pass())return;
   if(document.querySelector('dialog[open]'))return;
+  if(event.data.branch&&event.data.branch!==crmActiveBranch){if(currentUser?.role==='owner')switchCrmBranch(event.data.branch,event.data.id);return;}
   if(typeof setSection==='function')setSection('calendar');
   if(typeof load==='function')load({silent:true}).then(()=>{if(event.data.id&&typeof openRequest==='function')openRequest(event.data.id);});
  });

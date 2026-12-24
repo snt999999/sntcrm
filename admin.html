@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="СОЛНЦАНЕТ" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="assets/admin.css?v=20261222-v5" />
+  <link rel="stylesheet" href="assets/admin.css?v=20261224-v1" />
 
 
 </head>
@@ -44,15 +44,16 @@
     <section id="loginPanel" class="login">
       <img src="assets/logo-solncanet.png" alt="СОЛНЦАНЕТ" />
       <h1>Вход в админ-панель</h1>
-      <p>Введите пароль своего аккаунта.</p>
+      <p>Введите пароль своего аккаунта. Филиал определяется автоматически.</p>
       <form id="loginForm">
-        <input id="passwordInput" type="password" placeholder="Пароль администратора" required />
+        <input id="passwordInput" type="password" placeholder="Пароль аккаунта" required />
         <button type="submit">Войти</button>
       </form>
       <p id="loginMessage" class="login-error"></p>
     </section>
 
     <section id="appPanel" style="display:none">
+      <div class="branch-control"><label for="branchSelect">Филиал</label><select id="branchSelect" aria-label="Выбрать филиал" hidden></select><b id="branchName" hidden></b></div>
       <section class="admin-topbar" id="adminTopbar">
         <div class="topbar-left">
           <button id="topQuickAddBtn" class="primary" type="button">+ Быстрая запись</button>
@@ -63,6 +64,7 @@
           <div id="globalSearchResults" class="global-search-results" hidden></div>
         </div>
         <div class="topbar-right">
+          
           <span id="userBadge" class="user-badge">Сотрудник · Архитектура</span>
           <button id="topReportsBtn" type="button">Отчёты</button>
           <a href="zapis.html" target="_blank" rel="noopener">Запись</a>
@@ -103,7 +105,7 @@
             <span class="online-booking-summary-hint">Открыть</span>
           </summary>
           <div class="online-booking-content">
-            <div class="online-booking-head"><p>Новые заявки и решения Сергея или Романа.</p><button id="onlineBookingRefresh" type="button">Обновить</button></div>
+            <div class="online-booking-head"><p>Новые онлайн-заявки и решения руководителя филиала.</p><button id="onlineBookingRefresh" type="button">Обновить</button></div>
             <div id="onlineBookingMessage" class="online-booking-msg" role="status"></div>
             <div id="onlineBookingItems" class="online-booking-items"><p class="muted-text">Загрузка онлайн-заявок…</p></div>
             <details class="online-booking-settings"><summary>Услуги для сайта — цены и продолжительность</summary><p class="muted-text">Список будем настраивать по согласованным названиям, ценам и длительности.</p><button id="onlineBookingServicesRefresh" type="button">Загрузить список услуг</button><div id="onlineBookingServices" class="online-booking-services"></div></details>
@@ -134,14 +136,7 @@
             <button type="button" class="workspace-pill workspace-pill-architecture" data-workspace-mode="architecture">Архитектура</button>
             <button type="button" class="workspace-pill workspace-pill-auto" data-workspace-mode="auto">Авто</button>
           </div>
-          <select id="installerFilter">
-            <option value="">Все монтажники</option>
-            <option value="Никита П">Пахнев Никита</option>
-            <option value="Андрей Ш">Шолохов Андрей</option>
-            <option value="Никита К">Кислов Никита</option>
-            <option value="Дмитрий П">Петухов Дмитрий</option>
-            <option value="Роман З">Зинченко Роман</option>
-          </select>
+          <select id="installerFilter"><option value="">Все монтажники</option></select>
           <input id="dateFrom" type="date" />
           <input id="dateTo" type="date" />
           <button id="clearFiltersBtn" type="button">Сбросить</button>
@@ -282,7 +277,7 @@
           <input id="objectsDateTo" type="date" title="По дату" />
           <select id="objectsServiceFilter"><option value="">Все услуги</option><option>Тонировка стекол автомобиля</option><option>Атермальная тонировка автомобиля</option><option>Тонировка балконов и окон</option><option>Бронирование стекол и витрин</option><option>Бронирование фар</option><option>Защита авто полиуретановой пленкой</option><option>Тонирование витрин</option><option>Декоративное тонирование офисных перегородок</option><option>Замер / консультация</option></select>
           <select id="objectsStatusFilter"><option value="">Все статусы</option><option>Новая заявка</option><option>Связались</option><option>Замер</option><option>Согласовано</option><option>В работе</option><option>Выполнено</option><option>Оплачено</option><option>Отказ</option><option>Отменена</option></select>
-          <select id="objectsInstallerFilter"><option value="">Все монтажники</option><option value="Никита П">Пахнев Никита</option><option value="Андрей Ш">Шолохов Андрей</option><option value="Никита К">Кислов Никита</option><option value="Дмитрий П">Петухов Дмитрий</option><option value="Роман З">Зинченко Роман</option></select>
+          <select id="objectsInstallerFilter"><option value="">Все монтажники</option></select>
           <input id="objectsM2Min" type="number" step="0.01" placeholder="м² от" />
           <input id="objectsM2Max" type="number" step="0.01" placeholder="м² до" />
           <button id="objectsClearFiltersBtn" type="button">Сбросить</button>
@@ -433,6 +428,40 @@
       <section id="settingsSection" class="workspace-section" style="display:none">
         <header class="admin-head"><div><h1>Настройки</h1></div></header>
         <section class="card app-version-card"><b>Версия приложения: <span data-app-version></span></b><button type="button" data-check-update>Проверить обновления</button><span data-update-status role="status"></span></section>
+        
+        <section class="card branch-directory">
+          <div class="section-head directory-header"><div><h2>Сотрудники и доступ</h2><p class="muted-text">Филиал: <b id="directoryCity"></b>. Изменения действуют на всех устройствах.</p></div><button id="directoryRefresh" type="button" class="ghost-small">Обновить</button></div>
+          <div id="directoryMessage" class="directory-message" role="status" aria-live="polite"></div>
+          <div class="section-head"><h3>Аккаунты</h3><button id="directoryAddAccount" type="button" class="primary">+ Аккаунт</button></div>
+          <div class="directory-table"><table><thead><tr><th>Аккаунт</th><th>Роль</th><th>Доступ</th><th></th></tr></thead><tbody id="directoryAccounts"></tbody></table></div>
+          <form id="accountEditor" class="directory-editor" hidden>
+            <input id="accountId" type="hidden">
+            <h3>Настройки аккаунта</h3>
+            <div class="directory-form-grid">
+              <label>Имя<input id="accountName" required maxlength="100" autocomplete="off"></label>
+              <label>Роль<select id="accountRole"></select></label>
+              <label>Связанный монтажник<select id="accountWorker"></select></label>
+              <label>Новый пароль<input id="accountPassword" type="password" minlength="10" maxlength="128" autocomplete="new-password"></label>
+              <label class="directory-check"><input id="accountActive" type="checkbox" checked> Аккаунт активен</label>
+            </div>
+            <p class="muted-text">Сотрудник видит рабочие разделы и свои выплаты. Руководитель управляет филиалом; только владелец назначает руководителей и переключает города.</p>
+            <div class="directory-actions"><button id="directoryAccountSave" type="submit">Сохранить аккаунт</button><button type="button" class="ghost" data-dir-close>Отмена</button></div>
+          </form>
+          <div class="section-head directory-installers-head"><h3>Монтажники</h3><button id="directoryAddInstaller" type="button" class="primary">+ Монтажник</button></div>
+          <div class="directory-table"><table><thead><tr><th>Монтажник</th><th>Статус</th><th></th></tr></thead><tbody id="directoryInstallers"></tbody></table></div>
+          <p class="muted-text">Архивирование скрывает монтажника из новых назначений, но сохраняет его выполненные работы, ставки и выплаты. Имя можно изменить без потери истории.</p>
+          <form id="installerEditor" class="directory-editor" hidden>
+            <input id="installerKey" type="hidden">
+            <h3>Настройки монтажника</h3>
+            <div class="directory-form-grid">
+              <label>Фамилия и имя<input id="installerFull" required maxlength="100" autocomplete="off"></label>
+              <label>Короткое имя (необязательно)<input id="installerShort" maxlength="100" autocomplete="off"></label>
+              <label class="directory-check"><input id="installerActive" type="checkbox" checked> Активен</label>
+            </div>
+            <div class="directory-actions"><button id="directoryInstallerSave" type="submit">Сохранить монтажника</button><button type="button" class="ghost" data-dir-close>Отмена</button></div>
+          </form>
+        </section>
+
         <section class="settings-grid">
           <a href="/test" target="_blank">Проверить сайт</a>
           <a href="/nocodb-test" target="_blank">Проверить Supabase</a>
@@ -494,7 +523,7 @@
         <label class="wide">Адрес<input id="editAddress" /></label>
         <label class="wide">Комментарий администратора<textarea id="editAdminComment"></textarea></label>
       </div>
-      <fieldset><legend>Монтажники</legend><label><input type="checkbox" name="installer" value="Никита П" /> Пахнев Никита</label><label><input type="checkbox" name="installer" value="Андрей Ш" /> Шолохов Андрей</label><label><input type="checkbox" name="installer" value="Никита К" /> Кислов Никита</label><label><input type="checkbox" name="installer" value="Дмитрий П" /> Петухов Дмитрий</label><label><input type="checkbox" name="installer" value="Роман З" /> Зинченко Роман</label><label><input type="checkbox" name="installer" value="Сергей Н" /> Никулин Сергей</label></fieldset>
+      <fieldset><legend>Монтажники</legend><div id="installerChoices" class="directory-choices"></div></fieldset>
       <section id="requestPayrollBonus" class="request-payroll-bonus">
         <div class="section-head compact-section-head"><h3>Надбавка к зарплате за заказ</h3></div>
         <div id="editOrderBonusRows" class="order-bonus-rows" aria-label="Надбавки монтажникам"></div>
@@ -617,7 +646,7 @@
         <label>Статус<select id="reportStatus"><option value="">Все статусы</option><option>Новая заявка</option><option>Связались</option><option>Замер</option><option>Согласовано</option><option>В работе</option><option>Выполнено</option><option>Оплачено</option><option>Отказ</option><option>Отменена</option></select></label>
         <label>Формат<select id="reportFormat"><option value="xls">Excel: монтажи + сводка + сотрудники</option><option value="csv">CSV</option></select></label>
       </div>
-      <fieldset id="reportInstallersFieldset"><legend>Монтажники</legend><label><input type="checkbox" id="reportAllInstallers" checked /> Все монтажники</label><label><input type="checkbox" name="reportInstaller" value="Никита П" /> Пахнев Никита</label><label><input type="checkbox" name="reportInstaller" value="Андрей Ш" /> Шолохов Андрей</label><label><input type="checkbox" name="reportInstaller" value="Никита К" /> Кислов Никита</label><label><input type="checkbox" name="reportInstaller" value="Дмитрий П" /> Петухов Дмитрий</label><label><input type="checkbox" name="reportInstaller" value="Роман З" /> Зинченко Роман</label><label><input type="checkbox" name="reportInstaller" value="Сергей Н" /> Никулин Сергей</label></fieldset>
+      <fieldset id="reportInstallersFieldset"><legend>Монтажники</legend><label><input type="checkbox" id="reportAllInstallers" checked /> Все монтажники</label><div id="reportInstallerChoices" class="directory-choices"></div></fieldset>
 
       <section id="payrollOptions" class="payroll-options" style="display:none">
         <h3>Расчёт зарплаты монтажников</h3>
@@ -648,9 +677,9 @@
   </dialog>
 
   <script src="assets/ekb-streets.js?v=20260902-client-suggest-fix-v1"></script>
-  <script src="assets/file-viewer.js?v=20261222-v5"></script>
-  <script src="assets/admin.js?v=20261222-v5"></script>
-  <script src="assets/pwa.js?v=20261222-v5"></script>
-  <script src="assets/calendar-push.js?v=20261222-v5"></script>
+  <script src="assets/file-viewer.js?v=20261224-v1"></script>
+  <script src="assets/admin.js?v=20261224-v1"></script>
+  <script src="assets/pwa.js?v=20261224-v1"></script>
+  <script src="assets/calendar-push.js?v=20261224-v1"></script>
 </body>
 </html>

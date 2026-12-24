@@ -18,17 +18,21 @@ if (typeof window !== "undefined") {
   window.addEventListener("unhandledrejection", (event) => showAdminRuntimeError(event.reason));
 }
 
-const WORKER_PROFILES = [
-  { key: "Никита П", full: "Пахнев Никита", aliases: ["Никита П", "Пахнев Никита", "Пахнев"], defaultRates: { 1: 500, 2: 300, 3: 300, 4: 300, 5: 300 } },
-  { key: "Андрей Ш", full: "Шолохов Андрей", aliases: ["Андрей Ш", "Шолохов Андрей", "Шолохов"], defaultRates: { 1: 500, 2: 300, 3: 250, 4: 250, 5: 250 } },
-  { key: "Дмитрий П", full: "Петухов Дмитрий", aliases: ["Дмитрий П", "Петухов Дмитрий", "Петухов"], defaultRates: { 1: 400, 2: 200, 3: 200, 4: 200, 5: 200 } },
-  { key: "Роман З", full: "Зинченко Роман", aliases: ["Роман З", "Зинченко Роман", "Зинченко"], defaultRates: { 1: 400, 2: 200, 3: 200, 4: 200, 5: 200 } },
-  { key: "Никита К", full: "Кислов Никита", aliases: ["Никита К", "Кислов Никита", "Кислов"], defaultRates: { 1: 500, 2: 250, 3: 200, 4: 200, 5: 200 } },
-  { key: "Сергей Н", full: "Никулин Сергей", aliases: ["Сергей Н", "Никулин Сергей", "Никулин"], defaultRates: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } }
-];
-const WORKERS = WORKER_PROFILES.map((w) => w.key);
-const WORKER_BY_KEY = Object.fromEntries(WORKER_PROFILES.map((w) => [w.key, w]));
-
+let WORKER_PROFILES = [];
+let WORKERS = [];
+let WORKER_BY_KEY = {};
+let crmActiveBranch = 'ekb';
+let crmCalendarReady = true;
+let crmDirectoryState = null;
+const CRM_CITIES = {ekb:'Екатеринбург',tyumen:'Тюмень'};
+const CRM_NATIVE_FETCH = window.fetch.bind(window);
+function crmFetch(url, options={}) {
+  const headers=new Headers(options.headers||{});
+  if(headers.has('x-admin-password')&&!headers.has('x-crm-branch'))headers.set('x-crm-branch',crmActiveBranch);
+  return CRM_NATIVE_FETCH(url,{...options,headers});
+}
+function tyumenMode(){return crmActiveBranch==='tyumen';}
+function crmCityName(){return CRM_CITIES[crmActiveBranch];}
 const ARCHITECTURE_SERVICES = [
   "Тонировка балконов и окон",
   "Тонировка витрин",
@@ -256,6 +260,67 @@ const storage = {
 };
 
 
+const CRM_STORAGE_BASE={...storage};
+function setBranchStorage(account){
+  for(const key of Object.keys(storage)){
+    if(key==='password')continue;
+    const keepLegacy=crmActiveBranch==='ekb'&&account.role==='owner';
+    storage[key]=CRM_STORAGE_BASE[key]+(keepLegacy?'':':'+crmActiveBranch+':'+account.id);
+  }
+  currentWorkspace=tyumenMode()?'architecture':localStorage.getItem(storage.workspace)||'all';
+}
+function setWorkerDirectory(profiles){
+  WORKER_PROFILES=Array.isArray(profiles)?profiles:[];
+  WORKERS=WORKER_PROFILES.map(w=>w.key);
+  WORKER_BY_KEY=Object.fromEntries(WORKER_PROFILES.map(w=>[w.key,w]));
+  const options=(withInactive=true)=>WORKER_PROFILES.filter(w=>withInactive||w.active!==false).map(w=>'<option value="'+e(w.key)+'">'+e(w.full)+(w.active===false?' (архив)':'')+'</option>').join('');
+  for(const id of ['installerFilter','objectsInstallerFilter','bulkInstallerSelect','myPayrollWorker']){
+    const node=$(id);if(!node)continue;
+    const value=node.value,first=id==='myPayrollWorker'?'':id==='bulkInstallerSelect'?'<option value="">Не выбрано</option>':'<option value="">Все монтажники</option>';
+    node.innerHTML=first+options(id!=='bulkInstallerSelect');
+    if([...node.options].some(o=>o.value===value))node.value=value;
+  }
+  const installBox=$('installerChoices'),reportBox=$('reportInstallerChoices');
+  if(installBox)installBox.innerHTML=WORKER_PROFILES.map(w=>'<label class="'+(w.active===false?'archived-installer':'')+'"><input type="checkbox" name="installer" value="'+e(w.key)+'"> '+e(w.full)+(w.active===false?' (архив)':'')+'</label>').join('')||'<span class="muted-text">Добавьте монтажников в настройках филиала.</span>';
+  if(reportBox)reportBox.innerHTML=WORKER_PROFILES.map(w=>'<label><input type="checkbox" name="reportInstaller" value="'+e(w.key)+'"> '+e(w.full)+(w.active===false?' (архив)':'')+'</label>').join('');
+  installBox?.querySelectorAll('input').forEach(el=>{
+    el.addEventListener('change',updateOrderBonusUI);el.addEventListener('change',scheduleRequestAutosave);
+  });
+  reportBox?.querySelectorAll('input').forEach(el=>el.addEventListener('change',()=>{
+    if(reportBox.querySelector('input:checked'))els.reportAllInstallers.checked=false;updateReportPreview();
+  }));
+}
+function configureBranchUI(data){
+ crmActiveBranch=data.account.branch;crmCalendarReady=data.calendarReady!==false;
+ sessionStorage.setItem('solncanet_crm_branch',crmActiveBranch);
+ setBranchStorage(data.account);setWorkerDirectory(data.installers);
+ document.body.dataset.branch=crmActiveBranch;
+ document.body.dataset.googleCalendar=crmCalendarReady?'enabled':'disabled';
+ const branch=$('branchSelect');
+ branch.innerHTML=(data.account.branches||[crmActiveBranch]).map(b=>'<option value="'+b+'">'+CRM_CITIES[b]+'</option>').join('');
+ branch.value=crmActiveBranch;branch.disabled=data.account.role!=='owner';branch.hidden=data.account.role!=='owner';
+ $('branchName').textContent=crmCityName();$('branchName').hidden=data.account.role==='owner';
+ document.querySelectorAll('a[href="/nocodb-test"]').forEach(a=>{a.href='#settings';a.onclick=async ev=>{ev.preventDefault();try{const r=await crmFetch('/nocodb-test',{headers:{'x-admin-password':pwd()}}),d=await r.json();directoryMessage(d.ok?'База филиала подключена.':d.error||'Ошибка подключения',!d.ok);}catch(e){directoryMessage(e.message,true);}};});
+ document.querySelectorAll('a[href^="zapis.html"]').forEach(a=>a.href='zapis.html'+(tyumenMode()?'?branch=tyumen':''));
+ if(tyumenMode()){
+   currentWorkspace='architecture';
+   for(const id of ['workspaceSelect','editDirection','quickDirection']){const el=$(id);if(el){el.querySelectorAll('option[value="auto"],option[value="all"]').forEach(o=>o.remove());el.value='architecture';}}
+   for(const id of ['clientsServiceFilter','objectsServiceFilter','installersServiceFilter','installerDetailsServiceFilter']){
+      const el=$(id);if(el)el.querySelectorAll('option').forEach(o=>{if(/автомоб|полусфер|лобов|фар|порог|капот|полиуретан|атермал|керамик/i.test(o.textContent))o.remove();});
+   }
+   for(const id of ['quickGoogleSync']){const el=$(id);if(el)el.checked=false;}
+ }
+ updateWorkspaceUI();
+}
+function switchCrmBranch(branch,openId=''){
+ if(currentUser?.role!=='owner'||!Object.hasOwn(CRM_CITIES,branch)||branch===crmActiveBranch)return;
+ const select=$('branchSelect');select.value=crmActiveBranch;
+ if(!window.solncanetCanReload?.()||b2Uploading||!$('accountEditor').hidden||!$('installerEditor').hidden||document.querySelector('dialog[open]')){alert('Сначала завершите сохранение и закройте открытую форму.');return;}
+ sessionStorage.setItem('solncanet_crm_branch',branch);
+ const url=new URL(location.href);url.searchParams.delete('open');url.searchParams.delete('branch');
+ if(openId)url.searchParams.set('open',openId);
+ url.hash='calendar';history.replaceState(null,'',url.href);location.reload();
+}
 const WORKSPACES = {
   architecture: "Архитектура",
   auto: "Авто",
@@ -306,11 +371,13 @@ window.solncanetCanReload = () => !document.querySelector("dialog[open]") && !ha
 try { init(); } catch (error) { showAdminRuntimeError(error); }
 
 function init() {
+  $('branchSelect').addEventListener('change',ev=>switchCrmBranch(ev.target.value));
+  initBranchDirectoryUI();
   const saved = localStorage.getItem(storage.password);
   if (saved) login(saved);
 
   els.loginForm.addEventListener("submit", (e) => { e.preventDefault(); login(els.passwordInput.value.trim()); });
-  els.logoutBtn.addEventListener("click", async () => { els.logoutBtn.disabled=true; try { await window.crmPushLogout?.(pwd()); } finally { els.logoutBtn.disabled=false; } localStorage.removeItem(storage.password); localStorage.removeItem(storage.userName); records = []; currentUser = null; clearPersonalPayroll(); showLogin(); });
+  els.logoutBtn.addEventListener("click", async () => { els.logoutBtn.disabled=true; try { await window.crmPushLogout?.(pwd()); } finally { els.logoutBtn.disabled=false; } localStorage.removeItem(storage.password); localStorage.removeItem(storage.userName); records = []; currentUser = null; clearPersonalPayroll(); sessionStorage.removeItem("solncanet_crm_branch"); location.replace(location.pathname); });
   els.refreshBtn.addEventListener("click", load);
   els.listBtn.addEventListener("click", () => setView("list"));
   els.calendarBtn.addEventListener("click", () => setView("calendar"));
@@ -757,6 +824,7 @@ function canDeleteRecords() {
   return hasFullAccess();
 }
 function canAccessSection(section) {
+  if(tyumenMode()&&!crmCalendarReady&&section==="calendarImport")return false;
   return hasFullAccess() || STAFF_ALLOWED_SECTIONS.has(section);
 }
 function applyAccessPolicy() {
@@ -809,7 +877,7 @@ function applyAccessPolicy() {
   updateMobileBottomNavActive();
 }
 function setWorkspace(value) {
-  currentWorkspace = ["architecture", "auto", "all"].includes(value) ? value : "all";
+  currentWorkspace = tyumenMode()?"architecture":(["architecture", "auto", "all"].includes(value) ? value : "all");
   localStorage.setItem(storage.workspace, currentWorkspace);
   updateWorkspaceUI();
   renderAll();
@@ -818,7 +886,7 @@ function updateWorkspaceUI() {
   if (els.workspaceSelect) els.workspaceSelect.value = currentWorkspace;
   if (els.userBadge) {
     const name = currentUser?.name || localStorage.getItem(storage.userName) || "Сотрудник";
-    els.userBadge.textContent = `${name} · ${WORKSPACES[currentWorkspace] || "Все"}`;
+    els.userBadge.textContent = name+" · "+crmCityName()+(tyumenMode()?"":" · "+(WORKSPACES[currentWorkspace]||"Все"));
   }
   document.body.dataset.workspace = currentWorkspace;
   document.querySelectorAll("[data-workspace-mode]").forEach((button) => {
@@ -834,6 +902,7 @@ function initWorkspaceSegment() {
   updateWorkspaceUI();
 }
 function recordDirection(recordOrFields) {
+  if(tyumenMode())return "architecture";
   const f = recordOrFields?.fields || recordOrFields || {};
   const raw = norm(f["Направление"] || f["Тип направления"] || f["Категория"] || "");
   const hay = norm([f["Услуга"], f["Авто"], f["Пленка"], f["Авто услуги"], f["Марка"], f["Модель"]].join(" "));
@@ -874,15 +943,19 @@ async function login(password) {
   els.loginMessage.textContent = "";
   if (!password) { els.loginMessage.textContent = "Введите пароль"; return; }
   try {
-    const response = await fetch(`/list-zayavki?limit=2000&_=${Date.now()}`, { headers: { "x-admin-password": password }, cache: "no-store" });
-    const data = await readJsonResponse(response, "/list-zayavki");
-    if (!response.ok || !data.ok) { els.loginMessage.textContent = data.error || "Неверный пароль"; return showLogin(); }
-    localStorage.setItem(storage.password, password);
-    if (!data.account) throw new Error("Сервер не вернул данные аккаунта. Обновите CRM.");
-    currentUser = data.account; localStorage.setItem(storage.userName,currentUser.name);
-    if($("myPayrollWorker"))$("myPayrollWorker").value=currentUser.worker||WORKERS[0];
+    const preferred=new URLSearchParams(location.search).get('branch')||sessionStorage.getItem('solncanet_crm_branch')||'ekb';
+    const session=await CRM_NATIVE_FETCH('/crm-session',{headers:{'x-admin-password':password,'x-crm-branch':preferred},cache:'no-store'});
+    const info=await readJsonResponse(session,'Вход в CRM');
+    if(!session.ok||!info.ok){els.loginMessage.textContent=info.error||'Неверный пароль';return showLogin();}
+    currentUser=info.account;configureBranchUI(info);
+    localStorage.setItem(storage.password,password);
+    localStorage.setItem(storage.userName,currentUser.name);
+    if($("myPayrollWorker"))$("myPayrollWorker").value=currentUser.worker||WORKERS[0]||'';
+    const response=await crmFetch('/list-zayavki?limit=2000&_='+Date.now(),{headers:{'x-admin-password':password},cache:'no-store'});
+    const data=await readJsonResponse(response,'Заявки');
+    if(!response.ok||!data.ok)throw new Error(data.error||'Не удалось загрузить заявки филиала');
     await loadSharedPayrollSettings();
-    records = data.records || [];
+    records=data.records||[];
     await loadFiles(true);
     await loadSmsQueue(true);
     showApp();
@@ -920,9 +993,12 @@ async function load(options = {}) {
   const silent = Boolean(options.silent);
   if (!silent) msg("Загружаю...");
   try {
-    const response = await fetch(`/list-zayavki?limit=2000&_=${Date.now()}`, { headers: { "x-admin-password": pwd() }, cache: "no-store" });
+    const response = await crmFetch(`/list-zayavki?limit=2000&_=${Date.now()}`, { headers: { "x-admin-password": pwd() }, cache: "no-store" });
     const data = await readJsonResponse(response, "/list-zayavki");
+    if(response.status===401||response.status===403){localStorage.removeItem(storage.password);location.replace(location.pathname);return;}
     if (!response.ok || !data.ok) throw new Error(data.error || "Ошибка загрузки");
+    if(data.account&&(data.account.role!==currentUser?.role||data.account.worker!==currentUser?.worker)){location.reload();return;}
+    if(Array.isArray(data.installers)&&JSON.stringify(data.installers)!==JSON.stringify(WORKER_PROFILES)&&!document.querySelector('dialog[open]')){setWorkerDirectory(data.installers);renderPayrollSettings();}
     records = data.records || [];
     await loadFiles(true);
     await loadSmsQueue(true);
@@ -934,7 +1010,7 @@ async function load(options = {}) {
 }
 
 async function reloadRecordsFromSupabase() {
-  const response = await fetch("/list-zayavki?_=" + Date.now(), { headers: { "x-admin-password": pwd() }, cache: "no-store" });
+  const response = await crmFetch("/list-zayavki?_=" + Date.now(), { headers: { "x-admin-password": pwd() }, cache: "no-store" });
   const data = await response.json();
   if (!response.ok || !data.ok) throw new Error(data.error || "Не удалось перечитать Supabase после сохранения");
   records = data.records || [];
@@ -981,6 +1057,7 @@ function setSection(section) {
 
   renderAll();
   if(section==="myPayroll") loadPersonalPayroll();
+  if(section==="settings"&&hasFullAccess())loadBranchDirectory();
   updateMobileBottomNavActive();
 }
 function setView(view, doRender = true) { activeSection = view === "calendar" ? "calendar" : "requests"; els.listView.style.display = view === "list" ? "block" : "none"; els.calendarView.style.display = view === "calendar" ? "block" : "none"; els.listBtn.classList.toggle("active", view === "list"); els.calendarBtn.classList.toggle("active", view === "calendar"); updateMobileBottomNavActive(); if (doRender) render(); }
@@ -1279,6 +1356,7 @@ function requestDateShort(value) {
 }
 
 function ekbStreetList() {
+  if(tyumenMode())return [];
   const list = Array.isArray(window.EKB_STREETS) ? window.EKB_STREETS : [];
   return [...new Set(list.map((x) => String(x || "").trim()).filter(Boolean))];
 }
@@ -1604,7 +1682,7 @@ function ensureRomanInstallerForAuto(prefix) {
   if (!isAuto) return;
   if (prefix === "edit") {
     const checked = [...document.querySelectorAll('[name="installer"]')].some((c) => c.checked);
-    if (!checked) document.querySelector('[name="installer"][value="Роман З"]')?.click();
+    if (!checked && WORKER_BY_KEY[AUTO_DEFAULT_INSTALLER]?.active!==false) document.querySelector('[name="installer"][value="Роман З"]')?.click();
     if (els.editResponsible && !els.editResponsible.value.trim()) els.editResponsible.value = AUTO_DEFAULT_RESPONSIBLE;
   }
 }
@@ -1766,7 +1844,7 @@ function openRequest(id) {
   els.cancelReason.value = "";
   let names = splitInstallers(f["Монтажники"]);
   if (recordDirection(current) === "auto" && !names.length) names = [AUTO_DEFAULT_INSTALLER];
-  document.querySelectorAll('[name="installer"]').forEach((c) => c.checked = names.includes(c.value));
+  document.querySelectorAll('[name="installer"]').forEach(c=>{c.checked=names.includes(c.value);c.disabled=WORKER_BY_KEY[c.value]?.active===false&&!c.checked;});
   setOrderBonusRows(getOrderBonuses(f));
   const onlineRecord = Boolean(f["Источник"] === "С сайта" || f["Тип записи"]);
   els.editStatus.disabled = onlineRecord;
@@ -1935,7 +2013,7 @@ function currentEditFields() {
   const direction = els.editDirection?.value || (requestCreateMode ? (currentWorkspace === "auto" ? "auto" : "architecture") : recordDirection(current));
   const autoServices = collectAutoServices("edit");
   const selectedInstallers = [...document.querySelectorAll('[name="installer"]:checked')].map((x) => x.value);
-  if (direction === "auto" && !selectedInstallers.length) selectedInstallers.push(AUTO_DEFAULT_INSTALLER);
+  if (direction === "auto" && !selectedInstallers.length && WORKER_BY_KEY[AUTO_DEFAULT_INSTALLER]?.active!==false && WORKER_BY_KEY[AUTO_DEFAULT_INSTALLER]) selectedInstallers.push(AUTO_DEFAULT_INSTALLER);
   const serviceTitle = autoServices.map((s) => s.name).filter(Boolean).join("; ");
   const fields = {
     "Направление": direction === "auto" ? "Авто" : "Архитектура",
@@ -2083,7 +2161,7 @@ async function restoreRequest(id) {
 }
 async function updateRecord(id, fields, successText, options = {}) {
   try {
-    const response = await fetch("/update-zayavka", {
+    const response = await crmFetch("/update-zayavka", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-admin-password": pwd() },
       body: JSON.stringify({ id, fields })
@@ -2537,7 +2615,7 @@ function resetRequestDialogForCreate(prefill = {}) {
   const copiedServices = Array.isArray(prefill?.autoServices) && prefill.autoServices.length ? prefill.autoServices : null;
   renderAutoServiceRows("edit", copiedServices || (prefill?.service ? [{ name: prefill.service, price: prefill?.price || "" }] : [{ name: "", material: "", price: "" }]));
   updateEditDirectionUI();
-  document.querySelectorAll('[name="installer"]').forEach((c) => c.checked = false);
+  document.querySelectorAll('[name="installer"]').forEach(c=>{c.checked=false;c.disabled=WORKER_BY_KEY[c.value]?.active===false;});
   if (direction === "auto") document.querySelector('[name="installer"][value="Роман З"]')?.click();
   setOrderBonusRows([]);
   if (els.requestFilesBox) els.requestFilesBox.innerHTML = '<div class="create-before-files-note"><b>Файлы можно добавить после создания заявки</b><span>Нажмите кнопку рядом с загрузкой файлов: «Создать заявку и перейти к файлам». После сохранения заявка откроется уже с активной загрузкой фото, видео, PDF и других файлов.</span></div>';
@@ -2594,12 +2672,12 @@ async function createRequestFromFullDialog() {
   const restoreButton = setButtonBusy(els.saveRequestBtn, true, "Создаю...");
   try {
     const fields = fieldsForNewRequestFromDialog();
-    const response = await fetch("/create-zayavka", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-password": pwd() }, body: JSON.stringify({ fields }) });
+    const response = await crmFetch("/create-zayavka", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-password": pwd() }, body: JSON.stringify({ fields }) });
     const data = await response.json().catch(() => ({ ok: false, error: "Сервер вернул не JSON" }));
     if (!response.ok || !data.ok) throw new Error(data.error || data.lastError || "Ошибка создания заявки");
     const createdId = extractCreatedRecordId(data);
     let googleResult = null;
-    if (!requestCreateCalendarEvent?.id) {
+    if (crmCalendarReady&&!requestCreateCalendarEvent?.id) {
       googleResult = await createGoogleCalendarEventForQuick(fields, createdId);
       if (googleResult?.ok && createdId && (googleResult.eventId || googleResult.htmlLink)) {
         await saveGoogleCalendarInfoToRecord(createdId, googleResult, googleResult.created === false ? "Полная быстрая запись → Google Календарь обновлён" : "Полная быстрая запись → Google Календарь");
@@ -2672,7 +2750,7 @@ async function saveQuickAdd() {
     els.quickSaveBtn.disabled = true;
     els.quickSaveBtn.textContent = "Создаю...";
   }
-  const syncGoogle = Boolean(els.quickGoogleSync?.checked);
+  const syncGoogle = crmCalendarReady&&Boolean(els.quickGoogleSync?.checked);
   try {
     const calendarId = quickCalendarEvent?.id ? "gcal-" + quickCalendarEvent.id : "manual-" + Date.now();
     const direction = els.quickDirection?.value || currentWorkspace || "architecture";
@@ -2697,10 +2775,10 @@ async function saveQuickAdd() {
       "Авто услуги": JSON.stringify(autoServices),
       "Общая стоимость": String(autoServicesTotal(autoServices))
     };
-    if (isAuto) { record["Авто"] = els.quickAuto?.value.trim() || ""; record["Пленка"] = els.quickFilm?.value.trim() || ""; record["Монтажники"] = AUTO_DEFAULT_INSTALLER; record["Ответственный"] = AUTO_DEFAULT_RESPONSIBLE; }
+    if (isAuto) { record["Авто"] = els.quickAuto?.value.trim() || ""; record["Пленка"] = els.quickFilm?.value.trim() || ""; record["Монтажники"] = WORKER_BY_KEY[AUTO_DEFAULT_INSTALLER]?.active!==false&&WORKER_BY_KEY[AUTO_DEFAULT_INSTALLER]?AUTO_DEFAULT_INSTALLER:""; record["Ответственный"] = AUTO_DEFAULT_RESPONSIBLE; }
     if (!record["Имя клиента"] || (!record["Телефон"] && !record["Нет номера"]) || !record["Дата записи"] || !record["Время записи"]) { showFormError("quick", "Заявка не создана", ["Заполните ФИО, телефон (или отметьте «Нет номера»), дату и время."], [els.quickName, els.quickPhone, els.quickDate, els.quickTime]); return; }
 
-    const response = await fetch("/create-zayavka", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-password": pwd() }, body: JSON.stringify({ fields: record }) });
+    const response = await crmFetch("/create-zayavka", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-password": pwd() }, body: JSON.stringify({ fields: record }) });
     const data = await response.json();
     if (!response.ok || !data.ok) throw new Error(data.error || "Ошибка создания заявки");
     const createdId = extractCreatedRecordId(data);
@@ -2740,8 +2818,9 @@ function extractCreatedRecordId(data) {
 }
 
 async function createGoogleCalendarEventForQuick(fields, recordId) {
+  if(!crmCalendarReady)return null;
   try {
-    const response = await fetch("/calendar-create", {
+    const response = await crmFetch("/calendar-create", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-admin-password": pwd() },
       body: JSON.stringify({ fields, recordId, source: "quickAdd" })
@@ -2761,7 +2840,7 @@ async function saveGoogleCalendarInfoToRecord(recordId, googleResult, source = "
     "Источник": source
   };
   try {
-    await fetch("/update-zayavka", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-password": pwd() }, body: JSON.stringify({ id: recordId, fields }) });
+    await crmFetch("/update-zayavka", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-password": pwd() }, body: JSON.stringify({ id: recordId, fields }) });
   } catch (_) {}
 }
 
@@ -2815,7 +2894,7 @@ async function createOrUpdateGoogleCalendarForCurrent() {
   if (els.requestGoogleStatus) els.requestGoogleStatus.textContent = "Отправляю событие в Google Календарь...";
   try {
     const oldEventId = (current.fields || {})["Google Calendar Event ID"] || "";
-    const res = await fetch("/calendar-create", {
+    const res = await crmFetch("/calendar-create", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-admin-password": pwd() },
       body: JSON.stringify({ action: "upsert", eventId: oldEventId, fields, recordId: current.id, source: "requestCard" })
@@ -3057,6 +3136,7 @@ function clearLocalHistory() { if (!confirm("Очистить локальную
 
 
 function openReport(type) {
+  if(tyumenMode()&&type==="autoPayroll")return;
   if(!hasFullAccess()) return;
   currentReportType = type;
   const titles = { requests: "Отчёт по заявкам", payroll: "Отчёт по зарплате монтажников", autoPayroll: "Отчет по авто", objects: "Отчёт по объектам и объёму", clients: "Отчёт по клиентам" };
@@ -3782,7 +3862,7 @@ function downloadText(filename, content, type = "text/plain;charset=utf-8") { co
 
 // CRM storage: Backblaze B2 for new staff uploads, legacy Google Drive files remain readable.
 async function b2Api(action, options={}, params={}) {
-  const response=await fetch('/b2-files?'+new URLSearchParams({action,...params}),{...options,cache:'no-store',headers:{'x-admin-password':pwd(),...(options.headers||{})}});
+  const response=await crmFetch('/b2-files?'+new URLSearchParams({action,...params}),{...options,cache:'no-store',headers:{'x-admin-password':pwd(),...(options.headers||{})}});
   if(action==='read'&&response.ok)return response.blob();
   const data=await response.json().catch(()=>({error:'Сервер вернул некорректный ответ'}));
   if(!response.ok||!data.ok)throw new Error((data.error||'Ошибка Backblaze B2')+(data.stage?' · этап: '+data.stage:'')+(data.version?' · сервер: '+data.version:' · сервер вернул ответ без номера новой версии'));
@@ -3801,7 +3881,7 @@ async function testB2Storage(){
  buttons.forEach(b=>{b.disabled=true;b.textContent='Проверяю…';});
  setB2ConnectionStatus('pending','Проверяем Backblaze B2: загрузка, чтение и удаление тестового файла…');
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);
- try{const vr=await fetch('/app-version?_='+Date.now(),{cache:'no-store',signal:controller.signal});const v=await vr.json();if(v.version!=='2026.12.22-5')throw Error('На сервере работает версия '+(v.version||'неизвестна')+'. Требуется 2026.12.22-5. Проверьте Production deployment Cloudflare Pages.');const d=await b2Api('test',{method:'POST',signal:controller.signal});if(d.version!==v.version)throw Error('Ответ B2 получен от старого обработчика. Требуется Production deployment новой версии.');const text='Backblaze B2 подключён. '+d.message+' · '+d.bucket+' · сервер: '+d.version;setB2ConnectionStatus('success',text);msg(text);}
+ try{const vr=await crmFetch('/app-version?_='+Date.now(),{cache:'no-store',signal:controller.signal});const v=await vr.json();if(v.version!=='2026.12.24-1')throw Error('На сервере работает версия '+(v.version||'неизвестна')+'. Требуется 2026.12.24-1. Проверьте Production deployment Cloudflare Pages.');const d=await b2Api('test',{method:'POST',signal:controller.signal});if(d.version!==v.version)throw Error('Ответ B2 получен от старого обработчика. Требуется Production deployment новой версии.');const text='Backblaze B2 подключён. '+d.message+' · '+d.bucket+' · сервер: '+d.version;setB2ConnectionStatus('success',text);msg(text);}
  catch(e){const text='Проверка не пройдена: '+(e.name==='AbortError'?'сервер не ответил за 45 секунд. Повторите проверку.':e.message);setB2ConnectionStatus('error',text);msg(text);}
  finally{clearTimeout(timer);b2TestRunning=false;buttons.forEach((b,i)=>{b.disabled=false;b.textContent=labels[i];});}
 }
@@ -3832,7 +3912,7 @@ function updatePendingFile(input,index,state){
 function uploadB2XHR(requestId,file,onProgress){
  return new Promise((resolve,reject)=>{
   const xhr=new XMLHttpRequest(),form=new FormData();form.append('requestId',String(requestId));form.append('file',file,file.name);
-  xhr.open('POST','/b2-files?action=upload');xhr.setRequestHeader('x-admin-password',pwd());xhr.timeout=300000;
+  xhr.open('POST','/b2-files?action=upload');xhr.setRequestHeader('x-admin-password',pwd());xhr.setRequestHeader('x-crm-branch',crmActiveBranch);xhr.timeout=300000;
   xhr.upload.addEventListener('progress',event=>{if(event.lengthComputable&&event.total)onProgress(Math.min(99,Math.floor(event.loaded/event.total*100)),'Передача файла…');else onProgress(null,'Передача файла…');});
   xhr.upload.addEventListener('load',()=>onProgress(99,'Передано · сохраняем в хранилище…'));
   xhr.onload=()=>{let data;try{data=JSON.parse(xhr.responseText);}catch{reject(Error('Сервер вернул некорректный ответ (HTTP '+xhr.status+')'));return;}
@@ -3949,7 +4029,7 @@ function initFileServiceEvents() {
 async function loadFiles(silent = false) {
   filesCache = parseFilesFromRecords(records);
   try {
-    const response = await fetch('/booking-files?mode=all', {
+    const response = await crmFetch('/booking-files?mode=all', {
       cache: 'no-store', headers: {'x-admin-password': pwd()}
     });
     const data=await response.json();
@@ -3972,10 +4052,7 @@ function setFilesStatus(text) {
   if (el) el.textContent = text || "";
 }
 
-function openGoogleDriveTest() {
-  const password = encodeURIComponent(pwd());
-  window.open(`/google-drive-test?password=${password}&t=${Date.now()}`, "_blank", "noopener");
-}
+function openGoogleDriveTest() {testB2Storage();}
 function renderFilesRequestSelect() {
   const select = $("filesRequestSelect");
   if (!select) return;
@@ -4132,7 +4209,7 @@ async function uploadFilesLegacyDrive(requestId, fileList, input, statusFn = set
   files.forEach((file) => form.append("files", file, file.name));
   statusFn(`Загружаю в Google Drive: ${files.length}...`);
   try {
-    const response = await fetch("/upload-file", { method: "POST", headers: { "x-admin-password": pwd() }, body: form });
+    const response = await crmFetch("/upload-file", { method: "POST", headers: { "x-admin-password": pwd() }, body: form });
     const data = await response.json().catch(() => ({ ok: false, error: "Cloudflare Function вернула не JSON" }));
     if (!response.ok || !data.uploaded?.length) {
       const details = [data.hint, data.details?.hint, data.details?.rawSnippet].filter(Boolean).join(" | ");
@@ -4180,7 +4257,7 @@ async function syncGoogleCalendarFilesForRecord(record, files = null, statusFn =
   const eventId = f["Google Calendar Event ID"] || "";
   try {
     if (statusFn) statusFn("Обновляю Google Календарь и ссылки на файлы...");
-    const res = await fetch("/calendar-create", {
+    const res = await crmFetch("/calendar-create", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-admin-password": pwd() },
       body: JSON.stringify({ action: eventId ? "upsert" : "create", eventId, fields, recordId: record.id, source: "files" })
@@ -4294,7 +4371,7 @@ async function deleteAdminFile(key) {
   if (!file) return msg("Файл не найден в заявках. Обновите страницу.");
   if (!confirm("Удалить файл из Google Drive и убрать его из заявки?")) return;
   try {
-    const response = await fetch("/delete-file", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-password": pwd() }, body: JSON.stringify({ fileId: file.id, key: file.key }) });
+    const response = await crmFetch("/delete-file", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-password": pwd() }, body: JSON.stringify({ fileId: file.id, key: file.key }) });
     const data = await response.json().catch(() => ({ ok: false, error: "Cloudflare Function вернула не JSON" }));
     if (!response.ok || !data.ok) {
       const details = [data.hint, data.details?.hint, data.details?.rawSnippet].filter(Boolean).join(" | ");
@@ -4439,7 +4516,7 @@ async function checkSigmaBalance() {
   const target = els.smsBalanceText || els.notificationStatus;
   setNotificationStatus(target, "Проверяю баланс SIGMA...", true);
   try {
-    const response = await fetch("/sms-balance", { headers: { "x-admin-password": pwd(), "Cache-Control": "no-cache" } });
+    const response = await crmFetch("/sms-balance", { headers: { "x-admin-password": pwd(), "Cache-Control": "no-cache" } });
     const data = await response.json().catch(() => ({ ok: false, error: "Функция баланса вернула не JSON" }));
     if (!response.ok || !data.ok) throw new Error(data.error || "Ошибка проверки баланса");
     setNotificationStatus(target, `Баланс SIGMA: ${data.balance} ₽`, true);
@@ -4473,7 +4550,7 @@ async function sendTestNotification() {
 async function checkNotificationsConnection() {
   setNotificationStatus(els.notificationStatus, "Проверяю подключение...", true);
   try {
-    const response = await fetch("/send-notification", { headers: { "x-admin-password": pwd() } });
+    const response = await crmFetch("/send-notification", { headers: { "x-admin-password": pwd() } });
     const data = await response.json().catch(() => ({ ok: false, error: "Функция вернула не JSON" }));
     if (!response.ok || !data.ok) throw new Error(data.error || "Ошибка проверки");
     if (els.notificationSmsStatus) { els.notificationSmsStatus.textContent = data.sms ? "готово" : "нет API-ключа"; els.notificationSmsStatus.className = "pill-status " + (data.sms ? "ok" : "bad"); }
@@ -4486,7 +4563,7 @@ async function checkNotificationsConnection() {
 
 async function sendNotificationApi(payload) {
   try {
-    const response = await fetch("/send-notification", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-password": pwd() }, body: JSON.stringify(payload) });
+    const response = await crmFetch("/send-notification", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-password": pwd() }, body: JSON.stringify(payload) });
     const data = await response.json().catch(() => ({ ok: false, error: "Функция уведомлений вернула не JSON" }));
     if (!response.ok && !data.error) data.error = "HTTP " + response.status;
     return data;
@@ -4569,7 +4646,7 @@ async function runSmsCronNow() {
   els.smsQueueRunBtn.disabled = true;
   setNotificationStatus(els.smsQueueStatusText, "Проверяю и отправляю запланированные SMS...", true);
   try {
-    const response = await fetch("/sms-cron", {
+    const response = await crmFetch("/sms-cron", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-admin-password": pwd(), "Cache-Control": "no-cache" },
       body: JSON.stringify({ source: "admin-button" })
@@ -4596,7 +4673,7 @@ async function loadSmsQueue(silent = false) {
   const refreshButtons = document.querySelectorAll("[data-sms-refresh], #smsQueueRefreshBtn");
   refreshButtons.forEach((btn) => { if (btn) btn.disabled = true; });
   try {
-    const response = await fetch(`/sms-queue?t=${Date.now()}`, { headers: { "x-admin-password": pwd(), "Cache-Control": "no-cache" } });
+    const response = await crmFetch(`/sms-queue?t=${Date.now()}`, { headers: { "x-admin-password": pwd(), "Cache-Control": "no-cache" } });
     const data = await response.json().catch(() => ({ ok: false, error: "Функция SMS-очереди вернула не JSON" }));
     if (data.setupRequired) {
       smsQueueCache = [];
@@ -4832,7 +4909,7 @@ async function checkSmsDeliveryStatus(smsId, nocodbId = "", statusEl = null) {
   const target = statusEl || els.sigmaStatusText || els.smsQueueStatusText;
   setNotificationStatus(target, "Проверяю статус SIGMA...", true);
   try {
-    const response = await fetch("/sms-status", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-password": pwd() }, body: JSON.stringify({ smsId, nocodbId }) });
+    const response = await crmFetch("/sms-status", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-password": pwd() }, body: JSON.stringify({ smsId, nocodbId }) });
     const data = await response.json().catch(() => ({ ok: false, error: "Функция статуса вернула не JSON" }));
     if (!response.ok || !data.ok) throw new Error(data.error || "Ошибка проверки статуса");
     const statusText = data.statusText || data.statusCode || "—";
@@ -4849,7 +4926,7 @@ async function checkSmsDeliveryStatus(smsId, nocodbId = "", statusEl = null) {
 
 async function updateSmsQueueItem(id, payload) {
   try {
-    const response = await fetch("/sms-queue", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-password": pwd() }, body: JSON.stringify({ id, ...payload }) });
+    const response = await crmFetch("/sms-queue", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-password": pwd() }, body: JSON.stringify({ id, ...payload }) });
     const data = await response.json().catch(() => ({ ok: false, error: "Функция SMS-очереди вернула не JSON" }));
     if (!response.ok || !data.ok) throw new Error(data.error || data.nocodbResponse?.msg || "Ошибка обновления SMS");
     await loadSmsQueue(true);
@@ -4941,7 +5018,7 @@ function defaultReminderSlots(dateStr, timeStr) {
 
 async function scheduleSmsApi(payload, silent = false) {
   if (!silent) setNotificationStatus(els.scheduleSmsStatus, "Планирую SMS...", true);
-  const response = await fetch("/sms-queue", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-password": pwd() }, body: JSON.stringify({ action: "schedule", ...payload }) });
+  const response = await crmFetch("/sms-queue", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-password": pwd() }, body: JSON.stringify({ action: "schedule", ...payload }) });
   const data = await response.json().catch(() => ({ ok: false, error: "Функция SMS-очереди вернула не JSON" }));
   if (data.setupRequired) throw new Error("Проверьте SUPABASE_URL и SUPABASE_SECRET_KEY в Cloudflare");
   if (!response.ok || !data.ok) throw new Error(data.error || "Ошибка планирования SMS");
@@ -4989,7 +5066,7 @@ function addDaysY(dateStr, days) {
 async function checkCalendarImportConnection() {
   setCalendarImportStatus("Проверяю подключение к Google Календарю...", true);
   try {
-    const res = await fetch("/calendar-events?action=health", { headers: { "x-admin-password": pwd() } });
+    const res = await crmFetch("/calendar-events?action=health", { headers: { "x-admin-password": pwd() } });
     const data = await res.json().catch(() => ({ ok: false, error: "Функция календаря вернула не JSON" }));
     if (!res.ok || !data.ok) throw new Error(data.error || data.appsScript?.error || "Ошибка проверки календаря");
     setCalendarImportStatus(data.message || "Google Календарь подключён", true);
@@ -5003,7 +5080,7 @@ async function loadCalendarImportEvents() {
   const to = els.calendarImportTo?.value || addDaysY(from, 7);
   setCalendarImportStatus("Загружаю события календаря...", true);
   try {
-    const res = await fetch("/calendar-events", {
+    const res = await crmFetch("/calendar-events", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-admin-password": pwd() },
       body: JSON.stringify({ action: "list", dateFrom: from, dateTo: to })
@@ -5175,7 +5252,7 @@ async function createCalendarLead(id) {
   };
   try {
     setCalendarImportStatus("Создаю заявку из события календаря...", true);
-    const response = await fetch("/create-zayavka", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-password": pwd() }, body: JSON.stringify({ fields }) });
+    const response = await crmFetch("/create-zayavka", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-password": pwd() }, body: JSON.stringify({ fields }) });
     const data = await response.json();
     if (!response.ok || !data.ok) throw new Error(data.error || "Ошибка создания заявки");
     markCalendarEventImported(ev.id);
@@ -5403,7 +5480,7 @@ function detectServiceFromText(text) {
 var onlineBookingLastLoad=0;
 var onlineBookingRows=[];
 var onlineBookingServices=[];
-function onlineBookingIsManager(){return currentUser?.access==='full' && (currentUser.name==='Сергей Н'||currentUser.name==='Роман');}
+function onlineBookingIsManager(){return currentUser?.access==='full';}
 function onlineBookingEnable(){
   const panel=$('onlineBookingPanel');if(!panel)return;
   panel.hidden=!onlineBookingIsManager();
@@ -5411,7 +5488,7 @@ function onlineBookingEnable(){
 }
 async function onlineBookingAPI(url,init={}){
  // Authorize the request using the existing CRM login. There is no second browser password dialog.
- const res=await fetch(url,{cache:'no-store',...init,headers:{'x-admin-password':pwd(),...(init.headers||{})}});
+ const res=await crmFetch(url,{cache:'no-store',...init,headers:{'x-admin-password':pwd(),...(init.headers||{})}});
  const raw=await res.text();let data;try{data=JSON.parse(raw);}catch{throw new Error('Cloudflare вернул не JSON (HTTP '+res.status+')');}
  if(!res.ok||!data.ok)throw new Error(data.error||'Ошибка онлайн-записи');
  return data;
@@ -5461,7 +5538,7 @@ async function onlineBookingAction(evn){const button=evn.target.closest('[data-b
  let date=null,time=null,reason='';
  if(action==='propose'){
    date=prompt('Новая дата для записи (ГГГГ-ММ-ДД):',new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Yekaterinburg',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(b.start_at||Date.now()+86400000)));if(date===null)return;
-   time=prompt('Новое время по Екатеринбургу (ЧЧ:ММ):',b.start_at?new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Yekaterinburg',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(b.start_at)):'10:00');if(time===null)return;
+   time=prompt('Новое местное время (ЧЧ:ММ):',b.start_at?new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Yekaterinburg',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(b.start_at)):'10:00');if(time===null)return;
    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^\d{2}:\d{2}$/.test(time)){onlineBookingMsg('Введите корректную дату и время',true);return;}
    if(!confirm('Новое время согласовано с клиентом по телефону?'))return;
  }
@@ -5469,7 +5546,7 @@ async function onlineBookingAction(evn){const button=evn.target.closest('[data-b
  if(action==='confirm'&&!b.start_at){
     date=prompt('Дата бесплатного замера (ГГГГ-ММ-ДД). Сначала согласуйте её с клиентом:',new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Yekaterinburg'}).format(new Date(Date.now()+86400000)));
     if(date===null)return;
-    time=prompt('Время замера по Екатеринбургу (ЧЧ:ММ):','10:00');
+    time=prompt('Местное время замера (ЧЧ:ММ):','10:00');
     if(time===null)return;
     if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^\d{2}:\d{2}$/.test(time)){onlineBookingMsg('Введите корректную дату и время',true);return;}
   }
@@ -5494,14 +5571,14 @@ function initOnlineBookingPanel(){const panel=$('onlineBookingPanel');if(!panel)
  }
 }
 async function onlineBookingFileLinks(recordId){const target=$('requestR2FilesBox');if(!target||!recordId)return;target.textContent='Проверяем вложения клиента…';
- try{const response=await fetch('/booking-files?requestId='+encodeURIComponent(recordId),{cache:'no-store',headers:{'x-admin-password':pwd()}});const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||'Не удалось получить файлы');if(current?.id!==recordId)return;
+ try{const response=await crmFetch('/booking-files?requestId='+encodeURIComponent(recordId),{cache:'no-store',headers:{'x-admin-password':pwd()}});const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||'Не удалось получить файлы');if(current?.id!==recordId)return;
    target.innerHTML=data.files?.filter(f=>f.source==='r2').length?'<b>Вложения из онлайн-записи (Cloudflare R2)</b>'+data.files.filter(f=>f.source==='r2').map(f=>`<div class="r2-line"><a href="${e(f.url)}" target="_blank" rel="noopener">${e(f.name)}</a><span>${(Number(f.size_bytes)/1048576).toFixed(1)} МБ</span></div>`).join(''):'';
  }catch(e){target.textContent='Вложения: '+e.message;}
 }
 
 async function payrollApi(action,params={},body) {
   const url="/payroll?"+new URLSearchParams({action,...params});
-  const response=await fetch(url,{cache:"no-store",headers:{"x-admin-password":pwd(),"content-type":"application/json"},method:body?"POST":"GET",...(body?{body:JSON.stringify(body)}:{})});
+  const response=await crmFetch(url,{cache:"no-store",headers:{"x-admin-password":pwd(),"content-type":"application/json"},method:body?"POST":"GET",...(body?{body:JSON.stringify(body)}:{})});
   const data=await readJsonResponse(response,"Выплаты");
   if(!response.ok||!data.ok) throw new Error(data.error||"Ошибка сервера");
   return data;
@@ -5571,6 +5648,7 @@ async function loadPersonalPayroll(){
   $("payoutForm").hidden=!admin;
   if(admin&&!$("myPayrollWorker").value) $("myPayrollWorker").value=currentUser.worker||WORKERS[0];
   const worker=getPersonalPayrollWorker();
+  if(!worker){$("myPayrollMessage").textContent="Добавьте монтажника и выберите сотрудника."; $("myPayrollResult").innerHTML="";return;}
   $("myPayrollName").textContent=workerLabel(worker);
   const from=$("myPayrollFrom").value,to=$("myPayrollTo").value;
   const status=$("myPayrollMessage"),result=$("myPayrollResult");
@@ -5587,8 +5665,8 @@ async function loadPersonalPayroll(){
     if(data.configured){
       blocks+=card("Расчёт за монтажи",payrollMoney(r.accrued))+card("Объём архитектуры, м²",payrollNumber(r.m2));
     }
-    const breakdown=data.configured?'<section class="card personal-payroll-breakdown"><h2>Расчёт за выбранный период</h2><dl><div><dt>Архитектура</dt><dd>'+payrollMoney(r.architecture)+'</dd></div><div><dt>Авто</dt><dd>'+payrollMoney(r.auto)+'</dd></div><div><dt>Надбавки по заказам</dt><dd>'+payrollMoney(r.orderBonus)+'</dd></div><div><dt>Доплата *</dt><dd>'+payrollMoney(r.adjustment)+'</dd></div><div><dt>Аванс / удержание *</dt><dd>'+payrollMoney(r.advance)+'</dd></div><div><dt>Итого к выплате *</dt><dd>'+payrollMoney(r.accrued+r.adjustment-r.advance)+'</dd></div></dl><p class="muted-text">* Доплата и удержание не привязаны к выбранным датам.</p></section>':'<section class="card"><p>Суммы появятся после сохранения ставок администратором.</p></section>';
-    const detail=r?'<section class="card"><h2>Мои монтажи</h2><div class="personal-payroll-table"><table><thead><tr><th>Дата</th><th>Объект / авто</th><th>Кол-во чел</th><th>м²</th><th>Ставка</th><th>Базовая оплата</th><th>Надбавка</th><th>Итого</th></tr></thead><tbody>'+ (r.details.map(d=>'<tr><td>'+e(d.date)+'</td><td>'+e(d.object)+'<small>'+e(d.direction)+'</small></td><td>'+d.crewSize+'</td><td>'+(d.direction==="Авто"?"—":payrollNumber(d.m2))+'</td><td>'+(d.direction==="Авто"?"—":(data.configured?payrollMoney(d.rate):"—"))+'</td><td>'+(data.configured?payrollMoney(d.amount):"—")+'</td><td>'+(data.configured?payrollMoney(d.bonus):"—")+'</td><td><b>'+(data.configured?payrollMoney(d.total):"—")+'</b></td></tr>').join("")||'<tr><td colspan="8">Нет работ за период</td></tr>')+'</tbody></table></div></section>':'';
+    const breakdown=data.configured?'<section class="card personal-payroll-breakdown"><h2>Расчёт за выбранный период</h2><dl><div><dt>Архитектура</dt><dd>'+payrollMoney(r.architecture)+'</dd></div>'+(tyumenMode()?'':'<div><dt>Авто</dt><dd>'+payrollMoney(r.auto)+'</dd></div>')+'<div><dt>Надбавки по заказам</dt><dd>'+payrollMoney(r.orderBonus)+'</dd></div><div><dt>Доплата *</dt><dd>'+payrollMoney(r.adjustment)+'</dd></div><div><dt>Аванс / удержание *</dt><dd>'+payrollMoney(r.advance)+'</dd></div><div><dt>Итого к выплате *</dt><dd>'+payrollMoney(r.accrued+r.adjustment-r.advance)+'</dd></div></dl><p class="muted-text">* Доплата и удержание не привязаны к выбранным датам.</p></section>':'<section class="card"><p>Суммы появятся после сохранения ставок администратором.</p></section>';
+    const detail=r?'<section class="card"><h2>Мои монтажи</h2><div class="personal-payroll-table"><table><thead><tr><th>Дата</th><th>Объект</th><th>Кол-во чел</th><th>м²</th><th>Ставка</th><th>Базовая оплата</th><th>Надбавка</th><th>Итого</th></tr></thead><tbody>'+ (r.details.map(d=>'<tr><td>'+e(d.date)+'</td><td>'+e(d.object)+'<small>'+e(d.direction)+'</small></td><td>'+d.crewSize+'</td><td>'+(d.direction==="Авто"?"—":payrollNumber(d.m2))+'</td><td>'+(d.direction==="Авто"?"—":(data.configured?payrollMoney(d.rate):"—"))+'</td><td>'+(data.configured?payrollMoney(d.amount):"—")+'</td><td>'+(data.configured?payrollMoney(d.bonus):"—")+'</td><td><b>'+(data.configured?payrollMoney(d.total):"—")+'</b></td></tr>').join("")||'<tr><td colspan="8">Нет работ за период</td></tr>')+'</tbody></table></div></section>':'';
     const payoutRows=data.payouts.map(p=>'<tr><td>'+e(p.paid_on)+'</td><td><b>'+payrollMoney(p.amount)+'</b></td><td>'+e(p.comment||"—")+'</td></tr>').join("")||'<tr><td colspan="3">Нет выплат за период</td></tr>';
     result.innerHTML='<section class="stats personal-payroll-stats">'+blocks+'</section>'+breakdown+'<section class="card"><h2>История выплат</h2><div class="personal-payroll-table"><table><thead><tr><th>Дата выплаты</th><th>Сумма</th><th>Комментарий</th></tr></thead><tbody>'+payoutRows+'</tbody></table></div></section>'+detail;
     status.textContent=data.configured?"":"Ставки пока не сохранены.";
@@ -5612,4 +5690,70 @@ async function savePersonalPayout(event){
     msg("Выплата записана");await loadPersonalPayroll();
   }catch(error){$("myPayrollMessage").textContent=error.message;}
   finally{payoutSaving=false;$("payoutSave").disabled=false;}
+}
+
+// Shared, server-authorized directory. Account passwords are write-only.
+async function crmDirectoryApi(body){
+ const r=await crmFetch('/crm-directory',{method:body?'POST':'GET',headers:{'x-admin-password':pwd(),'content-type':'application/json'},cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});
+ const d=await readJsonResponse(r,'Настройки филиала');if(!r.ok||!d.ok)throw Error(d.error||'Не удалось сохранить настройки');return d;
+}
+function directoryMessage(text,error=false){const node=$('directoryMessage');node.textContent=text;node.classList.toggle('is-error',error);}
+function renderBranchDirectory(){
+ const d=crmDirectoryState;if(!d)return;
+ $('directoryCity').textContent=crmCityName();
+ $('directoryAccounts').innerHTML=d.accounts.filter(a=>a.role!=='owner'||crmActiveBranch==='ekb').map(a=>{
+  const role=a.role==='owner'?'Владелец':a.role==='admin'?'Руководитель':'Сотрудник';
+  const canEdit=d.canManageAdmins||a.id===currentUser.id||a.role==='staff';
+  return '<tr><td><b>'+e(a.name)+'</b><small>'+e(a.worker?workerLabel(a.worker):'Без привязки к монтажнику')+'</small></td><td>'+role+'</td><td><span class="directory-state '+(a.active?'enabled':'disabled')+'">'+(a.active?'Активен':'Отключён')+'</span></td><td>'+(canEdit?'<button type="button" class="ghost-small" data-dir-account="'+e(a.id)+'">Изменить</button>':'—')+'</td></tr>';
+ }).join('')||'<tr><td colspan="4">Нет аккаунтов</td></tr>';
+ $('directoryInstallers').innerHTML=d.installers.map(w=>'<tr><td><b>'+e(w.full)+'</b><small>'+e(w.key)+'</small></td><td>'+ (w.active===false?'Архив':'Активен')+'</td><td><button type="button" class="ghost-small" data-dir-installer="'+e(w.key)+'">Изменить</button></td></tr>').join('')||'<tr><td colspan="3">Список пуст. Добавьте первого монтажника.</td></tr>';
+}
+async function loadBranchDirectory(){
+ if(!hasFullAccess())return;
+ directoryMessage('Загрузка…');
+ try{crmDirectoryState=await crmDirectoryApi();setWorkerDirectory(crmDirectoryState.installers);renderBranchDirectory();directoryMessage('');}
+ catch(error){directoryMessage(error.message,true);}
+}
+function openAccountEditor(id=''){
+ const d=crmDirectoryState;if(!d)return;
+ const a=d.accounts.find(x=>x.id===id);
+ $('accountEditor').hidden=false;$('installerEditor').hidden=true;
+ $('accountId').value=a?.id||'';$('accountName').value=a?.name||'';$('accountPassword').value='';
+ const own=a?.id===currentUser.id;
+ const roles=a?.role==='owner'?[['owner','Владелец обоих филиалов']]:d.canManageAdmins?[['staff','Сотрудник'],['admin','Руководитель филиала']]:own&&a.role==='admin'?[['admin','Руководитель филиала']]:[['staff','Сотрудник']];
+ $('accountRole').innerHTML=roles.map(([val,title])=>'<option value="'+val+'">'+title+'</option>').join('');
+ $('accountRole').value=a?.role||'staff';$('accountRole').disabled=own||a?.role==='owner';
+ $('accountWorker').innerHTML='<option value="">Без привязки</option>'+d.installers.map(w=>'<option value="'+e(w.key)+'">'+e(w.full)+(w.active===false?' (архив)':'')+'</option>').join('');
+ $('accountWorker').value=a?.worker||'';$('accountActive').checked=a?.active!==false;$('accountActive').disabled=own||a?.role==='owner';
+ $('accountPassword').required=!a;$('accountPassword').placeholder=a?'Оставьте пустым, чтобы не менять':'Не менее 10 символов';
+ $('accountName').focus();
+}
+function openInstallerEditor(key=''){
+ const d=crmDirectoryState;if(!d)return;const w=d.installers.find(x=>x.key===key);
+ $('accountEditor').hidden=true;$('installerEditor').hidden=false;
+ $('installerKey').value=w?.key||'';$('installerFull').value=w?.full||'';$('installerShort').value=w?.key||'';$('installerShort').readOnly=!!w;$('installerActive').checked=w?.active!==false;$('installerFull').focus();
+}
+function initBranchDirectoryUI(){
+ const a=$('directoryAccounts'),w=$('directoryInstallers');if(!a||!w)return;
+ a.addEventListener('click',ev=>{const b=ev.target.closest('[data-dir-account]');if(b)openAccountEditor(b.dataset.dirAccount);});
+ w.addEventListener('click',ev=>{const b=ev.target.closest('[data-dir-installer]');if(b)openInstallerEditor(b.dataset.dirInstaller);});
+ $('directoryAddAccount').onclick=()=>openAccountEditor();$('directoryAddInstaller').onclick=()=>openInstallerEditor();
+ $('directoryRefresh').onclick=loadBranchDirectory;
+ document.querySelectorAll('[data-dir-close]').forEach(b=>b.onclick=()=>{$('accountEditor').hidden=true;$('installerEditor').hidden=true;});
+ $('accountEditor').onsubmit=async ev=>{
+  ev.preventDefault();if(!crmDirectoryState)return;const b=$('directoryAccountSave');b.disabled=true;
+  const password=$('accountPassword').value.trim(),id=$('accountId').value;
+  try{
+   const data=await crmDirectoryApi({action:'account',revision:crmDirectoryState.revision,id,name:$('accountName').value,role:$('accountRole').value,worker:$('accountWorker').value,active:$('accountActive').checked,password});
+   if(id===currentUser.id){if(password)localStorage.setItem(storage.password,password);location.reload();return;}
+   crmDirectoryState=data;$('accountEditor').hidden=true;renderBranchDirectory();directoryMessage('Аккаунт сохранён.');
+  }catch(error){directoryMessage(error.message,true);}finally{b.disabled=false;}
+ };
+ $('installerEditor').onsubmit=async ev=>{
+  ev.preventDefault();if(!crmDirectoryState)return;const b=$('directoryInstallerSave');b.disabled=true;
+  try{
+   crmDirectoryState=await crmDirectoryApi({action:'installer',revision:crmDirectoryState.revision,key:$('installerKey').value,full:$('installerFull').value,short:$('installerShort').value,active:$('installerActive').checked});
+   setWorkerDirectory(crmDirectoryState.installers);renderPayrollSettings();$('installerEditor').hidden=true;renderBranchDirectory();directoryMessage('Монтажник сохранён. Ставки можно настроить в отчёте по зарплате.');renderAll();
+  }catch(error){directoryMessage(error.message,true);}finally{b.disabled=false;}
+ };
 }
