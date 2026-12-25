@@ -978,3 +978,96 @@ body[data-google-calendar="disabled"] [data-section="calendarImport"]{display:no
 /* Rate rows excluded from current report scope remain in the form to preserve saved rates. */
 #payrollSettingsBody tr[hidden]{display:none!important}.payroll-all-rates{display:flex;align-items:center;gap:8px;margin:12px 0;font-size:13px;font-weight:600}.payroll-all-rates input{width:18px;height:18px;flex-shrink:0}
 .crm-gallery{display:grid;gap:12px;margin-bottom:16px;min-width:0}.crm-gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.crm-gallery-tile{min-width:0;display:grid;gap:5px;padding:5px;background:#eef3fa;color:#142d50;border:1px solid #d5dfed;border-radius:10px}.crm-gallery-tile img{width:100%;aspect-ratio:4/3;object-fit:cover;background:#dce4ef;border-radius:6px}.crm-gallery-tile span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}.crm-gallery-view{display:grid;gap:10px;width:100%;min-width:0;overflow:auto}.crm-gallery-nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.crm-gallery-nav button{min-height:44px}.crm-gallery-view img{width:100%;height:min(65dvh,700px);object-fit:contain;touch-action:pan-y pinch-zoom;cursor:zoom-in;background:#eef3fa}.crm-gallery-view img.gallery-zoom{width:200%;max-width:none;height:auto;cursor:zoom-out;touch-action:pan-x pan-y pinch-zoom}@media(max-width:620px){.crm-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.crm-gallery-nav button{flex:1 1 auto}.crm-gallery-view img{height:55dvh}}
+
+/* v7 — file actions only: native file chooser and gallery actions in the existing CRM palette. */
+#requestFileInput[type="file"], #filesUploadInput[type="file"] {
+  display:block;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  height:auto!important;
+  min-height:48px;
+  padding:4px 6px!important;
+  border:1px solid #d5deea!important;
+  border-radius:14px!important;
+  background:#fff!important;
+  color:#374151!important;
+  font-size:14px!important;
+  font-weight:500!important;
+  line-height:1.4;
+  cursor:pointer;
+}
+/* Separate selectors intentionally: Safari's prefixed fallback and standard selector. */
+#requestFileInput::file-selector-button, #filesUploadInput::file-selector-button {
+  appearance:none;
+  min-height:40px;
+  margin:0 10px 0 0;
+  padding:9px 13px;
+  border:1px solid #dbeafe;
+  border-radius:10px;
+  background:#eff6ff;
+  color:#1d4ed8;
+  font:inherit;
+  font-weight:700;
+  cursor:pointer;
+  transition:background .15s ease,border-color .15s ease;
+}
+#requestFileInput::-webkit-file-upload-button, #filesUploadInput::-webkit-file-upload-button {
+  -webkit-appearance:none;
+  min-height:40px;
+  margin:0 10px 0 0;
+  padding:9px 13px;
+  border:1px solid #dbeafe;
+  border-radius:10px;
+  background:#eff6ff;
+  color:#1d4ed8;
+  font:inherit;
+  font-weight:700;
+  cursor:pointer;
+  transition:background .15s ease,border-color .15s ease;
+}
+#requestFileInput:hover::file-selector-button, #filesUploadInput:hover::file-selector-button {background:#dbeafe;border-color:#bfdbfe}
+#requestFileInput:hover::-webkit-file-upload-button, #filesUploadInput:hover::-webkit-file-upload-button {background:#dbeafe;border-color:#bfdbfe}
+#requestFileInput:focus-visible, #filesUploadInput:focus-visible {border-color:#2563eb!important;outline:2px solid #93c5fd!important;outline-offset:2px}
+#requestFileInput:disabled, #filesUploadInput:disabled {opacity:.55;cursor:not-allowed}
+#requestFileInput:disabled::file-selector-button, #filesUploadInput:disabled::file-selector-button {cursor:not-allowed}
+#requestFileInput:disabled::-webkit-file-upload-button, #filesUploadInput:disabled::-webkit-file-upload-button {cursor:not-allowed}
+/* renderGallery creates the ZIP button as a direct child; thumbnails are unaffected. */
+.crm-gallery > button, .crm-gallery-nav > button {
+  appearance:none;
+  -webkit-appearance:none;
+  min-height:46px;
+  box-sizing:border-box;
+  margin:0;
+  padding:11px 16px;
+  border:1px solid #dbeafe!important;
+  border-radius:14px!important;
+  background:#eff6ff!important;
+  color:#1d4ed8!important;
+  font-family:inherit;
+  font-size:15px;
+  font-weight:700;
+  line-height:1.35;
+  text-align:center;
+  white-space:normal;
+  box-shadow:none!important;
+  cursor:pointer;
+  transition:background .15s ease,border-color .15s ease;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+.crm-gallery > button {width:100%;min-width:0}
+.crm-gallery > button:enabled:hover, .crm-gallery-nav > button:enabled:hover {background:#dbeafe!important;border-color:#bfdbfe!important}
+.crm-gallery > button:focus-visible, .crm-gallery-nav > button:focus-visible {outline:2px solid #93c5fd;outline-offset:2px}
+.crm-gallery > button:disabled, .crm-gallery-nav > button:disabled {opacity:.6;cursor:wait}
+@media (max-width:620px) {
+  #requestFileInput[type="file"], #filesUploadInput[type="file"] {font-size:14px!important;min-height:50px}
+  #requestFileInput::file-selector-button, #filesUploadInput::file-selector-button {min-height:42px;padding:9px 10px;margin-right:8px}
+  #requestFileInput::-webkit-file-upload-button, #filesUploadInput::-webkit-file-upload-button {min-height:42px;padding:9px 10px;margin-right:8px}
+  .crm-gallery > button, .crm-gallery-nav > button {min-height:46px;font-size:14px;padding:11px 12px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .crm-gallery > button,.crm-gallery-nav > button {transition:none}
+  #requestFileInput::file-selector-button,#filesUploadInput::file-selector-button {transition:none}
+  #requestFileInput::-webkit-file-upload-button,#filesUploadInput::-webkit-file-upload-button {transition:none}
+}
