@@ -8,6 +8,8 @@ document.addEventListener("DOMContentLoaded", () => {
     ["phone","phone2"].forEach((id,i)=>{const a=document.getElementById(id);a.href="tel:"+numbers[i][0];a.textContent=numbers[i][1];});
     document.getElementById("location").textContent=t?"Тюмень · ул. Народная, 26":"Екатеринбург · ул. Бебеля, 9";
     document.getElementById("desc").textContent=t?"Окна, фасады и офисы":"Автомобили, окна, фасады и офисы";
+    const servicesSubtitle=document.getElementById("servicesSubtitle");
+    if(servicesSubtitle)servicesSubtitle.textContent=t?"Тонирование и защитные плёнки для окон, витрин и фасадов":"Тонирование и защитные плёнки для автомобилей и зданий";
     document.querySelector(".messenger--phone").href="tel:"+numbers[0][0];
     if(changeUrl){const url=new URL(location.href);url.searchParams.set("branch",branch);history.replaceState(null,"",url);}
   };
