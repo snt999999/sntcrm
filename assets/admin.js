@@ -386,6 +386,7 @@ const NOTIFICATION_TEMPLATES = {
 
 let personalPayrollSequence=0, payrollSettingsPublishing=false, payoutSaving=false;
 window.solncanetCanReload = () => !document.querySelector("dialog[open]") && !hasAnyUnsavedChanges() && !requestSaving && !quickAddSaving && !autosaveBusy && !payrollSettingsPublishing && !payoutSaving && !($("payoutAmount")?.value);
+const galleryCache=new Map(),galleryPending=new Map();let galleryBytes=0,galleryEpoch=0,galleryViewSeq=0;
 try { init(); } catch (error) { showAdminRuntimeError(error); }
 
 function init() {
@@ -395,7 +396,7 @@ function init() {
   if (saved) login(saved);
 
   els.loginForm.addEventListener("submit", (e) => { e.preventDefault(); login(els.passwordInput.value.trim()); });
-  els.logoutBtn.addEventListener("click", async () => { els.logoutBtn.disabled=true; try { await window.crmPushLogout?.(pwd()); } finally { els.logoutBtn.disabled=false; } localStorage.removeItem(storage.password); localStorage.removeItem(storage.userName); records = []; currentUser = null; clearPersonalPayroll(); sessionStorage.removeItem("solncanet_crm_branch"); location.replace(location.pathname); });
+  els.logoutBtn.addEventListener("click", async () => { els.logoutBtn.disabled=true; try { await window.crmPushLogout?.(pwd()); } finally { els.logoutBtn.disabled=false; } galleryClear(); localStorage.removeItem(storage.password); localStorage.removeItem(storage.userName); records = []; currentUser = null; clearPersonalPayroll(); sessionStorage.removeItem("solncanet_crm_branch"); location.replace(location.pathname); });
   els.refreshBtn.addEventListener("click", load);
   els.listBtn.addEventListener("click", () => setView("list"));
   els.calendarBtn.addEventListener("click", () => setView("calendar"));
@@ -504,6 +505,7 @@ function init() {
   els.filesSearchInput.addEventListener("input", renderFiles);
   els.filesTypeFilter.addEventListener("change", renderFiles);
   initFileServiceEvents();
+  $("galleryClearBtn")?.addEventListener("click",()=>{galleryClear();msg("Кеш фотографий очищен");});
   els.historySearchInput.addEventListener("input", renderHistorySection);
   els.clearHistoryLocalBtn.addEventListener("click", clearLocalHistory);
   initNotifications();
@@ -3914,7 +3916,7 @@ async function testB2Storage(){
  buttons.forEach(b=>{b.disabled=true;b.textContent='Проверяю…';});
  setB2ConnectionStatus('pending','Проверяем Backblaze B2: загрузка, чтение и удаление тестового файла…');
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);
- try{const vr=await crmFetch('/app-version?_='+Date.now(),{cache:'no-store',signal:controller.signal});const v=await vr.json();if(v.version!=='2026.12.24-3')throw Error('На сервере работает версия '+(v.version||'неизвестна')+'. Требуется 2026.12.24-3. Проверьте Production deployment Cloudflare Pages.');const d=await b2Api('test',{method:'POST',signal:controller.signal});if(d.version!==v.version)throw Error('Ответ B2 получен от старого обработчика. Требуется Production deployment новой версии.');const text='Backblaze B2 подключён. '+d.message+' · '+d.bucket+' · сервер: '+d.version;setB2ConnectionStatus('success',text);msg(text);}
+ try{const vr=await crmFetch('/app-version?_='+Date.now(),{cache:'no-store',signal:controller.signal});const v=await vr.json();if(v.version!=='2026.12.25-1')throw Error('На сервере работает версия '+(v.version||'неизвестна')+'. Требуется 2026.12.25-1. Проверьте Production deployment Cloudflare Pages.');const d=await b2Api('test',{method:'POST',signal:controller.signal});if(d.version!==v.version)throw Error('Ответ B2 получен от старого обработчика. Требуется Production deployment новой версии.');const text='Backblaze B2 подключён. '+d.message+' · '+d.bucket+' · сервер: '+d.version;setB2ConnectionStatus('success',text);msg(text);}
  catch(e){const text='Проверка не пройдена: '+(e.name==='AbortError'?'сервер не ответил за 45 секунд. Повторите проверку.':e.message);setB2ConnectionStatus('error',text);msg(text);}
  finally{clearTimeout(timer);b2TestRunning=false;buttons.forEach((b,i)=>{b.disabled=false;b.textContent=labels[i];});}
 }
@@ -3942,9 +3944,10 @@ function updatePendingFile(input,index,state){
  const pct=Math.max(0,Math.min(100,Math.round(Number(state.pct)||0)));
  row.dataset.state=state.state;row.querySelector('progress').value=pct;row.querySelector('.file-pending-percent').textContent=pct+'%';row.querySelector('.file-pending-status').textContent=state.text||'';
 }
-function uploadB2XHR(requestId,file,onProgress){
+async function uploadB2XHR(requestId,file,onProgress){
+ const preview=await galleryCompress(file).catch(()=>null);
  return new Promise((resolve,reject)=>{
-  const xhr=new XMLHttpRequest(),form=new FormData();form.append('requestId',String(requestId));form.append('file',file,file.name);
+  const xhr=new XMLHttpRequest(),form=new FormData();form.append('requestId',String(requestId));form.append('file',file,file.name);if(preview)form.append('preview',preview,'preview.jpg');
   xhr.open('POST','/b2-files?action=upload');xhr.setRequestHeader('x-admin-password',pwd());xhr.setRequestHeader('x-crm-branch',crmActiveBranch);xhr.timeout=300000;
   xhr.upload.addEventListener('progress',event=>{if(event.lengthComputable&&event.total)onProgress(Math.min(99,Math.floor(event.loaded/event.total*100)),'Передача файла…');else onProgress(null,'Передача файла…');});
   xhr.upload.addEventListener('load',()=>onProgress(99,'Передано · сохраняем в хранилище…'));
@@ -4204,6 +4207,7 @@ function renderRequestFiles(requestId) {
     ? `<div class="files-list-head"><b>Загружено файлов: ${files.length}</b><span>${formatFileSize(files.reduce((sum,f)=>sum+(Number(f.size)||0),0))}</span></div>${fileListHtml(files)}`
     : '<p class="muted-text">К этой заявке файлы пока не загружены.</p>';
   bindActionButtons();
+  renderGallery(box,files);
 }
 async function uploadFilesFromPanel() {
   const requestId = $("filesRequestSelect")?.value;
@@ -4354,6 +4358,7 @@ function openFileInDrive(key) {
 }
 function openFilePreview(key) {
   const file = filesCache.find((x) => x.key === key);
+  if(file?.provider==='b2'&&galleryIsPhoto(file))return galleryOpen(file);
   if(file?.provider==='b2')return previewB2(file);
   releaseB2Preview();
   if (!file) return msg("Файл не найден. Обновите страницу.");
@@ -5780,3 +5785,20 @@ function initBranchDirectoryUI(){
   try{const data=await crmDirectoryApi({action:'deleteEmployee',revision:crmDirectoryState.revision,id:$('accountId').value,key:$('accountWorker').value});applyEmployeeDirectory(data,'Сотрудник удалён.');}catch(error){directoryMessage(error.message,true);}finally{b.disabled=false;$('directoryAccountSave').disabled=false;}
  };
 }
+
+// Fast gallery: session-only bounded cache; originals never retained in cache.
+
+function galleryClear(){galleryEpoch++;galleryViewSeq++;galleryCache.clear();galleryPending.clear();galleryBytes=0;document.querySelectorAll('.crm-gallery img').forEach(x=>{x.removeAttribute('src');});}
+function galleryIsPhoto(f){return /\.(jpe?g|png|webp|bmp|avif|gif)$/i.test(f.originalName||f.name||'');}
+async function galleryCompress(blob){
+ if(!/\.(jpe?g|png|webp|bmp|avif|gif)$/i.test(blob.name||'')&&!/^image\/(jpeg|png|webp|bmp|avif|gif)$/.test(blob.type))return null;
+ const url=URL.createObjectURL(blob);try{const img=new Image();img.src=url;await img.decode();const scale=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);for(const q of [.78,.62,.45,.3]){const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(b&&b.size<=524288)return b;}return null;}finally{URL.revokeObjectURL(url);}
+}
+function galleryKey(f){return JSON.stringify([crmActiveBranch,currentUser?.id,f.requestId,f.key,f.uploadedAt]);}
+function galleryTrim(){const now=Date.now();for(const [k,v] of galleryCache){if(now-v.time>7*86400000){galleryBytes-=v.blob.size;galleryCache.delete(k);}}while(galleryBytes>100*1024*1024){const k=galleryCache.keys().next().value;galleryBytes-=galleryCache.get(k).blob.size;galleryCache.delete(k);}}
+async function gallerySmall(f){const k=galleryKey(f);galleryTrim();if(galleryCache.has(k)){const v=galleryCache.get(k);galleryCache.delete(k);galleryCache.set(k,v);return v.blob;}if(galleryPending.has(k))return galleryPending.get(k);const epoch=galleryEpoch;const task=(async()=>{const raw=await b2Api('read',{},{requestId:f.requestId,key:f.key,quality:'preview'});const b=f.previewId&&raw.type==='image/jpeg'&&raw.size<=524288?raw:await galleryCompress(raw);if(!b)throw Error('Быстрый просмотр недоступен');if(epoch===galleryEpoch){galleryCache.set(k,{blob:b,time:Date.now()});galleryBytes+=b.size;galleryTrim();}return b;})();galleryPending.set(k,task);try{return await task;}finally{if(galleryPending.get(k)===task)galleryPending.delete(k);}}
+function galleryImg(img,blob){const url=URL.createObjectURL(blob);img.onload=img.onerror=()=>URL.revokeObjectURL(url);img.src=url;}
+function renderGallery(box,files){const photos=files.filter(f=>f.provider==='b2'&&galleryIsPhoto(f));const panel=document.createElement('section');panel.className='crm-gallery';const zip=document.createElement('button');zip.type='button';zip.textContent='Скачать все файлы ZIP';zip.onclick=()=>galleryZip(files,zip);if(files.length)panel.append(zip);if(photos.length){const status=document.createElement('p');status.textContent='Подготовка фото…';panel.append(status);const grid=document.createElement('div');grid.className='crm-gallery-grid';panel.append(grid);let done=0,failed=0;const epoch=galleryEpoch;const jobs=photos.map(f=>{const b=document.createElement('button');b.type='button';b.className='crm-gallery-tile';const img=document.createElement('img');img.alt=f.originalName;const label=document.createElement('span');label.textContent=f.originalName;b.append(img,label);b.onclick=()=>galleryOpen(f,photos);grid.append(b);return async()=>{try{const blob=await gallerySmall(f);if(panel.isConnected&&epoch===galleryEpoch)galleryImg(img,blob);}catch{failed++;}finally{done++;status.textContent=`Фото: ${done-failed} из ${photos.length}${failed?' · недоступно: '+failed:''}`;}};});let next=0;const run=async()=>{while(panel.isConnected&&epoch===galleryEpoch&&next<jobs.length)await jobs[next++]();};box.prepend(panel);void Promise.all([run(),run(),run()]);}else if(files.length)box.prepend(panel);}
+function galleryOpen(file,photos){photos=photos||sortFileList(filesCache.filter(f=>f.requestId===file.requestId&&f.provider==='b2'&&galleryIsPhoto(f)));if(!photos.some(f=>f.key===file.key))photos=[file];let index=photos.findIndex(f=>f.key===file.key);const d=$('filePreviewDialog'),content=$('filePreviewContent');releaseB2Preview();content.classList.remove('fv-mode');$('filePreviewOpenLink').style.display='none';$('filePreviewDownloadLink').style.display='none';if(!d.open)d.showModal();const seq=++galleryViewSeq;let frame=0;const show=async(original=false)=>{const ticket=++frame;const f=photos[index];$('filePreviewTitle').textContent=f.originalName;$('filePreviewMeta').textContent=`Фото ${index+1} из ${photos.length}`;const wrap=document.createElement('div');wrap.className='crm-gallery-view';const nav=document.createElement('div');nav.className='crm-gallery-nav';const button=(text,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;nav.append(b);return b;};button('←',()=>move(-1));button(original?'Быстрый просмотр':'Открыть оригинал',()=>show(!original));button('→',()=>move(1));button('Скачать',()=>downloadB2(f));const img=document.createElement('img');img.alt='Загрузка…';img.onclick=()=>img.classList.toggle('gallery-zoom');wrap.append(nav,img);content.replaceChildren(wrap);let x=0;img.ontouchstart=e=>{x=e.changedTouches[0].clientX;};img.ontouchend=e=>{const dx=e.changedTouches[0].clientX-x;if(!img.classList.contains('gallery-zoom')&&Math.abs(dx)>60)move(dx<0?1:-1);};try{const blob=original?await b2Api('read',{},{requestId:f.requestId,key:f.key}):await gallerySmall(f);if(d.open&&seq===galleryViewSeq&&ticket===frame)galleryImg(img,blob);}catch(e){img.alt=e.message+' — попробуйте оригинал';}};const move=n=>{index=(index+n+photos.length)%photos.length;void show();};const keys=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1);}};d.addEventListener('keydown',keys);d.addEventListener('close',()=>{galleryViewSeq++;d.removeEventListener('keydown',keys);},{once:true});void show();}
+// ZIP STORE, UTF-8 filenames, CRC32; bounded memory on mobile.
+async function galleryZip(files,button){const limit=250*1024*1024;let total=0,offset=0;const parts=[],central=[],used=new Set();const table=Uint32Array.from({length:256},(_,i)=>{for(let j=0;j<8;j++)i=i&1?0xedb88320^(i>>>1):i>>>1;return i>>>0;});const header=(n)=>{const a=new Uint8Array(n),v=new DataView(a.buffer);return {a,w:(p,x)=>v.setUint16(p,x,true),d:(p,x)=>v.setUint32(p,x,true)};};button.disabled=true;try{if(files.some(f=>f.provider!=='b2'))throw Error('В заявке есть старые вложения Google Drive. Скачайте их отдельно: доступ к оригиналам зависит от Google.');if(files.reduce((n,f)=>n+f.size,0)>limit)throw Error('Архив больше 250 МиБ. Скачайте файлы отдельно.');for(const [i,f] of files.entries()){button.textContent=`Архив: ${i+1} из ${files.length}`;const blob=await b2Api('read',{},{requestId:f.requestId,key:f.key});total+=blob.size;if(total>limit)throw Error('Архив больше 250 МиБ');let name=(f.originalName||'file').replace(/[\\/\x00-\x1f]/g,'_');if(name==='.'||name==='..')name='file';const base=name;let n=1;while(used.has(name))name=`${n++}_${base}`;used.add(name);const bytes=new TextEncoder().encode(name);let crc=0xffffffff;for(const b of new Uint8Array(await blob.arrayBuffer()))crc=table[(crc^b)&255]^(crc>>>8);crc=(crc^0xffffffff)>>>0;const h=header(30);h.d(0,0x04034b50);h.w(4,20);h.w(6,2048);h.d(14,crc);h.d(18,blob.size);h.d(22,blob.size);h.w(26,bytes.length);parts.push(h.a,bytes,blob);const c=header(46);c.d(0,0x02014b50);c.w(4,20);c.w(6,20);c.w(8,2048);c.d(16,crc);c.d(20,blob.size);c.d(24,blob.size);c.w(28,bytes.length);c.d(42,offset);central.push(c.a,bytes);offset+=30+bytes.length+blob.size;}const end=header(22);end.d(0,0x06054b50);end.w(8,files.length);end.w(10,files.length);end.d(12,central.reduce((n,a)=>n+a.length,0));end.d(16,offset);const url=URL.createObjectURL(new Blob([...parts,...central,end.a],{type:'application/zip'}));const a=document.createElement('a');a.href=url;a.download='Заявка-'+files[0].requestId+'.zip';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}catch(e){msg(e.message);alert(e.message);}finally{button.disabled=false;button.textContent='Скачать все файлы ZIP';}}
