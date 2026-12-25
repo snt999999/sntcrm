@@ -385,7 +385,9 @@ const NOTIFICATION_TEMPLATES = {
 };
 
 let personalPayrollSequence=0, payrollSettingsPublishing=false, payoutSaving=false;
-window.solncanetCanReload = () => !document.querySelector("dialog[open]") && !hasAnyUnsavedChanges() && !requestSaving && !quickAddSaving && !autosaveBusy && !payrollSettingsPublishing && !payoutSaving && !($("payoutAmount")?.value);
+let b2Uploading=false,b2ActiveInput=null,b2UploadBatch=null;
+const b2RetryBatches=new Map();
+window.solncanetCanReload = () => !b2Uploading && !document.querySelector("dialog[open]") && !hasAnyUnsavedChanges() && !requestSaving && !quickAddSaving && !autosaveBusy && !payrollSettingsPublishing && !payoutSaving && !($("payoutAmount")?.value);
 const galleryCache=new Map(),galleryPending=new Map();let galleryBytes=0,galleryEpoch=0,galleryViewSeq=0;
 try { init(); } catch (error) { showAdminRuntimeError(error); }
 
@@ -396,7 +398,7 @@ function init() {
   if (saved) login(saved);
 
   els.loginForm.addEventListener("submit", (e) => { e.preventDefault(); login(els.passwordInput.value.trim()); });
-  els.logoutBtn.addEventListener("click", async () => { els.logoutBtn.disabled=true; try { await window.crmPushLogout?.(pwd()); } finally { els.logoutBtn.disabled=false; } galleryClear(); localStorage.removeItem(storage.password); localStorage.removeItem(storage.userName); records = []; currentUser = null; clearPersonalPayroll(); sessionStorage.removeItem("solncanet_crm_branch"); location.replace(location.pathname); });
+  els.logoutBtn.addEventListener("click", async () => { if(b2Uploading)return msg("Дождитесь окончания загрузки файлов."); els.logoutBtn.disabled=true; try { await window.crmPushLogout?.(pwd()); } finally { els.logoutBtn.disabled=false; } galleryClear(); localStorage.removeItem(storage.password); localStorage.removeItem(storage.userName); records = []; currentUser = null; clearPersonalPayroll(); sessionStorage.removeItem("solncanet_crm_branch"); location.replace(location.pathname); });
   els.refreshBtn.addEventListener("click", load);
   els.listBtn.addEventListener("click", () => setView("list"));
   els.calendarBtn.addEventListener("click", () => setView("calendar"));
@@ -598,7 +600,7 @@ function updateMobileBottomNavActive() {
 }
 function initAccidentalActionProtection() {
   window.addEventListener("beforeunload", (event) => {
-    if (!hasAnyUnsavedChanges()) return;
+    if (!b2Uploading && !hasAnyUnsavedChanges()) return;
     event.preventDefault();
     event.returnValue = "";
   });
@@ -1835,7 +1837,7 @@ function openRequest(id) {
   requestCreateCalendarEvent = null;
   current = records.find((r) => String(r.id) === String(id));
   if (!current) return;
-  const fileInput=$("requestFileInput");if(fileInput){fileInput.value="";showPendingFiles(fileInput);}
+  resetFileUploadSelection($("requestFileInput"));
   if($("requestB2Status"))$("requestB2Status").textContent="";
   clearFormError("request");
   setRequestCreateModeUI(false);
@@ -1908,6 +1910,7 @@ function requestCopyPrefill(record) {
 }
 
 function copyRequestById(id) {
+  if(b2Uploading&&b2ActiveInput?.id==="requestFileInput")return msg("Дождитесь окончания загрузки файлов заявки.");
   const record = records.find((r) => String(r.id) === String(id));
   if (!record) return msg("Заявка для копирования не найдена");
   if (els.dialog?.open) els.dialog.close();
@@ -2120,6 +2123,7 @@ async function deleteOnlineBooking(record, reason='Удалено вручную
   }
 }
 async function cancelCurrentRequest() {
+  if(b2Uploading&&b2ActiveInput?.id==="requestFileInput")return msg("Дождитесь окончания загрузки файлов заявки.");
   if (!canDeleteRecords()) return msg("У вас нет прав на удаление. Можно создавать и редактировать, но нельзя удалять.");
   if (!current) return;
   const reason = els.cancelReason.value.trim() || 'Удалено вручную';
@@ -2589,15 +2593,12 @@ function setRequestCreateModeUI(isCreate) {
   const title = document.querySelector('#requestDialog details.files-box summary');
   if (title && isCreate) title.textContent = "Файлы этой заявки — после создания";
   else if (title) title.textContent = "Файлы этой заявки";
-  const requestFileInput = $("requestFileInput");
-  const requestUploadBtn = $("requestUploadBtn");
   const requestFilesRefreshBtn = $("requestFilesRefreshBtn");
   const requestCreateForFilesBtn = $("requestCreateForFilesBtn");
   const filesDetails = $("requestFilesDetails");
   if (requestCreateForFilesBtn) requestCreateForFilesBtn.hidden = !Boolean(isCreate);
   if (filesDetails && isCreate) filesDetails.open = true;
-  if (requestFileInput) requestFileInput.disabled = Boolean(isCreate);
-  if (requestUploadBtn) requestUploadBtn.disabled = Boolean(isCreate);
+  syncFileUploadControls();
   if (requestFilesRefreshBtn) requestFilesRefreshBtn.disabled = Boolean(isCreate);
   if (els.requestGoogleCreateBtn) els.requestGoogleCreateBtn.disabled = Boolean(isCreate);
   if (els.sendNotifyBtn) els.sendNotifyBtn.disabled = Boolean(isCreate);
@@ -2608,6 +2609,8 @@ function setRequestCreateModeUI(isCreate) {
 function resetRequestDialogForCreate(prefill = {}) {
   current = null;
   requestCreateMode = true;
+  resetFileUploadSelection($("requestFileInput"));
+  if($("requestB2Status"))$("requestB2Status").textContent="";
   requestCreateCalendarEvent = prefill && prefill.calendarEvent ? prefill.calendarEvent : null;
   clearFormError("request");
   setRequestCreateModeUI(true);
@@ -2654,6 +2657,7 @@ function resetRequestDialogForCreate(prefill = {}) {
   setAutosaveStatus("Новая заявка ещё не сохранена");
 }
 function openFullRequestCreate(prefill = null) {
+  if(b2Uploading&&b2ActiveInput?.id==="requestFileInput")return msg("Дождитесь окончания загрузки файлов заявки.");
   const restoredDraft = null;
   if (restoredDraft) prefill = restoredDraft;
   if (els.quickAddDialog?.open) els.quickAddDialog.close();
@@ -2745,7 +2749,7 @@ function focusRequestFilesBlock() {
       details.classList.add("attention-pulse");
       setTimeout(() => details.classList.remove("attention-pulse"), 2200);
     }
-    if (input && !input.disabled) input.focus({ preventScroll: true });
+    const picker=$("requestPickFiles");if(picker&&!picker.disabled)picker.focus({preventScroll:true});
   }, 180);
 }
 
@@ -3916,12 +3920,12 @@ async function testB2Storage(){
  buttons.forEach(b=>{b.disabled=true;b.textContent='Проверяю…';});
  setB2ConnectionStatus('pending','Проверяем Backblaze B2: загрузка, чтение и удаление тестового файла…');
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);
- try{const vr=await crmFetch('/app-version?_='+Date.now(),{cache:'no-store',signal:controller.signal});const v=await vr.json();if(v.version!=='2026.12.25-7')throw Error('На сервере работает версия '+(v.version||'неизвестна')+'. Требуется 2026.12.25-7. Проверьте Production deployment Cloudflare Pages.');const d=await b2Api('test',{method:'POST',signal:controller.signal});if(d.version!==v.version)throw Error('Ответ B2 получен от старого обработчика. Требуется Production deployment новой версии.');const text='Backblaze B2 подключён. '+d.message+' · '+d.bucket+' · сервер: '+d.version;setB2ConnectionStatus('success',text);msg(text);}
+ try{const vr=await crmFetch('/app-version?_='+Date.now(),{cache:'no-store',signal:controller.signal});const v=await vr.json();if(v.version!=='2026.12.25-9')throw Error('На сервере работает версия '+(v.version||'неизвестна')+'. Требуется 2026.12.25-9. Проверьте Production deployment Cloudflare Pages.');const d=await b2Api('test',{method:'POST',signal:controller.signal});if(d.version!==v.version)throw Error('Ответ B2 получен от старого обработчика. Требуется Production deployment новой версии.');const text='Backblaze B2 подключён. '+d.message+' · '+d.bucket+' · сервер: '+d.version;setB2ConnectionStatus('success',text);msg(text);}
  catch(e){const text='Проверка не пройдена: '+(e.name==='AbortError'?'сервер не ответил за 45 секунд. Повторите проверку.':e.message);setB2ConnectionStatus('error',text);msg(text);}
  finally{clearTimeout(timer);b2TestRunning=false;buttons.forEach((b,i)=>{b.disabled=false;b.textContent=labels[i];});}
 }
 const B2_MAX_FILE_BYTES=25*1024*1024;
-let b2Uploading=false,b2ActiveInput=null;
+
 function pendingBox(input){return $(input?.id==='requestFileInput'?'requestFilesPendingList':'filesPendingList');}
 function showPendingFiles(input,states=[],snapshot=null){
  if(b2Uploading&&input===b2ActiveInput&&!snapshot)return;
@@ -3933,7 +3937,7 @@ function showPendingFiles(input,states=[],snapshot=null){
   const row=document.createElement('div');row.className='file-pending-row';row.dataset.uploadIndex=String(i);
   const top=document.createElement('div');top.className='file-pending-heading';
   const name=document.createElement('span');name.className='file-pending-name';name.textContent=f.name;name.title=f.name;
-  const pct=document.createElement('b');pct.className='file-pending-percent';pct.textContent='0%';top.append(name,pct);
+  const pct=document.createElement('b');pct.className='file-pending-percent';pct.textContent='0%';const indicator=document.createElement('span');indicator.className='file-pending-indicator';indicator.append(gallerySpinner(),pct);top.append(name,indicator);
   const bar=document.createElement('progress');bar.max=100;bar.value=0;bar.setAttribute('aria-label','Загрузка: '+f.name);bar.className='file-upload-progress';
   const sub=document.createElement('small');sub.className='file-pending-status';row.append(top,bar,sub);box.append(row);
   updatePendingFile(input,i,states[i]||{pct:0,state:'waiting',text:'Ожидает загрузки · '+formatFileSize(f.size)});
@@ -3961,14 +3965,107 @@ async function uploadB2XHR(requestId,file,onProgress){
   xhr.send(form);
  });
 }
+function fileUploadScope(input){return input?.id==='requestFileInput'?'request':'files';}
+function fileUploadTarget(input){
+ return fileUploadScope(input)==='request'?(requestCreateMode?'':String(current?.id||'')):String($('filesRequestSelect')?.value||'');
+}
+function uploadBatchMatches(input,requestId=fileUploadTarget(input)){
+ return Boolean(b2UploadBatch&&b2UploadBatch.input===input&&b2UploadBatch.requestId===String(requestId)&&b2UploadBatch.branch===crmActiveBranch);
+}
+function fileUploadBlockReason(input){
+ if(!fileUploadTarget(input))return fileUploadScope(input)==='request'?'Сначала создайте заявку':'Сначала выберите заявку';
+ if(b2Uploading&&(!uploadBatchMatches(input)||!b2UploadBatch.accepting))return 'Дождитесь завершения загрузки';
+ return '';
+}
+function syncFileUploadControls(){
+ for(const [scope,id] of [['files','filesUploadInput'],['request','requestFileInput']]){
+  const input=$(id),zone=$(scope+'AutoDrop'),pick=$(scope+'PickFiles'),retry=$(scope+'RetryBtn');
+  if(!input||!zone||!pick)continue;
+  const reason=fileUploadBlockReason(input),active=uploadBatchMatches(input);
+  const retryBatch=b2RetryBatches.get(id);
+  input.disabled=pick.disabled=Boolean(reason);
+  zone.dataset.state=reason?'blocked':active?'uploading':'idle';
+  if(reason)zone.classList.remove('is-dragover');
+  pick.querySelector('strong').textContent=reason|| (active?'Добавить ещё файлы':'Выбрать файлы');
+  pick.querySelector('.crm-upload-caption').textContent=reason?(active?'Обновляем список вложений':b2Uploading?'Другая загрузка ещё продолжается':scope==='request'?'Файлы можно добавить после сохранения':'Загрузка станет доступна после выбора заявки'):active?'Новые файлы добавятся в очередь':'Загрузка начнётся автоматически';
+  if(retry){
+   retry.hidden=!retryBatch||retryBatch.requestId!==fileUploadTarget(input)||retryBatch.branch!==crmActiveBranch;
+   retry.disabled=b2Uploading||Boolean(reason);
+   if(!retry.hidden)retry.textContent='Повторить неудачные загрузки ('+retryBatch.files.length+')';
+  }
+ }
+ if($('filesRequestSelect'))$('filesRequestSelect').disabled=b2Uploading;
+}
+function resetFileUploadSelection(input){
+ if(!input||b2UploadBatch?.input===input)return;
+ input.value='';b2RetryBatches.delete(input.id);showPendingFiles(input);syncFileUploadControls();
+}
+function uploadStatusForInput(input,text){
+ if(fileUploadScope(input)==='request'){
+  if($('requestB2Status'))$('requestB2Status').textContent=text;
+ }else setFilesStatus(text);
+}
+async function startFileUpload(input,selected){
+ const files=Array.from(selected||[]);
+ if(!files.length)return;
+ const reason=fileUploadBlockReason(input);
+ if(reason){uploadStatusForInput(input,reason+'.');msg(reason+'.');return;}
+ const requestId=fileUploadTarget(input);
+ await uploadFiles(requestId,files,input,text=>uploadStatusForInput(input,text));
+}
+function retryFailedFiles(input){
+ const retry=b2RetryBatches.get(input?.id);
+ if(!retry||retry.requestId!==fileUploadTarget(input)||retry.branch!==crmActiveBranch||b2Uploading)return;
+ // Explicit retry only, because a connection failure can leave an upload's server result uncertain.
+ if(retry.uncertain&&!confirm('При обрыве связи файл мог сохраниться. Проверьте список вложений, чтобы избежать дублей. Повторить неудачные загрузки?'))return;
+ return startFileUpload(input,retry.files);
+}
+function isFileDrag(event){
+ const dt=event.dataTransfer;return Boolean(dt&&(Array.from(dt.types||[]).some(t=>t==='Files'||t==='application/x-moz-file')||dt.files?.length));
+}
+function bindAutoUpload(input,zone,pick,retry){
+ if(!input||!zone||!pick)return;
+ pick.addEventListener('click',()=>{if(!fileUploadBlockReason(input))input.click();});
+ input.addEventListener('change',()=>{
+  const selected=Array.from(input.files||[]);
+  // Reset immediately, so selecting the same file again still dispatches change.
+  input.value='';
+  if(selected.length)void startFileUpload(input,selected);
+ });
+ retry?.addEventListener('click',()=>void retryFailedFiles(input));
+ zone.addEventListener('dragover',event=>{
+  if(!isFileDrag(event))return;
+  event.preventDefault();
+  const blocked=Boolean(fileUploadBlockReason(input));
+  if(event.dataTransfer)event.dataTransfer.dropEffect=blocked?'none':'copy';
+  zone.classList.toggle('is-dragover',!blocked);
+ });
+ zone.addEventListener('dragleave',event=>{if(!event.relatedTarget||!zone.contains(event.relatedTarget))zone.classList.remove('is-dragover');});
+ zone.addEventListener('drop',event=>{
+  if(!isFileDrag(event))return;
+  event.preventDefault();event.stopPropagation();zone.classList.remove('is-dragover');
+  if(event.dataTransfer?.files?.length)void startFileUpload(input,event.dataTransfer.files);
+ });
+}
 async function uploadFilesB2(requestId,fileList,input,statusFn=setFilesStatus){
- const files=[...(fileList||[])];
- if(!files.length)return statusFn('Выберите файлы для загрузки');
- if(b2Uploading)return statusFn('Дождитесь окончания предыдущей загрузки');
- const buttons=[$('filesUploadBtn'),$('requestUploadBtn'),$('filesUploadInput'),$('requestFileInput'),$('filesRequestSelect')].filter(Boolean);
- const oldDisabled=buttons.map(b=>b.disabled);buttons.forEach(b=>b.disabled=true);b2Uploading=true;b2ActiveInput=input;
- const states=files.map(f=>({pct:0,state:'waiting',text:'Ожидает загрузки · '+formatFileSize(f.size)}));
- let count=0;let failure='';const failed=[];showPendingFiles(input,states,files);
+ const incoming=Array.from(fileList||[]);
+ if(!incoming.length)return statusFn('Выберите файлы для загрузки');
+ if(!input||!requestId||String(requestId)!==fileUploadTarget(input))return statusFn('Выберите заявку для привязки файлов.');
+ const waiting=f=>({pct:0,state:'waiting',text:'Ожидает загрузки · '+formatFileSize(f.size)});
+ if(b2Uploading){
+  if(!uploadBatchMatches(input,requestId)||!b2UploadBatch.accepting)return statusFn('Дождитесь окончания предыдущей загрузки');
+  // One serial queue for a single request; never run simultaneous B2 mutations from this browser.
+  b2UploadBatch.files.push(...incoming);
+  b2UploadBatch.states.push(...incoming.map(waiting));
+  showPendingFiles(input,b2UploadBatch.states,b2UploadBatch.files);
+  statusFn('Добавлено в очередь: '+incoming.length+' · всего файлов: '+b2UploadBatch.files.length);
+  return;
+ }
+ const batch={input,requestId:String(requestId),branch:crmActiveBranch,files:incoming,states:incoming.map(waiting),accepting:true};
+ b2UploadBatch=batch;b2Uploading=true;b2ActiveInput=input;b2RetryBatches.delete(input.id);
+ const {files,states}=batch;
+ let count=0,failure='',uncertain=false;const failed=[];
+ syncFileUploadControls();showPendingFiles(input,states,files);
  const set=(i,state,pct,message)=>{states[i]={pct:pct==null?states[i].pct:Math.max(states[i].pct,pct),state,text:message};updatePendingFile(input,i,states[i]);};
  try{
   for(let i=0;i<files.length;i++){
@@ -3976,24 +4073,24 @@ async function uploadFilesB2(requestId,fileList,input,statusFn=setFilesStatus){
    try{
     if(!file.size||file.size>B2_MAX_FILE_BYTES)throw Error('Размер файла должен быть от 1 байта до 25 МиБ');
     if(!window.CRMFileViewer||!Object.hasOwn(window.CRMFileViewer.formats,window.CRMFileViewer.ext(file.name)))throw Error('Формат файла не поддерживается');
-    set(i,'uploading',0,'Начинаем загрузку…');statusFn('Backblaze B2: '+(i+1)+' из '+files.length+' — '+file.name);
+    set(i,'uploading',0,'Начинаем загрузку…');statusFn('Загрузка: '+(i+1)+' из '+files.length+' — '+file.name);
     const result=await uploadB2XHR(requestId,file,(pct,message)=>set(i,'uploading',pct,message));
     count++;set(i,'done',100,'Загружен и прикреплён к заявке');
     if(result.file){try{filesCache=mergeFilesUnique([normalizeFileMeta(result.file,requestId),...filesCache]);renderFiles();if(current&&String(current.id)===String(requestId))renderRequestFiles(requestId);}catch(err){console.warn('Файл сохранён, но обновление списка отложено',err);}}
-   }catch(e){failed.push(file);set(i,'error',null,'Ошибка: '+e.message);if(!failure)failure=e.message;}
+   }catch(e){failed.push(file);if(/соединение|время ожидания|прервана|некорректный ответ/i.test(e.message))uncertain=true;set(i,'error',null,'Ошибка: '+e.message);if(!failure)failure=e.message;}
   }
  }finally{
+  batch.accepting=false;syncFileUploadControls();
+  statusFn('Обновляем список вложений…');
   try{await reloadRecordsFromSupabase();if(current&&String(current.id)===String(requestId))current=records.find(r=>String(r.id)===String(current.id))||current;await loadFiles(true);renderAll();}
   catch(e){failure+=(failure?' · ':'')+'Не удалось обновить список: '+e.message;}
-  let reselect=false;
-  if(input){input.value='';if(failed.length){try{const dt=new DataTransfer();failed.forEach(f=>dt.items.add(f));input.files=dt.files;if(input.files.length!==failed.length)reselect=true;}catch{reselect=true;}}}
-  b2Uploading=false;b2ActiveInput=null;buttons.forEach((b,i)=>b.disabled=oldDisabled[i]);
-  // Keep the result of every upload visible until a new selection is made.
-  showPendingFiles(input,states,files);
-  const notice='Загружено: '+count+' из '+files.length+(failed.length?' · Ошибок: '+failed.length+(reselect?' · Выберите неудачные файлы заново':' · Для повтора нажмите «Загрузить»'):'')+(failure?' · '+failure:'');
-  if($('filesStatus'))$('filesStatus').textContent=notice;
-  if($('requestB2Status')&&current&&String(current.id)===String(requestId))$('requestB2Status').textContent=notice;
-  msg(notice);
+  input.value='';
+  if(failed.length)b2RetryBatches.set(input.id,{requestId:batch.requestId,branch:batch.branch,files:failed,uncertain});
+  b2Uploading=false;b2ActiveInput=null;b2UploadBatch=null;
+  // Retain results and progress for every file, including those added while uploading.
+  showPendingFiles(input,states,files);syncFileUploadControls();
+  const notice='Загружено: '+count+' из '+files.length+(failed.length?' · Ошибок: '+failed.length:'')+(failure?' · '+failure:'');
+  statusFn(notice);msg(notice);
  }
 }
 let b2PreviewUrl='',b2PreviewSeq=0,b2PreviewController=null,b2PreviewUrls=[],b2PreviewCleanup=[];
@@ -4035,32 +4132,20 @@ async function deleteB2(file){
 }
 
 function initFileServiceEvents() {
-  const uploadBtn = $("filesUploadBtn");
-  const refreshBtn = $("filesRefreshBtn");
-  const testBtn = $("googleDriveTestBtn");
-  const testBtnSettings = $("googleDriveTestBtnSettings");
-  const requestUploadBtn = $("requestUploadBtn");
-  const requestFilesRefreshBtn = $("requestFilesRefreshBtn");
-  const zone = $("filesDropZone");
-  if (uploadBtn) uploadBtn.addEventListener("click", () => uploadFilesFromPanel());
-  if (refreshBtn) refreshBtn.addEventListener("click", () => load());
-  if (testBtn) testBtn.addEventListener("click", testB2Storage);
-  if (testBtnSettings) testBtnSettings.addEventListener("click", testB2Storage);
+  const refreshBtn=$("filesRefreshBtn"),testBtn=$("googleDriveTestBtn"),testBtnSettings=$("googleDriveTestBtnSettings");
+  const requestFilesRefreshBtn=$("requestFilesRefreshBtn");
+  if(refreshBtn)refreshBtn.addEventListener("click",()=>load());
+  if(testBtn)testBtn.addEventListener("click",testB2Storage);
+  if(testBtnSettings)testBtnSettings.addEventListener("click",testB2Storage);
   $("filePreviewDialog")?.addEventListener("close",()=>{releaseB2Preview();});
-  if (requestUploadBtn) requestUploadBtn.addEventListener("click", () => uploadFilesForCurrentRequest());
   if (requestFilesRefreshBtn) requestFilesRefreshBtn.addEventListener("click", async () => {requestFilesRefreshBtn.disabled=true;try{await reloadRecordsFromSupabase();if(current)current=records.find(r=>String(r.id)===String(current.id))||current;await loadFiles(false);if(current)renderRequestFiles(current.id);}catch(e){if($("requestB2Status"))$("requestB2Status").textContent="Ошибка обновления: "+e.message;}finally{requestFilesRefreshBtn.disabled=false;}});
-  for(const id of ["filesUploadInput","requestFileInput"]) $(id)?.addEventListener("change",event=>showPendingFiles(event.target));
-  if (zone) {
-    zone.addEventListener("dragover", (event) => { event.preventDefault(); zone.classList.add("is-dragover"); });
-    zone.addEventListener("dragleave", () => zone.classList.remove("is-dragover"));
-    zone.addEventListener("drop", (event) => {
-      event.preventDefault();
-      zone.classList.remove("is-dragover");
-      if(b2Uploading)return;
-      const input = $("filesUploadInput");
-      if (input && event.dataTransfer?.files?.length) {input.files = event.dataTransfer.files;showPendingFiles(input);}
-    });
-  }
+  bindAutoUpload($("filesUploadInput"),$("filesAutoDrop"),$("filesPickFiles"),$("filesRetryBtn"));
+  bindAutoUpload($("requestFileInput"),$("requestAutoDrop"),$("requestPickFiles"),$("requestRetryBtn"));
+  $("filesRequestSelect")?.addEventListener("change",()=>{resetFileUploadSelection($("filesUploadInput"));setFilesStatus("");syncFileUploadControls();});
+  // Dropping files outside the marked areas must not navigate away from the CRM.
+  document.addEventListener("dragover",event=>{if(isFileDrag(event))event.preventDefault();});
+  document.addEventListener("drop",event=>{if(isFileDrag(event))event.preventDefault();});
+  syncFileUploadControls();
 }
 async function loadFiles(silent = false) {
   filesCache = parseFilesFromRecords(records);
@@ -4093,12 +4178,14 @@ function renderFilesRequestSelect() {
   const select = $("filesRequestSelect");
   if (!select) return;
   const currentValue = select.value;
-  select.innerHTML = records.slice().sort(sortByDateDesc).map((r) => {
+  select.innerHTML = '<option value="">'+(records.length?'Выберите заявку':'Нет заявок')+'</option>'+records.slice().sort(sortByDateDesc).map((r) => {
     const f = r.fields || {};
     const label = `${requestDisplayNumber(r)} — ${f["Имя клиента"] || "без имени"} — ${f["Адрес"] || f["Авто"] || f["Услуга"] || "без адреса"}`;
     return `<option value="${e(r.id)}">${e(label)}</option>`;
-  }).join("") || '<option value="">Нет заявок</option>';
-  if (currentValue && [...select.options].some((o) => o.value === currentValue)) select.value = currentValue;
+  }).join("");
+  if(currentValue&&[...select.options].some(o=>o.value===currentValue))select.value=currentValue;
+  else if(currentValue)resetFileUploadSelection($("filesUploadInput"));
+  syncFileUploadControls();
 }
 function getLocalFilesFallback() {
   try { return JSON.parse(localStorage.getItem(storage.filesFallback) || "{}"); } catch (_) { return {}; }
@@ -4208,24 +4295,6 @@ function renderRequestFiles(requestId) {
     : '<p class="muted-text">К этой заявке файлы пока не загружены.</p>';
   bindActionButtons();
   renderGallery(box,files);
-}
-async function uploadFilesFromPanel() {
-  const requestId = $("filesRequestSelect")?.value;
-  const input = $("filesUploadInput");
-  if (!requestId) return setFilesStatus("Выберите заявку для привязки файлов");
-  await uploadFiles(requestId, input?.files, input, setFilesStatus);
-}
-async function uploadFilesForCurrentRequest() {
-  if (!current || requestCreateMode) {
-    const box = $("requestFilesBox");
-    if (box) box.innerHTML = `<p class="muted-text">Сначала создайте заявку, затем загрузите файлы.</p>`;
-    return;
-  }
-  const input = $("requestFileInput");
-  await uploadFiles(current.id, input?.files, input, (text) => {
-    const box = $("requestFilesBox");
-    if ($("requestB2Status")) $("requestB2Status").textContent=text; else if (box) box.innerHTML = `<p class="muted-text">${e(text)}</p>`;
-  });
 }
 async function uploadFiles(requestId, fileList, input, statusFn = setFilesStatus) {
   return uploadFilesB2(requestId,fileList,input,statusFn);
@@ -5788,7 +5857,11 @@ function initBranchDirectoryUI(){
 
 // Fast gallery: session-only bounded cache; originals never retained in cache.
 
-function galleryClear(){galleryEpoch++;galleryViewSeq++;galleryCache.clear();galleryPending.clear();galleryBytes=0;document.querySelectorAll('.crm-gallery img').forEach(x=>{x.removeAttribute('src');});}
+function galleryClear(){
+ galleryEpoch++;galleryViewSeq++;galleryCache.clear();galleryPending.clear();galleryBytes=0;
+ if($('filePreviewContent')?.classList.contains('gallery-mode'))$('filePreviewDialog').close();
+ document.querySelectorAll('.crm-gallery').forEach(x=>x.remove());
+}
 function galleryIsPhoto(f){return /\.(jpe?g|png|webp|bmp|avif|gif)$/i.test(f.originalName||f.name||'');}
 async function galleryCompress(blob){
  if(!/\.(jpe?g|png|webp|bmp|avif|gif)$/i.test(blob.name||'')&&!/^image\/(jpeg|png|webp|bmp|avif|gif)$/.test(blob.type))return null;
@@ -5796,9 +5869,133 @@ async function galleryCompress(blob){
 }
 function galleryKey(f){return JSON.stringify([crmActiveBranch,currentUser?.id,f.requestId,f.key,f.uploadedAt]);}
 function galleryTrim(){const now=Date.now();for(const [k,v] of galleryCache){if(now-v.time>7*86400000){galleryBytes-=v.blob.size;galleryCache.delete(k);}}while(galleryBytes>100*1024*1024){const k=galleryCache.keys().next().value;galleryBytes-=galleryCache.get(k).blob.size;galleryCache.delete(k);}}
-async function gallerySmall(f){const k=galleryKey(f);galleryTrim();if(galleryCache.has(k)){const v=galleryCache.get(k);galleryCache.delete(k);galleryCache.set(k,v);return v.blob;}if(galleryPending.has(k))return galleryPending.get(k);const epoch=galleryEpoch;const task=(async()=>{const raw=await b2Api('read',{},{requestId:f.requestId,key:f.key,quality:'preview'});const b=f.previewId&&raw.type==='image/jpeg'&&raw.size<=524288?raw:await galleryCompress(raw);if(!b)throw Error('Быстрый просмотр недоступен');if(epoch===galleryEpoch){galleryCache.set(k,{blob:b,time:Date.now()});galleryBytes+=b.size;galleryTrim();}return b;})();galleryPending.set(k,task);try{return await task;}finally{if(galleryPending.get(k)===task)galleryPending.delete(k);}}
-function galleryImg(img,blob){const url=URL.createObjectURL(blob);img.onload=img.onerror=()=>URL.revokeObjectURL(url);img.src=url;}
-function renderGallery(box,files){const photos=files.filter(f=>f.provider==='b2'&&galleryIsPhoto(f));const panel=document.createElement('section');panel.className='crm-gallery';const zip=document.createElement('button');zip.type='button';zip.textContent='Скачать все файлы ZIP';zip.onclick=()=>galleryZip(files,zip);if(files.length)panel.append(zip);if(photos.length){const status=document.createElement('p');status.textContent='Подготовка фото…';panel.append(status);const grid=document.createElement('div');grid.className='crm-gallery-grid';panel.append(grid);let done=0,failed=0;const epoch=galleryEpoch;const jobs=photos.map(f=>{const b=document.createElement('button');b.type='button';b.className='crm-gallery-tile';const img=document.createElement('img');img.alt=f.originalName;const label=document.createElement('span');label.textContent=f.originalName;b.append(img,label);b.onclick=()=>galleryOpen(f,photos);grid.append(b);return async()=>{try{const blob=await gallerySmall(f);if(panel.isConnected&&epoch===galleryEpoch)galleryImg(img,blob);}catch{failed++;}finally{done++;status.textContent=`Фото: ${done-failed} из ${photos.length}${failed?' · недоступно: '+failed:''}`;}};});let next=0;const run=async()=>{while(panel.isConnected&&epoch===galleryEpoch&&next<jobs.length)await jobs[next++]();};box.prepend(panel);void Promise.all([run(),run(),run()]);}else if(files.length)box.prepend(panel);}
-function galleryOpen(file,photos){photos=photos||sortFileList(filesCache.filter(f=>f.requestId===file.requestId&&f.provider==='b2'&&galleryIsPhoto(f)));if(!photos.some(f=>f.key===file.key))photos=[file];let index=photos.findIndex(f=>f.key===file.key);const d=$('filePreviewDialog'),content=$('filePreviewContent');releaseB2Preview();content.classList.remove('fv-mode');$('filePreviewOpenLink').style.display='none';$('filePreviewDownloadLink').style.display='none';if(!d.open)d.showModal();const seq=++galleryViewSeq;let frame=0;const show=async(original=false)=>{const ticket=++frame;const f=photos[index];$('filePreviewTitle').textContent=f.originalName;$('filePreviewMeta').textContent=`Фото ${index+1} из ${photos.length}`;const wrap=document.createElement('div');wrap.className='crm-gallery-view';const nav=document.createElement('div');nav.className='crm-gallery-nav';const button=(text,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;nav.append(b);return b;};button('←',()=>move(-1));button(original?'Быстрый просмотр':'Открыть оригинал',()=>show(!original));button('→',()=>move(1));button('Скачать',()=>downloadB2(f));const img=document.createElement('img');img.alt='Загрузка…';img.onclick=()=>img.classList.toggle('gallery-zoom');wrap.append(nav,img);content.replaceChildren(wrap);let x=0;img.ontouchstart=e=>{x=e.changedTouches[0].clientX;};img.ontouchend=e=>{const dx=e.changedTouches[0].clientX-x;if(!img.classList.contains('gallery-zoom')&&Math.abs(dx)>60)move(dx<0?1:-1);};try{const blob=original?await b2Api('read',{},{requestId:f.requestId,key:f.key}):await gallerySmall(f);if(d.open&&seq===galleryViewSeq&&ticket===frame)galleryImg(img,blob);}catch(e){img.alt=e.message+' — попробуйте оригинал';}};const move=n=>{index=(index+n+photos.length)%photos.length;void show();};const keys=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1);}};d.addEventListener('keydown',keys);d.addEventListener('close',()=>{galleryViewSeq++;d.removeEventListener('keydown',keys);},{once:true});void show();}
+async function galleryRead(f,quality,signal){
+ const controller=new AbortController();
+ const abort=()=>controller.abort();
+ if(signal?.aborted)abort();else signal?.addEventListener('abort',abort,{once:true});
+ const timer=setTimeout(abort,60000);
+ try{return await b2Api('read',{signal:controller.signal},{requestId:f.requestId,key:f.key,...(quality==='SD'?{quality:'preview'}:{})});}
+ catch(e){if(e.name==='AbortError'&&!signal?.aborted)throw Error('Истекло время ожидания. Повторите попытку.');throw e;}
+ finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);}
+}
+async function gallerySmall(f){
+ const k=galleryKey(f);galleryTrim();
+ if(galleryCache.has(k)){const v=galleryCache.get(k);galleryCache.delete(k);galleryCache.set(k,v);return v.blob;}
+ if(galleryPending.has(k))return galleryPending.get(k);
+ const epoch=galleryEpoch;
+ const task=(async()=>{
+  const raw=await galleryRead(f,'SD');
+  const b=f.previewId&&raw.type==='image/jpeg'&&raw.size<=524288?raw:await galleryCompress(raw);
+  if(!b)throw Error('Маленькая копия недоступна');
+  if(epoch===galleryEpoch){galleryCache.set(k,{blob:b,time:Date.now()});galleryBytes+=b.size;galleryTrim();}
+  return b;
+ })();
+ galleryPending.set(k,task);try{return await task;}finally{if(galleryPending.get(k)===task)galleryPending.delete(k);}
+}
+// Create the image off-screen; attach it only after it has loaded, never show a broken image.
+async function galleryImage(blob,name){
+ const img=new Image();img.alt=name||'Фото';img.decoding='async';img.draggable=false;
+ const url=URL.createObjectURL(blob);
+ try{await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('Не удалось декодировать фото'));img.src=url;});return img;}
+ finally{img.onload=img.onerror=null;URL.revokeObjectURL(url);}
+}
+function gallerySpinner(){
+ const spinner=document.createElement('span');spinner.className='crm-spinner';spinner.setAttribute('aria-hidden','true');return spinner;
+}
+function renderGallery(box,files){
+ const photos=files.filter(f=>f.provider==='b2'&&galleryIsPhoto(f));
+ const panel=document.createElement('section');panel.className='crm-gallery';
+ const zip=document.createElement('button');zip.type='button';zip.textContent='Скачать все файлы ZIP';zip.onclick=()=>galleryZip(files,zip);
+ if(files.length)panel.append(zip);
+ if(!photos.length){if(files.length)box.prepend(panel);return;}
+ const status=document.createElement('p');status.className='crm-gallery-status';status.setAttribute('role','status');status.textContent='Подготовка фото…';panel.append(status);
+ const grid=document.createElement('div');grid.className='crm-gallery-grid';panel.append(grid);
+ let done=0,failed=0;const epoch=galleryEpoch;
+ const active=()=>panel.isConnected&&epoch===galleryEpoch;
+ const jobs=photos.map(f=>{
+  const b=document.createElement('button');b.type='button';b.className='crm-gallery-tile';b.dataset.state='loading';b.setAttribute('aria-busy','true');
+  const name=f.originalName||f.name||'Фото';b.title=name;b.setAttribute('aria-label','Просмотреть '+name);
+  const media=document.createElement('span');media.className='crm-gallery-media';
+  const placeholder=document.createElement('span');placeholder.className='crm-gallery-placeholder';placeholder.append(gallerySpinner());media.append(placeholder);
+  const label=document.createElement('span');label.className='crm-gallery-label';label.textContent=name;
+  b.append(media,label);b.onclick=()=>galleryOpen(f,photos);grid.append(b);
+  return async()=>{
+   try{
+    const blob=await gallerySmall(f);if(!active())return;
+    const img=await galleryImage(blob,name);if(!active())return;
+    media.replaceChildren(img);b.dataset.state='ready';
+   }catch{
+    failed++;if(active()){
+     placeholder.textContent='Не загрузилось';const retry=document.createElement('small');retry.textContent='Нажмите для просмотра';placeholder.append(retry);b.dataset.state='error';
+    }
+   }finally{
+    done++;if(active()){b.removeAttribute('aria-busy');status.textContent=`Фото: ${done-failed} из ${photos.length}${failed?' · не загрузилось: '+failed:''}`;}
+   }
+  };
+ });
+ let next=0;const run=async()=>{while(active()&&next<jobs.length)await jobs[next++]();};
+ box.prepend(panel);void Promise.all([run(),run(),run()]);
+}
+function galleryOpen(file,photos){
+ photos=photos||sortFileList(filesCache.filter(f=>String(f.requestId)===String(file.requestId)&&f.provider==='b2'&&galleryIsPhoto(f)));
+ if(!photos.some(f=>f.key===file.key))photos=[file];
+ let index=photos.findIndex(f=>f.key===file.key);
+ const d=$('filePreviewDialog'),content=$('filePreviewContent');
+ releaseB2Preview();content.classList.remove('fv-mode');content.classList.add('gallery-mode');
+ $('filePreviewOpenLink').style.display='none';$('filePreviewDownloadLink').style.display='none';
+ if(!d.open)d.showModal();
+ const seq=++galleryViewSeq,previewSeq=b2PreviewSeq;
+ let frame=0,controller=null,quality='SD',displayed='',displayedKey='',img=null;
+ const active=()=>d.open&&seq===galleryViewSeq&&previewSeq===b2PreviewSeq;
+ const wrap=document.createElement('div');wrap.className='crm-gallery-view';
+ const nav=document.createElement('div');nav.className='crm-gallery-nav';
+ const button=(label,cls,fn,title)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;b.onclick=fn;if(title){b.title=title;b.setAttribute('aria-label',title);}return b;};
+ const prev=button('‹','gallery-arrow',()=>move(-1),'Предыдущее фото');
+ const next=button('›','gallery-arrow',()=>move(1),'Следующее фото');
+ prev.disabled=next.disabled=photos.length<2;
+ const qualityGroup=document.createElement('div');qualityGroup.className='gallery-quality';qualityGroup.setAttribute('role','group');qualityGroup.setAttribute('aria-label','Качество фото');
+ const sd=button('SD','gallery-quality-button',()=>show('SD'),'SD — сжатое фото');
+ const hd=button('HD','gallery-quality-button',()=>show('HD'),'HD — оригинальное качество');
+ qualityGroup.append(sd,hd);
+ const download=button('Скачать','gallery-download',async()=>{const f=photos[index];download.disabled=true;try{await downloadB2(f);}finally{download.disabled=false;}},'Скачать оригинальное фото');
+ nav.append(prev,qualityGroup,next,download);
+ const stage=document.createElement('div');stage.className='crm-gallery-stage';
+ const surface=document.createElement('div');surface.className='crm-gallery-surface';
+ const notice=document.createElement('div');notice.className='crm-gallery-notice';notice.setAttribute('role','status');
+ stage.append(surface,notice);wrap.append(nav,stage);content.replaceChildren(wrap);
+ const select=q=>{quality=q;sd.setAttribute('aria-pressed',String(q==='SD'));hd.setAttribute('aria-pressed',String(q==='HD'));};
+ const loading=q=>{notice.dataset.state='loading';notice.hidden=false;notice.replaceChildren(gallerySpinner(),document.createTextNode(q==='HD'?'Загрузка HD…':'Загрузка фото…'));stage.setAttribute('aria-busy','true');};
+ const error=(q,err)=>{notice.dataset.state='error';notice.hidden=false;notice.replaceChildren(document.createTextNode(q==='HD'?'Не удалось загрузить HD. ':'Не удалось загрузить SD. '),button('Повторить','gallery-retry',()=>show(q)));notice.title=err?.message||'';};
+ const show=async(q='SD')=>{
+  if(!active())return;
+  const f=photos[index],name=f.originalName||f.name||'Фото',key=galleryKey(f);
+  // Retain the current image during a quality change, but never show the previous photo on navigation.
+  const same=displayedKey===key&&!!img;
+  if(same&&displayed===q){++frame;controller?.abort();select(q);notice.hidden=true;stage.removeAttribute('aria-busy');return;}
+  if(quality===q&&same&&stage.getAttribute('aria-busy')==='true')return;
+  const ticket=++frame;controller?.abort();controller=new AbortController();const signal=controller.signal;
+  if(!same){surface.replaceChildren();img=null;displayed='';displayedKey='';stage.classList.remove('has-image');stage.scrollTop=stage.scrollLeft=0;}
+  select(q);$('filePreviewTitle').textContent=name;$('filePreviewMeta').textContent=`Фото ${index+1} из ${photos.length}`;loading(q);
+  const currentFrame=()=>active()&&ticket===frame&&!signal.aborted;
+  try{
+   const blob=q==='HD'?await galleryRead(f,'HD',signal):await gallerySmall(f);
+   if(!currentFrame())return;
+   const candidate=await galleryImage(blob,name);if(!currentFrame())return;
+   if(same&&img?.classList.contains('gallery-zoom'))candidate.classList.add('gallery-zoom');
+   candidate.onclick=()=>candidate.classList.toggle('gallery-zoom');
+   surface.replaceChildren(candidate);img=candidate;displayed=q;displayedKey=key;stage.classList.add('has-image');notice.hidden=true;
+  }catch(err){
+   if(currentFrame()){if(same)select(displayed);error(q,err);}
+  }finally{if(currentFrame())stage.removeAttribute('aria-busy');}
+ };
+ const move=n=>{if(photos.length<2)return;index=(index+n+photos.length)%photos.length;void show('SD');};
+ let x=0,y=0;
+ stage.addEventListener('touchstart',ev=>{if(ev.touches.length!==1){x=y=NaN;return;}x=ev.touches[0].clientX;y=ev.touches[0].clientY;},{passive:true});
+ stage.addEventListener('touchend',ev=>{const dx=ev.changedTouches[0].clientX-x,dy=ev.changedTouches[0].clientY-y;if(!img?.classList.contains('gallery-zoom')&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.3)move(dx<0?1:-1);},{passive:true});
+ const keys=ev=>{if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){ev.preventDefault();move(ev.key==='ArrowLeft'?-1:1);}};
+ d.addEventListener('keydown',keys);
+ b2PreviewCleanup.push(()=>{controller?.abort();d.removeEventListener('keydown',keys);content.classList.remove('gallery-mode');content.replaceChildren();});
+ void show('SD');
+}
 // ZIP STORE, UTF-8 filenames, CRC32; bounded memory on mobile.
 async function galleryZip(files,button){const limit=250*1024*1024;let total=0,offset=0;const parts=[],central=[],used=new Set();const table=Uint32Array.from({length:256},(_,i)=>{for(let j=0;j<8;j++)i=i&1?0xedb88320^(i>>>1):i>>>1;return i>>>0;});const header=(n)=>{const a=new Uint8Array(n),v=new DataView(a.buffer);return {a,w:(p,x)=>v.setUint16(p,x,true),d:(p,x)=>v.setUint32(p,x,true)};};button.disabled=true;try{if(files.some(f=>f.provider!=='b2'))throw Error('В заявке есть старые вложения Google Drive. Скачайте их отдельно: доступ к оригиналам зависит от Google.');if(files.reduce((n,f)=>n+f.size,0)>limit)throw Error('Архив больше 250 МиБ. Скачайте файлы отдельно.');for(const [i,f] of files.entries()){button.textContent=`Архив: ${i+1} из ${files.length}`;const blob=await b2Api('read',{},{requestId:f.requestId,key:f.key});total+=blob.size;if(total>limit)throw Error('Архив больше 250 МиБ');let name=(f.originalName||'file').replace(/[\\/\x00-\x1f]/g,'_');if(name==='.'||name==='..')name='file';const base=name;let n=1;while(used.has(name))name=`${n++}_${base}`;used.add(name);const bytes=new TextEncoder().encode(name);let crc=0xffffffff;for(const b of new Uint8Array(await blob.arrayBuffer()))crc=table[(crc^b)&255]^(crc>>>8);crc=(crc^0xffffffff)>>>0;const h=header(30);h.d(0,0x04034b50);h.w(4,20);h.w(6,2048);h.d(14,crc);h.d(18,blob.size);h.d(22,blob.size);h.w(26,bytes.length);parts.push(h.a,bytes,blob);const c=header(46);c.d(0,0x02014b50);c.w(4,20);c.w(6,20);c.w(8,2048);c.d(16,crc);c.d(20,blob.size);c.d(24,blob.size);c.w(28,bytes.length);c.d(42,offset);central.push(c.a,bytes);offset+=30+bytes.length+blob.size;}const end=header(22);end.d(0,0x06054b50);end.w(8,files.length);end.w(10,files.length);end.d(12,central.reduce((n,a)=>n+a.length,0));end.d(16,offset);const url=URL.createObjectURL(new Blob([...parts,...central,end.a],{type:'application/zip'}));const a=document.createElement('a');a.href=url;a.download='Заявка-'+files[0].requestId+'.zip';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}catch(e){msg(e.message);alert(e.message);}finally{button.disabled=false;button.textContent='Скачать все файлы ZIP';}}

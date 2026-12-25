@@ -1071,3 +1071,252 @@ body[data-google-calendar="disabled"] [data-section="calendarImport"]{display:no
   #requestFileInput::file-selector-button,#filesUploadInput::file-selector-button {transition:none}
   #requestFileInput::-webkit-file-upload-button,#filesUploadInput::-webkit-file-upload-button {transition:none}
 }
+
+/* v8 — uniform button hierarchy, without changing the existing CRM layout.
+   Low-specificity defaults also cover dynamically created buttons; calendar chips,
+   navigation, file-name links and other specialised controls keep their own styles. */
+:where(button) {
+  appearance:none;-webkit-appearance:none;
+  border:1px solid #d5deeb;border-radius:10px;
+  background:#fff;color:#1e3a8a;
+  padding:9px 13px;line-height:1.35;
+  cursor:pointer;touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+:where(button:enabled:hover){background:#eff6ff;border-color:#bfdbfe}
+button:focus-visible, .dialog-link-button:focus-visible{outline:2px solid #60a5fa;outline-offset:2px}
+button:disabled{cursor:not-allowed}
+button.ghost-small,button.ghost-action,button.ghost-mini {
+  border:1px solid #dbe5f1!important;border-radius:10px!important;
+  background:#f4f8fc!important;color:#285181!important;
+  min-height:38px;padding:8px 13px;
+  font-size:14px!important;font-weight:650!important;line-height:1.35;
+  white-space:normal;
+}
+button.ghost-small:enabled:hover,button.ghost-action:enabled:hover,button.ghost-mini:enabled:hover{
+  background:#e9f1fb!important;border-color:#aac4e8!important
+}
+.dialog-title-actions{gap:8px;align-items:center}
+.dialog-title-actions button{width:auto;max-width:100%;overflow-wrap:anywhere}
+#editRequestTopBtn {
+  background:#2563eb!important;color:#fff!important;border-color:#2563eb!important;
+  font-weight:750!important;min-height:42px;padding:9px 15px;
+}
+#editRequestTopBtn:enabled:hover{background:#1d4ed8!important;border-color:#1d4ed8!important}
+#copyRequestTopBtn,#editClientTopBtn{background:#fff!important;border-color:#dbe5f1!important;color:#285181!important}
+#copyRequestTopBtn:enabled:hover,#editClientTopBtn:enabled:hover{background:#eff6ff!important;border-color:#aac4e8!important}
+
+/* Principal actions: one blue accent for creating, saving and transferring data. */
+button.primary:not(.active),#requestUploadBtn,#filesUploadBtn,#directoryAccountSave,
+#savePayrollSettingsBtn,#previewPayrollBtn,#downloadReportBtn,#saveRequestBtn,#quickSaveBtn,
+#requestCreateForFilesBtn,button[data-save-booking-service] {
+  background:#2563eb!important;color:#fff!important;border:1px solid #2563eb!important;
+  border-radius:12px!important;font-weight:750!important;min-height:42px;
+}
+button.primary:not(.active):enabled:hover,#requestUploadBtn:enabled:hover,#filesUploadBtn:enabled:hover,
+#directoryAccountSave:enabled:hover,#savePayrollSettingsBtn:enabled:hover,#previewPayrollBtn:enabled:hover,
+#downloadReportBtn:enabled:hover,#saveRequestBtn:enabled:hover,#quickSaveBtn:enabled:hover,
+#requestCreateForFilesBtn:enabled:hover,button[data-save-booking-service]:enabled:hover{
+  background:#1d4ed8!important;border-color:#1d4ed8!important;
+}
+/* Less prominent auxiliary actions use a light surface; destructive actions remain identifiable. */
+#requestFilesRefreshBtn,#requestGoogleCreateBtn,#onlineBookingRefresh,#onlineBookingServicesRefresh,
+#googleDriveTestBtn,#googleDriveTestBtnSettings,#galleryClearBtn,#notificationCheckBtn,#smsBalanceBtn,
+#crmPushEnable,#crmPushTest,#myPayrollRefresh,#filesRefreshBtn,#smsQueueRefreshBtn,
+#bulkApplyStatusBtn,#bulkApplyInstallerBtn,#bulkExportBtn,button[data-check-update],
+#installerDetailsClearBtn,#clearHistoryLocalBtn {
+  background:#f4f8fc!important;color:#285181!important;border:1px solid #dbe5f1!important;
+  border-radius:10px!important;font-weight:650!important;min-height:38px;
+}
+#directoryDeleteEmployee,button.order-bonus-remove,button[data-auto-service-remove]{
+  background:#fff!important;color:#b91c1c!important;border:1px solid #fecaca!important
+}
+.dialog-actions .ghost,button.ghost:not(#directoryDeleteEmployee){
+  background:#fff!important;color:#475569!important;border:1px solid #dbe5f1!important;
+  font-weight:650!important;border-radius:10px!important
+}
+.dialog-actions .ghost:enabled:hover,button.ghost:not(#directoryDeleteEmployee):enabled:hover{
+  background:#f4f8fc!important;border-color:#b9c9dc!important
+}
+dialog > form > .close{
+  background:#fff!important;color:#475569!important;border:1px solid #dbe5f1!important;
+  font-size:23px!important;font-weight:500!important;box-shadow:none!important;padding:0;
+}
+dialog > form > .close:enabled:hover{background:#eff6ff!important;color:#1d4ed8!important}
+
+/* Stable thumbnail geometry: no image element before a successful decode. */
+.crm-gallery{grid-template-columns:minmax(0,1fr);max-width:100%}
+.crm-gallery > button{min-height:42px;background:#fff!important;border-color:#dbe5f1!important;color:#285181!important;font-weight:650!important}
+.crm-gallery > button:enabled:hover{background:#eff6ff!important;border-color:#aac4e8!important}
+.crm-gallery-status{margin:0;color:#64748b;font-size:13px;font-weight:600;line-height:1.4}
+.crm-gallery-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px;min-width:0;max-width:100%}
+.crm-gallery-tile {
+  display:grid;grid-template-columns:minmax(0,1fr);gap:7px;min-width:0;width:100%;
+  padding:6px;border:1px solid #dbe5f1;border-radius:12px;background:#fff;color:#334155;
+  text-align:left;overflow:hidden;
+}
+.crm-gallery-tile:hover{border-color:#93b5e5;background:#f8fbff}
+.crm-gallery-tile .crm-gallery-media{
+  display:block;position:relative;width:100%;min-width:0;aspect-ratio:4/3;
+  overflow:hidden;border-radius:8px;background:#edf2f8;
+}
+.crm-gallery-tile .crm-gallery-media img{
+  display:block;position:absolute;inset:0;width:100%;height:100%;min-width:0;max-width:100%;
+  aspect-ratio:auto;object-fit:cover;border-radius:0;background:transparent;
+}
+.crm-gallery-tile .crm-gallery-placeholder{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:5px;padding:8px;color:#64748b;font-size:12px;line-height:1.35;text-align:center;white-space:normal;
+}
+.crm-gallery-placeholder small{font-size:11px;color:#64748b;white-space:normal}
+.crm-gallery-tile[data-state="error"] .crm-gallery-media{background:#f8fafc}
+.crm-gallery-label{display:block;width:100%;min-width:0;max-width:100%;padding:0 2px 2px;font-size:12px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crm-spinner{
+  display:inline-block;flex:none;width:24px;height:24px;min-width:24px;
+  border:2px solid #cedbeb;border-top-color:#2563eb;border-radius:50%;
+  animation:crm-spin .85s linear infinite;
+}
+@keyframes crm-spin{to{transform:rotate(360deg)}}
+.file-pending-indicator{display:inline-flex;align-items:center;gap:8px;flex:none}
+.file-pending-indicator .crm-spinner{display:none;width:17px;height:17px;min-width:17px}
+.file-pending-row[data-state="uploading"] .crm-spinner{display:inline-block}
+
+/* Gallery photo viewer: quiet light toolbar, segmented quality control, original on demand. */
+#filePreviewTitle{overflow-wrap:anywhere}
+#filePreviewContent.gallery-mode{
+  display:block;min-height:0;max-height:none;overflow:hidden;padding:0;
+  background:#f1f5f9!important;border:1px solid #dce5ef;border-radius:16px;
+}
+.crm-gallery-view{display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-width:0;width:100%;overflow:hidden}
+.crm-gallery-nav{
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:9px;
+  padding:10px 12px;background:#fff;border-bottom:1px solid #dce5ef;
+}
+.crm-gallery-nav > button.gallery-arrow {
+  flex:0 0 42px;display:grid;place-items:center;width:42px;min-width:42px;height:42px;min-height:42px;
+  padding:0!important;border-radius:11px!important;
+  border:1px solid #dbe5f1!important;background:#f8fbff!important;color:#334f78!important;
+  font-size:28px!important;line-height:1!important;font-weight:500!important;
+}
+.crm-gallery-nav > button.gallery-arrow:enabled:hover{background:#e8f1ff!important;color:#1d4ed8!important;border-color:#aac4e8!important}
+.gallery-quality{
+  flex:0 0 auto;display:inline-grid;grid-template-columns:repeat(2,minmax(45px,1fr));gap:3px;
+  align-items:stretch;padding:3px;background:#eaf0f6;border:1px solid #dce5ef;border-radius:13px;
+}
+.gallery-quality .gallery-quality-button {
+  flex:none;min-height:34px;padding:5px 12px;border:0;border-radius:9px;
+  background:transparent;color:#52637b;font-size:14px!important;font-weight:750!important;
+  line-height:1.25;
+}
+.gallery-quality .gallery-quality-button[aria-pressed="true"]{
+  background:#2563eb;color:#fff;box-shadow:0 1px 3px #1d4ed820!important;
+}
+.gallery-quality .gallery-quality-button[aria-pressed="false"]:hover{background:#dce8f8;color:#1d4ed8}
+.crm-gallery-nav > button.gallery-download{
+  flex:0 0 auto;min-height:42px;padding:8px 14px;border:1px solid #dbe5f1!important;
+  border-radius:11px!important;background:#fff!important;color:#285181!important;
+  font-size:14px!important;font-weight:650!important;
+}
+.crm-gallery-nav > button.gallery-download:enabled:hover{background:#eff6ff!important;border-color:#aac4e8!important}
+.crm-gallery-stage{
+  position:relative;min-width:0;max-width:100%;height:min(60dvh,700px);min-height:180px;
+  overflow:auto;overscroll-behavior:contain;background:#edf2f8;
+}
+.crm-gallery-surface{width:100%;min-width:0;height:100%}
+.crm-gallery-surface img{
+  display:block;width:100%;height:100%;max-width:100%;max-height:none;
+  object-fit:contain;touch-action:pan-y pinch-zoom;cursor:zoom-in;background:transparent;
+}
+.crm-gallery-surface img.gallery-zoom{
+  width:200%;max-width:none;min-height:100%;height:auto;max-height:none;object-fit:contain;
+  cursor:zoom-out;touch-action:pan-x pan-y pinch-zoom;
+}
+.crm-gallery-notice[hidden]{display:none!important}
+.crm-gallery-notice{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
+  padding:10px 13px;border:1px solid #dbe5f1;border-radius:12px;background:#fff;
+  color:#475569;font-size:14px;max-width:calc(100% - 24px);text-align:center;
+}
+.crm-gallery-stage.has-image .crm-gallery-notice{
+  top:12px;left:auto;right:12px;transform:none;
+}
+.crm-gallery-notice[data-state="error"]{color:#92400e;background:#fff;border-color:#f1d3a6}
+.crm-gallery-notice .crm-spinner{width:18px;height:18px;min-width:18px}
+.gallery-retry{border:1px solid #dbe5f1;border-radius:8px;background:#fff;color:#1d4ed8;padding:6px 10px;font-size:13px!important;font-weight:650!important}
+@media(max-width:620px){
+  .crm-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .crm-gallery-tile{padding:5px}
+  .dialog-title-actions button{min-height:44px}
+  .crm-gallery-nav{gap:5px;padding:8px 6px}
+  .crm-gallery-nav > button.gallery-arrow{flex-basis:40px;width:40px;min-width:40px;height:44px}
+  .gallery-quality{grid-template-columns:repeat(2,minmax(39px,1fr));padding:3px}
+  .gallery-quality .gallery-quality-button{min-height:36px;padding:5px 9px}
+  .crm-gallery-nav > button.gallery-download{min-height:44px;padding:8px 10px}
+  .crm-gallery-stage{height:55dvh}
+}
+@media(prefers-reduced-motion:reduce){.crm-spinner{animation:none;border-top-color:#2563eb;border-right-color:#2563eb}}
+/* Preview and calendar shortcuts are secondary to final actions. */
+#previewPayrollBtn,#calendarTodayBtn{
+  background:#f4f8fc!important;color:#285181!important;border:1px solid #dbe5f1!important;
+  font-weight:650!important
+}
+#previewPayrollBtn:enabled:hover,#calendarTodayBtn:enabled:hover{
+  background:#e9f1fb!important;color:#1d4ed8!important;border-color:#aac4e8!important
+}
+#smsQueueRunBtn,#smsDetailSendNowBtn{
+  background:#2563eb!important;color:#fff!important;border:1px solid #2563eb!important;
+  border-radius:12px!important;font-weight:750!important;min-height:42px
+}
+#smsQueueRunBtn:enabled:hover,#smsDetailSendNowBtn:enabled:hover{
+  background:#1d4ed8!important;color:#fff!important;border-color:#1d4ed8!important
+}
+
+/* v9 — one clear upload target. Choosing or dropping files starts transfer immediately. */
+#requestDialog .request-file-upload.crm-auto-file-upload{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px;
+  align-items:stretch;width:100%;min-width:0;
+}
+.crm-upload-drop{
+  position:relative;min-width:0;width:100%;max-width:100%;
+  border:2px dashed #b6c8df;border-radius:16px;background:#f8fbff;
+  transition:border-color .15s,background .15s,box-shadow .15s;
+}
+.crm-upload-drop input[hidden],.crm-upload-retry[hidden],.crm-upload-tools button[hidden]{display:none!important}
+.crm-upload-drop .crm-upload-pick{
+  display:flex;align-items:center;justify-content:center;gap:14px;width:100%;
+  min-width:0;min-height:110px;margin:0!important;padding:18px 16px!important;
+  border:0!important;border-radius:14px!important;background:transparent!important;
+  color:#1e3a8a!important;text-align:left;white-space:normal;
+  font-weight:650!important;line-height:1.35;box-shadow:none!important;
+}
+.crm-upload-icon{
+  flex:0 0 42px;display:grid;place-items:center;width:42px;height:42px;
+  border-radius:12px;background:#e6efff;color:#2563eb;font-size:30px;font-weight:450;line-height:1;
+}
+.crm-upload-copy{display:grid;gap:3px;min-width:0;max-width:100%}
+.crm-upload-copy strong{font-size:16px;font-weight:750;color:#1d4ed8}
+.crm-upload-drag{font-size:14px;color:#475569;font-weight:500}
+.crm-upload-caption{font-size:12px;color:#64748b;font-weight:500;overflow-wrap:anywhere}
+.crm-upload-drop:not([data-state="blocked"]):hover,.crm-upload-drop:not([data-state="blocked"]):focus-within{
+  border-color:#729bdd;background:#eff6ff
+}
+.crm-upload-drop.is-dragover{border-color:#2563eb!important;background:#e5efff!important;box-shadow:0 0 0 3px #2563eb18}
+.crm-upload-drop.is-dragover .crm-upload-icon{background:#2563eb;color:#fff}
+.crm-upload-drop[data-state="blocked"]{background:#f8fafc;border-color:#dbe5f0}
+.crm-upload-drop .crm-upload-pick:disabled{opacity:1;pointer-events:none;cursor:not-allowed}
+.crm-upload-drop[data-state="blocked"] .crm-upload-icon{background:#e8eef5;color:#8091a8}
+.crm-upload-drop[data-state="blocked"] .crm-upload-copy strong{color:#64748b}
+.crm-upload-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-width:0}
+.crm-upload-tools .fv-limit{margin:0;flex:1 1 190px}
+#requestDialog .crm-upload-tools #requestFilesRefreshBtn{width:auto;min-height:34px;padding:7px 12px!important;font-size:13px!important}
+#filesSection .crm-upload-drop{margin-top:6px}
+#filesSection .crm-upload-drop .crm-upload-pick{justify-content:flex-start;gap:10px;padding:15px 10px!important}
+.crm-upload-retry{margin:4px 0 8px!important;width:auto!important;max-width:100%}
+@media(max-width:620px){
+  .crm-upload-drop .crm-upload-pick{min-height:98px;padding:14px 10px!important;gap:10px}
+  .crm-upload-icon{flex-basis:38px;width:38px;height:38px;font-size:27px}
+  .crm-upload-tools #requestCreateForFilesBtn{flex:1 1 100%;width:100%}
+}
+@media(pointer:coarse){.crm-upload-drag{display:none}}
+@media(prefers-reduced-motion:reduce){.crm-upload-drop{transition:none}}
