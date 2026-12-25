@@ -2,6 +2,12 @@
 (() => {
  const $=id=>document.getElementById(id);
  const branch=new URLSearchParams(location.search).get('branch')==='tyumen'?'tyumen':'ekb';
+ const params=new URLSearchParams(location.search);
+ const chosen=['ekb','tyumen'].includes(params.get('branch'))||params.has('manage');
+ if(!chosen){document.querySelector('.booking-heading h1').textContent='Выберите город';document.querySelector('.booking-heading p').textContent='Выберите филиал для онлайн-записи.';document.querySelector('.booking-eyebrow').textContent='СОЛНЦАНЕТ';return;}
+ $('bookingApp').hidden=false;
+ document.querySelectorAll('[data-city]').forEach(a=>a.setAttribute('aria-current',a.dataset.city===branch?'true':'false'));
+ if(branch==='tyumen'){for(const [id,tel,label] of [['helpPhone1','+73452613244','+7 (345) 261-32-44'],['helpPhone2','+79223962244','+7 (922) 396-22-44']]){const a=$(id);a.href='tel:'+tel;a.textContent=label;}}
  const city=branch==='tyumen'?'Тюмень':'Екатеринбург';
  const branchUrl=url=>branch==='tyumen'?url+(url.includes('?')?'&':'?')+'branch=tyumen':url;
  if(branch==='tyumen'){document.body.dataset.branch='tyumen';document.querySelector('[data-direction="Авто"]')?.remove();const addr=$('bookingAddress');if(addr)addr.placeholder='Тюмень, улица, дом';}
@@ -176,7 +182,7 @@
      try{const r=await api('/booking-manage',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:raw,action,date:$('bookingManageDate').value,time:$('bookingManageTime').value,comment:$('bookingManageComment').value})});out.textContent=r.message;out.classList.add('good');out.hidden=false;$('bookingManageForm').hidden=true;}catch(err){out.textContent=err.message;out.hidden=false;}finally{b.disabled=false;}};
  }
  async function init(){const manage=new URLSearchParams(location.search).get('manage');if(manage){await manageInit(manage);return;}try{
-   const r=await api('/booking-public?mode=config');$('bookingLoading').hidden=true;state.services=r.services||[];state.ready=r.ready;state.siteKey=r.turnstileSiteKey||null;state.uploadAvailable=!!r.uploadAvailable;state.maxFileSizeBytes=r.maxFileSizeBytes||10*1024*1024;state.month=monthFirst(ekbDay());
+   const r=await api('/booking-public?mode=config');$('bookingLoading').hidden=true;state.services=(r.services||[]).filter(s=>branch!=='tyumen'||s.direction==='Архитектура');state.ready=r.ready;state.siteKey=r.turnstileSiteKey||null;state.uploadAvailable=!!r.uploadAvailable;state.maxFileSizeBytes=r.maxFileSizeBytes||10*1024*1024;state.month=monthFirst(ekbDay());
    if(!r.ready){$('bookingLoading').hidden=false;$('bookingLoading').textContent='Онлайн-запись временно недоступна. Пожалуйста, свяжитесь с нами по телефону.';return;}
    if(!state.services.length){$('bookingLoading').hidden=false;$('bookingLoading').textContent='Сейчас нет доступных услуг для записи. Позвоните нам для уточнения.';return;}
    if(r.privacyUrl){$('bookingPrivacyLink').href=r.privacyUrl;}

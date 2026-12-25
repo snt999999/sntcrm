@@ -9,22 +9,22 @@
   <title>Онлайн-запись — СОЛНЦАНЕТ</title>
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" href="/assets/icons/icon-192.png" />
-  <link rel="stylesheet" href="/assets/booking.css?v=20261225-v1" />
+  <link rel="stylesheet" href="/assets/booking.css?v=20261225-v2" />
   <script defer src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script>
-  <script defer src="/assets/booking.js?v=20261225-v1"></script>
+  <script defer src="/assets/booking.js?v=20261225-v2"></script>
 </head>
 <body>
   <header class="booking-header">
     <a class="booking-brand" href="/index.html"><img src="/assets/logo-solncanet.png" alt="СОЛНЦАНЕТ" /><span>Онлайн-запись</span></a>
     <a class="booking-home" href="/index.html">← На сайт</a>
   </header>
-  <main class="booking-layout"><div class="booking-branch-nav"><b id="bookingBranchName">Екатеринбург</b><a href="zapis.html?new=1">Екатеринбург</a><a href="zapis.html?branch=tyumen&amp;new=1">Тюмень</a></div>
+  <main class="booking-layout"><div class="booking-branch-nav"><b id="bookingBranchName">Выберите город</b><a data-city="ekb" href="zapis.html?branch=ekb&amp;new=1">Екатеринбург</a><a data-city="tyumen" href="zapis.html?branch=tyumen&amp;new=1">Тюмень</a></div>
     <section class="booking-heading">
       <div class="booking-eyebrow">СОЛНЦАНЕТ · ЕКАТЕРИНБУРГ</div>
       <h1>Запись на услугу</h1>
       <p>Выберите услугу и удобное время или оставьте заявку на бесплатный замер.</p>
     </section>
-    <section class="booking-card" id="bookingApp" aria-live="polite">
+    <section class="booking-card" id="bookingApp" hidden aria-live="polite">
       <div class="booking-progress" id="bookingProgress" aria-label="Шаги записи">
         <span class="current">1 <b>Услуга</b></span><span>2 <b>Дата и время</b></span><span>3 <b>Контакты</b></span>
       </div>
@@ -101,7 +101,7 @@
       </form>
       <div class="booking-alert" role="status" id="bookingManageAlert" hidden></div>
     </section>
-    <div class="booking-footnote">Нужна помощь? <a href="tel:+79221812244">+7 (922) 181-22-44</a> · <a href="https://t.me/infosnt" target="_blank" rel="noopener">Написать в Telegram</a></div>
+    <div class="booking-footnote">Нужна помощь? <a id="helpPhone1" href="tel:+73433612244">8 (343) 361-22-44</a> · <a id="helpPhone2" href="tel:+79221812244">+7 (922) 181-22-44</a> · <a href="https://max.ru/u/f9LHodD0cOJzCTZONeauAnUFGMjW4PM404PirE-rPHovceQ9714S84993z8" target="_blank" rel="noopener">Написать в MAX</a> · <a href="https://t.me/infosnt" target="_blank" rel="noopener">Написать в Telegram</a></div>
   </main>
 </body>
 </html>

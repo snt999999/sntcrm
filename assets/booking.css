@@ -15,3 +15,4 @@
 .booking-branch-nav a{color:#2563eb;font-weight:700;padding:8px 10px;text-decoration:none;border:1px solid #dbe4f0;border-radius:9px}
 .booking-branch-nav a:hover{background:#eff6ff}
 @media(max-width:480px){.booking-branch-nav{gap:6px;padding:10px}.booking-branch-nav b{width:100%}.booking-branch-nav a{font-size:14px}}
+.booking-branch-nav a[aria-current=true]{background:#0b2a66;color:white}.booking-branch-nav a{min-height:44px;display:inline-flex;align-items:center}.booking-footnote{line-height:1.9;overflow-wrap:anywhere}[hidden]{display:none!important}

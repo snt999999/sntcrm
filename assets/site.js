@@ -1,4 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const branch = new URLSearchParams(location.search).get("branch") === "tyumen" ? "tyumen" : "ekb";
+  document.querySelectorAll("[data-city]").forEach(a=>a.setAttribute("aria-current",a.dataset.city===branch?"true":"false"));
+  if(branch==="tyumen"){ const links=document.querySelectorAll(".header-contacts a"); [["+73452613244","+7 (345) 261-32-44"],["+79223962244","+7 (922) 396-22-44"]].forEach(([tel,label],i)=>{links[i].href="tel:"+tel;links[i].textContent=label;}); document.querySelector(".hero .pretitle").textContent="Тюмень · ул. Народная, 26"; document.querySelector(".floating-contact__menu a[href^=\"tel:\"]").href="tel:+73452613244"; }
   const form = document.getElementById("leadForm");
   const note = document.getElementById("formNote");
   const submitBtn = document.getElementById("leadSubmitBtn");
@@ -17,7 +20,7 @@ document.addEventListener("DOMContentLoaded", () => {
       setFormState(true, "Отправляем заявку...");
 
       try {
-        const response = await fetch("/create-public-lead", {
+        const response = await fetch("/create-public-lead?branch="+branch, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(data)
