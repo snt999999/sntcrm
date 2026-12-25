@@ -1,16 +1,16 @@
 'use strict';
 (() => {
  const $=id=>document.getElementById(id);
- const branch=new URLSearchParams(location.search).get('branch')==='tyumen'?'tyumen':'ekb';
+ let branch=new URLSearchParams(location.search).get('branch')==='tyumen'?'tyumen':'ekb';
  const params=new URLSearchParams(location.search);
- const chosen=['ekb','tyumen'].includes(params.get('branch'))||params.has('manage');
- if(!chosen){document.querySelector('.booking-heading h1').textContent='Выберите город';document.querySelector('.booking-heading p').textContent='Выберите филиал для онлайн-записи.';document.querySelector('.booking-eyebrow').textContent='СОЛНЦАНЕТ';return;}
- $('bookingApp').hidden=false;
+ let chosen=['ekb','tyumen'].includes(params.get('branch'))||params.has('manage');
+ if(!chosen){document.querySelector('.booking-heading h1').textContent='Выберите город';document.querySelector('.booking-heading p').textContent='Выберите филиал для онлайн-записи.';document.querySelector('.booking-eyebrow').textContent='СОЛНЦАНЕТ';}
+ $('bookingApp').hidden=!chosen;
  document.querySelectorAll('[data-city]').forEach(a=>a.setAttribute('aria-current',a.dataset.city===branch?'true':'false'));
  if(branch==='tyumen'){for(const [id,tel,label] of [['helpPhone1','+73452613244','+7 (345) 261-32-44'],['helpPhone2','+79223962244','+7 (922) 396-22-44']]){const a=$(id);a.href='tel:'+tel;a.textContent=label;}}
- const city=branch==='tyumen'?'Тюмень':'Екатеринбург';
+ let city=branch==='tyumen'?'Тюмень':'Екатеринбург';
  const branchUrl=url=>branch==='tyumen'?url+(url.includes('?')?'&':'?')+'branch=tyumen':url;
- if(branch==='tyumen'){document.body.dataset.branch='tyumen';document.querySelector('[data-direction="Авто"]')?.remove();const addr=$('bookingAddress');if(addr)addr.placeholder='Тюмень, улица, дом';}
+ if(branch==='tyumen'){document.body.dataset.branch='tyumen';document.querySelector('[data-direction="Авто"]').hidden=true;const addr=$('bookingAddress');if(addr)addr.placeholder='Тюмень, улица, дом';}
  const cityLabel=$('bookingBranchName');if(cityLabel)cityLabel.textContent=city;
  document.querySelector('.booking-eyebrow').textContent='СОЛНЦАНЕТ · '+city.toUpperCase();
  if(branch==='tyumen'){document.querySelector('meta[name=description]').content='Онлайн-запись на архитектурное тонирование СОЛНЦАНЕТ в Тюмени. Заявка на бесплатный замер.';document.querySelectorAll('.booking-success-links a[href^="/zapis.html"]').forEach(a=>a.href=branchUrl(a.getAttribute('href')));}
@@ -25,8 +25,8 @@
  const alert=(message,good=false)=>{const e=$('bookingAlert');e.textContent=message;e.classList.toggle('good',good);e.hidden=!message;};
  const api=async (url,init={})=>{const r=await fetch(branchUrl(url),{cache:'no-store',...init});const raw=await r.text();let d;try{d=JSON.parse(raw)}catch{throw new Error('Не удалось получить ответ. Повторите попытку позже.');}if(!r.ok||!d.ok){const message=String(d.error||'');const internal=/supabase|postgres|cloudflare|\br2\b|booking_|stack|rpc|column|schema|relation|function|database|SQL|миграц|секрет|ключ доступа|syntax error/i.test(message);throw new Error(r.status>=500||internal?'Не удалось выполнить запрос. Повторите попытку позже.':message||'Ошибка соединения');}return d;};
  const service=()=>state.services.find(s=>s.id===state.serviceId);
- function step(n){state.step=n;alert('');const measure=state.kind==='Замер'&&state.direction==='Архитектура';$('bookingProgress').classList.toggle('is-measure',measure);const contactProgress=$('bookingProgress').querySelector('span:nth-child(3)');if(contactProgress)contactProgress.innerHTML=(measure?'2':'3')+' <b>Контакты</b>';document.querySelectorAll('.booking-step').forEach(x=>x.hidden=Number(x.dataset.step)!==n);document.querySelectorAll('#bookingProgress span').forEach((x,i)=>{x.classList.toggle('current',i+1===n);x.classList.toggle('done',i+1<n)});$('bookingBack').hidden=n===1;$('bookingNext').hidden=n===3;$('bookingNavigation').hidden=n===3;validate();if(n===2)renderCalendar();if(n===3){summary();renderTurnstile();}window.scrollTo({top:0,behavior:'smooth'});}
- function validate(){const allowed=state.step===1?Boolean(state.serviceId):state.step===2?Boolean(state.date&&state.time):true;$('bookingNext').disabled=!allowed;}
+ function step(n){state.step=n;saveDraft();alert('');const measure=state.kind==='Замер'&&state.direction==='Архитектура';$('bookingProgress').classList.toggle('is-measure',measure);const contactProgress=$('bookingProgress').querySelector('span:nth-child(3)');if(contactProgress)contactProgress.innerHTML=(measure?'2':'3')+' <b>Контакты</b>';document.querySelectorAll('.booking-step').forEach(x=>x.hidden=Number(x.dataset.step)!==n);document.querySelectorAll('#bookingProgress span').forEach((x,i)=>{x.classList.toggle('current',i+1===n);x.classList.toggle('done',i+1<n)});$('bookingBack').hidden=n===1;$('bookingNext').hidden=n===3;$('bookingNavigation').hidden=n===3;validate();if(n===2)renderCalendar();if(n===3){summary();renderTurnstile();}window.scrollTo({top:0,behavior:'smooth'});}
+ function validate(){saveDraft();const allowed=state.step===1?Boolean(state.serviceId):state.step===2?Boolean(state.date&&state.time):true;$('bookingNext').disabled=!allowed;}
  function clearScheduleSelection(){
    state.date='';state.time='';state.slots=[];
    $('bookingSlots').innerHTML='<span class="booking-hint">Выберите дату в календаре</span>';
@@ -53,12 +53,12 @@
    $('bookingServiceBox').hidden=false;updateServices();
  }
  function updateServices(){const options=state.services.filter(s=>s.direction===state.direction&&s.kind===state.kind);
-   $('bookingService').innerHTML='<option value="">Выберите услугу</option>'+options.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+   $('bookingServiceCards').innerHTML=options.map(s=>`<button type="button" class="choice" data-service="${esc(s.id)}"><b>${esc(s.name)}</b><small>${esc(money(s.price_from,s))} · ${esc(s.duration_minutes)} мин.</small></button>`).join('');$('bookingServiceCards').querySelectorAll('button').forEach(b=>b.onclick=()=>pickService(b.dataset.service));$('bookingService').innerHTML='<option value="">Выберите услугу</option>'+options.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
    $('bookingServiceHint').textContent=options.length?'':'Для записи на эту услугу позвоните нам.';
    validate();}
  function pickService(id){
    if(id!==state.serviceId){state.serviceId=id;clearScheduleSelection();}
-   const s=service();$('bookingServiceHint').textContent=s?`${money(s.price_from,s)} · ${s.duration_minutes} мин.`:'';
+   $('bookingService').value=id;$('bookingServiceCards').querySelectorAll('button').forEach(b=>{b.classList.toggle('selected',b.dataset.service===id);b.setAttribute('aria-pressed',String(b.dataset.service===id));});const s=service();$('bookingServiceHint').textContent=s?`${money(s.price_from,s)} · ${s.duration_minutes} мин.`:'';
    validate();
  }
  function isDateAllowed(day){const today=ekbDay(),last=plusDays(today,30),dow=dateUTC(day).getUTCDay();return day>today&&day<=last&&dow!==0&&dow!==6;}
@@ -70,7 +70,7 @@
    document.querySelectorAll('[data-booking-day]').forEach(b=>b.onclick=()=>pickDay(b.dataset.bookingDay));
    $('bookingPrevMonth').disabled=monthFirst(state.month)<=monthFirst(ekbDay());$('bookingNextMonth').disabled=monthFirst(state.month)>=monthFirst(plusDays(ekbDay(),30));
  }
- async function pickDay(day){state.date=day;state.time='';renderCalendar();validate();$('bookingSlots').textContent='Проверяем свободное время…';try{const r=await api('/booking-public?mode=slots&service='+encodeURIComponent(state.serviceId)+'&date='+encodeURIComponent(day));if(day!==state.date)return;state.slots=r.slots;$('bookingSlots').innerHTML=r.slots.length?r.slots.map(t=>`<button class="booking-slot" type="button" data-slot="${esc(t)}">${esc(t)}</button>`).join(''):'<span class="booking-hint">На эту дату свободных мест нет. Выберите другой день.</span>';document.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{state.time=b.dataset.slot;document.querySelectorAll('[data-slot]').forEach(x=>x.classList.toggle('selected',x===b));validate();});}catch(e){$('bookingSlots').textContent=e.message;}}
+ async function pickDay(day,restoreTime=''){const requestedService=state.serviceId,requestedBranch=branch;state.date=day;state.time='';renderCalendar();validate();$('bookingSlots').textContent='Проверяем свободное время…';try{const r=await api('/booking-public?mode=slots&service='+encodeURIComponent(state.serviceId)+'&date='+encodeURIComponent(day));if(day!==state.date||requestedService!==state.serviceId||requestedBranch!==branch)return;state.slots=r.slots;$('bookingSlots').innerHTML=r.slots.length?r.slots.map(t=>`<button class="booking-slot" type="button" data-slot="${esc(t)}">${esc(t)}</button>`).join(''):'<span class="booking-hint">На эту дату свободных мест нет. Выберите другой день.</span>';document.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{state.time=b.dataset.slot;document.querySelectorAll('[data-slot]').forEach(x=>x.classList.toggle('selected',x===b));validate();});if(r.slots.includes(restoreTime)){state.time=restoreTime;document.querySelectorAll('[data-slot]').forEach(b=>b.classList.toggle('selected',b.dataset.slot===restoreTime));validate();}}catch(e){if(requestedBranch===branch&&requestedService===state.serviceId&&day===state.date)$('bookingSlots').textContent=e.message;}}
  function summary(){
    const measure=state.kind==='Замер'&&state.direction==='Архитектура';
    const s=service();
@@ -93,7 +93,7 @@
    const files=state.uploadAvailable?Array.from($('bookingAttachments').files||[]):[];if(files.length>15){alert('Можно приложить не более 15 файлов');return;}
    if(files.some(f=>f.size>state.maxFileSizeBytes)){alert('Файл превышает допустимый размер 10 МБ');return;}
    state.busy=true;const button=$('bookingSubmit');button.disabled=true;button.textContent='Отправляем заявку…';alert('');
-   try{const r=await api('/booking-public',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({requestKey:state.requestKey,leadKind:state.kind==='Замер'&&state.direction==='Архитектура'?'Замер':null,serviceId:state.serviceId,date:state.date,time:state.time,name,phone:'+'+phone,address:$('bookingAddress').value,car:$('bookingCar').value,comment:$('bookingComment').value,consent:true,formStartedAt:state.started,website:$('bookingWebsite').value,turnstileToken:state.turnstileToken})});state.submitted=r;state.files=files;saveSession();
+   try{const r=await api('/booking-public',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({requestKey:state.requestKey,leadKind:state.kind==='Замер'&&state.direction==='Архитектура'?'Замер':null,serviceId:state.serviceId,date:state.date,time:state.time,name,phone:'+'+phone,address:$('bookingAddress').value,car:$('bookingCar').value,comment:$('bookingComment').value,consent:true,formStartedAt:state.started,website:$('bookingWebsite').value,turnstileToken:state.turnstileToken})});state.submitted=r;state.successDetails={city,service:service()?.name||state.kind,date:state.date,time:state.time};clearDraft();state.files=files;saveSession();
      if(files.length){
        $('bookingUploadPanel').hidden=false;
        renderUploadList();
@@ -102,11 +102,11 @@
        else{alert('Заявка отправлена, но не все файлы прикрепились. Повторите загрузку или нажмите «Завершить без файлов».');}
      }else{showSuccess();}}catch(error){alert(error.message);if(window.turnstile&&state.turnstileId!==null)window.turnstile.reset(state.turnstileId);state.turnstileToken='';}finally{state.busy=false;button.disabled=false;button.textContent=state.submitted?'Завершить без файлов':'Отправить заявку';}
  }
- const bookingSessionKey='solncanet_public_booking_drive_v2'+(branch==='tyumen'?':tyumen':'');
+ let bookingSessionKey='solncanet_public_booking_drive_v2'+(branch==='tyumen'?':tyumen':'');
  function savedUploadKey(file){return `solncanet_upload_${state.submitted.bookingId}_${encodeURIComponent(file.name)}_${file.size}_${file.lastModified}`;}
- function saveSession(){try{sessionStorage.setItem(bookingSessionKey,JSON.stringify({response:state.submitted,savedAt:Date.now()}));}catch{}}
+ function saveSession(){try{sessionStorage.setItem(bookingSessionKey,JSON.stringify({response:state.submitted,details:state.successDetails,savedAt:Date.now()}));}catch{}}
  function showSuccess(){
-   saveSession();$('bookingApp').hidden=true;$('bookingSuccess').hidden=false;
+   saveSession();const d=state.successDetails||{city};$('bookingSuccessDetails').textContent=[d.city,d.service,d.date&&d.time?d.date.split('-').reverse().join('.')+' в '+d.time:'', 'Ожидает подтверждения'].filter(Boolean).join(' · ');$('bookingCalendarDownload').hidden=!(d.date&&d.time&&!state.submitted.measureLead);$('bookingApp').hidden=true;$('bookingSuccess').hidden=false;
    $('bookingReference').textContent=state.submitted.reference||'';const measure=Boolean(state.submitted.measureLead);$('bookingSuccessMessage').textContent=measure?'Мы свяжемся с вами для согласования бесплатного замера.':'Мы свяжемся с вами для подтверждения записи.';$('bookingManageLinkBox').hidden=measure;
    $('bookingManageLink').value=location.origin+branchUrl('/zapis.html?manage='+encodeURIComponent(state.submitted.manageToken));
    window.scrollTo({top:0,behavior:'smooth'});
@@ -181,17 +181,17 @@
    $('bookingManageForm').onsubmit=async e=>{e.preventDefault();const out=$('bookingManageAlert');if(!action){out.textContent='Выберите перенос или отмену';out.hidden=false;return;}const b=$('bookingManageForm').querySelector('button[type=submit]');b.disabled=true;
      try{const r=await api('/booking-manage',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:raw,action,date:$('bookingManageDate').value,time:$('bookingManageTime').value,comment:$('bookingManageComment').value})});out.textContent=r.message;out.classList.add('good');out.hidden=false;$('bookingManageForm').hidden=true;}catch(err){out.textContent=err.message;out.hidden=false;}finally{b.disabled=false;}};
  }
- async function init(){const manage=new URLSearchParams(location.search).get('manage');if(manage){await manageInit(manage);return;}try{
-   const r=await api('/booking-public?mode=config');$('bookingLoading').hidden=true;state.services=(r.services||[]).filter(s=>branch!=='tyumen'||s.direction==='Архитектура');state.ready=r.ready;state.siteKey=r.turnstileSiteKey||null;state.uploadAvailable=!!r.uploadAvailable;state.maxFileSizeBytes=r.maxFileSizeBytes||10*1024*1024;state.month=monthFirst(ekbDay());
+ async function init(restore=null){const initBranch=branch;const manage=new URLSearchParams(location.search).get('manage');if(manage){await manageInit(manage);return;}try{
+   const r=await api('/booking-public?mode=config');if(initBranch!==branch)return;$('bookingLoading').hidden=true;state.services=(r.services||[]).filter(s=>branch!=='tyumen'||s.direction==='Архитектура');state.ready=r.ready;state.siteKey=r.turnstileSiteKey||null;state.uploadAvailable=!!r.uploadAvailable;state.maxFileSizeBytes=r.maxFileSizeBytes||10*1024*1024;state.month=monthFirst(ekbDay());
    if(!r.ready){$('bookingLoading').hidden=false;$('bookingLoading').textContent='Онлайн-запись временно недоступна. Пожалуйста, свяжитесь с нами по телефону.';return;}
    if(!state.services.length){$('bookingLoading').hidden=false;$('bookingLoading').textContent='Сейчас нет доступных услуг для записи. Позвоните нам для уточнения.';return;}
    if(r.privacyUrl){$('bookingPrivacyLink').href=r.privacyUrl;}
-   else{$('bookingPrivacyLink').replaceWith(document.createTextNode('условиями обработки данных для связи по заявке'));}
-   if(!state.uploadAvailable){
+   else{$('bookingPrivacyLink').removeAttribute('href');}
+   $('bookingAttachments').disabled=!state.uploadAvailable;$('bookingAttachments').closest('.booking-field').hidden=!state.uploadAvailable;if(!state.uploadAvailable){
      $('bookingAttachments').disabled=true;
      $('bookingAttachments').closest('.booking-field').hidden=true;
    }
-   $('bookingWizard').hidden=false;step(1);
+   $('bookingWizard').hidden=false;step(1);$('bookingDirections').hidden=branch==='tyumen';
    document.querySelectorAll('[data-direction]').forEach(x=>x.onclick=()=>selectDirection(x.dataset.direction));if(branch==='tyumen')selectDirection('Архитектура');
    document.querySelectorAll('[data-kind]').forEach(x=>x.onclick=()=>selectKind(x.dataset.kind));
    $('bookingService').onchange=e=>pickService(e.target.value);
@@ -202,8 +202,20 @@
    $('bookingCopyLink').onclick=()=>navigator.clipboard.writeText($('bookingManageLink').value).then(()=>{$('bookingCopyLink').textContent='Скопировано';}).catch(()=>{$('bookingManageLink').select();});
    $('bookingUploadStart').onclick=async()=>{const complete=await uploadAll();if(complete)showSuccess();};
    $('bookingUploadCancel').onclick=cancelUpload;
-   const pending=sessionStorage.getItem(bookingSessionKey);let saved=null;try{saved=JSON.parse(pending||'null')}catch{}
-   if(saved?.response?.bookingId&&saved?.response?.manageToken&&saved?.response?.uploadToken && Date.now()-saved.savedAt<48*3600_000 && !new URLSearchParams(location.search).has('new')){state.submitted=saved.response;showSuccess();}
+   if(restore)await restoreDraft(restore);const pending=sessionStorage.getItem(bookingSessionKey);let saved=null;try{saved=JSON.parse(pending||'null')}catch{}
+   if(saved?.response?.bookingId&&saved?.response?.manageToken&&saved?.response?.uploadToken && Date.now()-saved.savedAt<48*3600_000 && !new URLSearchParams(location.search).has('new')){state.submitted=saved.response;state.successDetails=saved.details;showSuccess();}
  }catch(e){$('bookingLoading').textContent='Онлайн-запись временно недоступна. Пожалуйста, позвоните нам.';}}
- init();
+ const draftKey='solncanet_booking_draft_v4';
+ let restoring=false;
+ const fields=['bookingName','bookingPhone','bookingAddress','bookingCar','bookingComment'];
+ function readDraft(){try{const d=JSON.parse(sessionStorage.getItem(draftKey)||'null');return d&&Date.now()-d.savedAt<86400000?d:null;}catch{return null;}}
+ function clearDraft(){try{sessionStorage.removeItem(draftKey);}catch{}}
+ function saveDraft(){if(restoring||!chosen||state.submitted||!state.ready)return;try{sessionStorage.setItem(draftKey,JSON.stringify({branch,step:state.step,direction:state.direction,kind:state.kind,serviceId:state.serviceId,date:state.date,time:state.time,fields:Object.fromEntries(fields.map(id=>[id,$(id).value])),savedAt:Date.now()}));}catch{}}
+ async function restoreDraft(d){if(!d)return;restoring=true;try{for(const id of fields)if(typeof d.fields?.[id]==='string')$(id).value=d.fields[id];if(d.branch!==branch)return;if(d.direction&&(branch!=='tyumen'||d.direction==='Архитектура'))selectDirection(d.direction);if(d.kind&&d.direction==='Архитектура')selectKind(d.kind);if(state.services.some(s=>s.id===d.serviceId&&s.direction===state.direction&&s.kind===state.kind)){pickService(d.serviceId);if(state.kind==='Замер'){step(d.step===1?1:3);}else if(d.step>=2){step(2);if(d.date&&isDateAllowed(d.date)){state.month=monthFirst(d.date);await pickDay(d.date,d.time);if(state.time&&d.step===3)step(3);}}}}finally{restoring=false;saveDraft();}}
+ function formatPhone(){let d=$('bookingPhone').value.replace(/\D/g,'');if(!d){$('bookingPhone').value='';return;}if(d[0]==='8')d='7'+d.slice(1);else if(d[0]!=='7')d='7'+d;d=d.slice(1,11);$('bookingPhone').value='+7'+(d.length?' ('+d.slice(0,3):'')+(d.length>=3?')':'')+(d.length>3?' '+d.slice(3,6):'')+(d.length>6?'-'+d.slice(6,8):'')+(d.length>8?'-'+d.slice(8,10):'');$('bookingPhone').setCustomValidity(d.length===10?'':'Введите номер полностью');}
+ fields.forEach(id=>$(id).addEventListener('input',()=>{if(id==='bookingPhone')formatPhone();saveDraft();}));
+ $('bookingCalendarDownload').onclick=()=>{const d=state.successDetails;if(!d?.date||!d.time)return;const start=d.date.replace(/-/g,'')+'T'+d.time.replace(':','')+'00';const safe=v=>String(v||'').replace(/[\r\n,;\\]/g,' ');const content=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//SOLNCANET//Booking//RU','BEGIN:VEVENT','UID:'+safe(state.submitted.bookingId)+'@solncanet.ru','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z','DTSTART;TZID=Asia/Yekaterinburg:'+start,'SUMMARY:'+safe('СОЛНЦАНЕТ — '+d.service),'LOCATION:'+safe(d.city),'STATUS:TENTATIVE','DESCRIPTION:Ожидает подтверждения','END:VEVENT','END:VCALENDAR'].join('\r\n');const u=URL.createObjectURL(new Blob([content],{type:'text/calendar;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download='solncanet.ics';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
+ async function switchCity(next){if(state.busy||state.uploading||params.has('manage')||(chosen&&next===branch))return;const d={branch,fields:Object.fromEntries(fields.map(id=>[id,$(id).value]))};restoring=true;chosen=true;branch=next;city=branch==='tyumen'?'Тюмень':'Екатеринбург';history.replaceState(null,'','/zapis.html?branch='+branch+'&new=1');bookingSessionKey='solncanet_public_booking_drive_v2'+(branch==='tyumen'?':tyumen':'');state.ready=false;state.submitted=null;state.successDetails=null;state.direction='';state.kind='';state.serviceId='';state.requestKey=crypto.randomUUID();state.started=Date.now();state.turnstileToken='';if(window.turnstile&&state.turnstileId!==null)window.turnstile.remove(state.turnstileId);state.turnstileId=null;clearScheduleSelection();$('bookingConsent').checked=false;$('bookingApp').hidden=false;$('bookingSuccess').hidden=true;$('bookingWizard').hidden=true;$('bookingLoading').hidden=false;$('bookingLoading').textContent='Загружаем доступные услуги…';$('bookingDirections').hidden=branch==='tyumen';document.querySelector('[data-direction="Авто"]').hidden=branch==='tyumen';document.querySelectorAll('[data-direction],[data-kind]').forEach(b=>b.classList.remove('selected'));$('bookingKinds').hidden=true;$('bookingServiceBox').hidden=true;document.querySelectorAll('[data-city]').forEach(a=>a.setAttribute('aria-current',String(a.dataset.city===branch)));$('bookingBranchName').textContent=city;document.querySelector('.booking-heading h1').textContent='Запись на услугу';document.querySelector('.booking-heading p').textContent='Выберите услугу и удобное время или оставьте заявку на бесплатный замер.';document.querySelector('.booking-eyebrow').textContent='СОЛНЦАНЕТ · '+city.toUpperCase();$('bookingAddress').placeholder=city+', улица, дом';for(const [id,tel,label] of (branch==='tyumen'?[['helpPhone1','+73452613244','+7 (345) 261-32-44'],['helpPhone2','+79223962244','+7 (922) 396-22-44']]:[['helpPhone1','+73433612244','8 (343) 361-22-44'],['helpPhone2','+79221812244','+7 (922) 181-22-44']])){$(id).href='tel:'+tel;$(id).textContent=label;}await init(d);restoring=false;saveDraft();}
+ document.querySelectorAll('[data-city]').forEach(a=>a.addEventListener('click',e=>{if(params.has('manage'))return;e.preventDefault();switchCity(a.dataset.city);}));
+ const initialDraft=readDraft();if(chosen){restoring=true;init(initialDraft).finally(()=>{restoring=false;saveDraft();});}
 })();

@@ -9,9 +9,9 @@
   <title>Онлайн-запись — СОЛНЦАНЕТ</title>
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" href="/assets/icons/icon-192.png" />
-  <link rel="stylesheet" href="/assets/booking.css?v=20261225-v3" />
+  <link rel="stylesheet" href="/assets/booking.css?v=20261225-v4" />
   <script defer src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script>
-  <script defer src="/assets/booking.js?v=20261225-v3"></script>
+  <script defer src="/assets/booking.js?v=20261225-v4"></script>
 </head>
 <body>
   <header class="booking-header">
@@ -43,10 +43,10 @@
               <b>Тонирование автомобиля</b><small>Тонирование, бронирование и защита</small>
             </button>
           </div>
-          <div id="bookingKinds" class="booking-field" hidden><label>Тип записи</label><div class="booking-choice booking-choice--kinds"><button class="choice" type="button" data-kind="Замер">Замер</button><button class="choice" type="button" data-kind="Монтаж">Монтаж</button></div></div>
+          <div id="bookingKinds" class="booking-field" hidden><label>Тип записи</label><div class="booking-choice booking-choice--kinds"><button class="choice" type="button" data-kind="Замер"><b>Бесплатный замер</b><small>Поможем подобрать плёнку и рассчитаем стоимость работ.</small></button><button class="choice" type="button" data-kind="Монтаж"><b>Запись на монтаж</b><small>Если вы уже определились с услугой.</small></button></div></div>
           <div class="booking-field" id="bookingServiceBox" hidden>
             <label for="bookingService">Услуга</label>
-            <select id="bookingService"><option value="">Выберите услугу</option></select>
+            <div id="bookingServiceCards" class="booking-choice"></div><select id="bookingService" hidden><option value="">Выберите услугу</option></select>
             <div class="booking-hint" id="bookingServiceHint"></div>
           </div>
         </section>
@@ -65,7 +65,7 @@
           <form id="bookingSubmitForm" novalidate>
             <div class="booking-fields-grid">
               <div class="booking-field"><label for="bookingName">Имя <em>*</em></label><input id="bookingName" autocomplete="given-name" maxlength="160" required placeholder="Как к вам обращаться" /></div>
-              <div class="booking-field"><label for="bookingPhone">Телефон <em>*</em></label><input id="bookingPhone" inputmode="tel" autocomplete="tel" maxlength="20" required placeholder="+7 (999) 000-00-00" /></div>
+              <div class="booking-field"><label for="bookingPhone">Телефон <em>*</em></label><input id="bookingPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required placeholder="+7 (999) 000-00-00" /></div>
               <div class="booking-field" id="bookingAddressBox" hidden><label for="bookingAddress">Адрес объекта <em>*</em></label><input id="bookingAddress" autocomplete="street-address" maxlength="400" placeholder="Екатеринбург, улица, дом" /></div>
               <div class="booking-field" id="bookingCarBox" hidden><label for="bookingCar">Марка и модель автомобиля <em>*</em></label><input id="bookingCar" maxlength="200" placeholder="Например, Hyundai Solaris" /></div>
             </div>
@@ -87,7 +87,7 @@
     <section id="bookingSuccess" class="booking-card booking-success" hidden>
       <div class="booking-success-icon">✓</div><h2>Заявка отправлена</h2>
       <p><b>Заявка № <span id="bookingReference"></span></b> принята. <span id="bookingSuccessMessage">Мы свяжемся с вами для подтверждения записи.</span></p>
-      <div class="booking-field" id="bookingManageLinkBox"><label>Ссылка для запроса переноса или отмены</label><div class="booking-link-row"><input id="bookingManageLink" readonly /><button id="bookingCopyLink" type="button">Скопировать</button></div><p class="booking-hint">Сохраните эту ссылку, повторно получить её будет невозможно</p></div>
+      <div id="bookingSuccessDetails" class="booking-summary"></div><button id="bookingCalendarDownload" class="booking-back" type="button" hidden>Добавить в календарь</button><div class="booking-field" id="bookingManageLinkBox"><label>Ссылка для запроса переноса или отмены</label><div class="booking-link-row"><input id="bookingManageLink" readonly /><button id="bookingCopyLink" type="button">Скопировать</button></div><p class="booking-hint">Сохраните эту ссылку, повторно получить её будет невозможно</p></div>
       
       <div class="booking-success-links"><a class="booking-back booking-back-link" href="/zapis.html?new=1">Оформить ещё одну заявку</a><a class="booking-back booking-back-link" href="/index.html">На главную</a></div>
     </section>
