@@ -4,16 +4,19 @@
  let branch=new URLSearchParams(location.search).get('branch')==='tyumen'?'tyumen':'ekb';
  const params=new URLSearchParams(location.search);
  let chosen=['ekb','tyumen'].includes(params.get('branch'))||params.has('manage');
- if(!chosen){document.querySelector('.booking-heading h1').textContent='Выберите город';document.querySelector('.booking-heading p').textContent='Выберите филиал для онлайн-записи.';document.querySelector('.booking-eyebrow').textContent='СОЛНЦАНЕТ';}
+ if(!chosen){document.querySelector('.booking-heading h1').textContent='Онлайн-запись';document.querySelector('.booking-heading p').textContent='Выберите филиал для онлайн-записи.';document.querySelector('.booking-eyebrow').textContent='СОЛНЦАНЕТ';}
  $('bookingApp').hidden=!chosen;
- document.querySelectorAll('[data-city]').forEach(a=>a.setAttribute('aria-current',a.dataset.city===branch?'true':'false'));
+ document.querySelectorAll('[data-city]').forEach(a=>a.setAttribute('aria-current',chosen&&a.dataset.city===branch?'true':'false'));
  if(branch==='tyumen'){for(const [id,tel,label] of [['helpPhone1','+73452613244','+7 (345) 261-32-44'],['helpPhone2','+79223962244','+7 (922) 396-22-44']]){const a=$(id);a.href='tel:'+tel;a.textContent=label;}}
  let city=branch==='tyumen'?'Тюмень':'Екатеринбург';
  const branchUrl=url=>branch==='tyumen'?url+(url.includes('?')?'&':'?')+'branch=tyumen':url;
  if(branch==='tyumen'){document.body.dataset.branch='tyumen';document.querySelector('[data-direction="Авто"]').hidden=true;const addr=$('bookingAddress');if(addr)addr.placeholder='Тюмень, улица, дом';}
- const cityLabel=$('bookingBranchName');if(cityLabel)cityLabel.textContent=city;
- document.querySelector('.booking-eyebrow').textContent='СОЛНЦАНЕТ · '+city.toUpperCase();
- if(branch==='tyumen'){document.querySelector('meta[name=description]').content='Онлайн-запись на архитектурное тонирование СОЛНЦАНЕТ в Тюмени. Заявка на бесплатный замер.';document.querySelectorAll('.booking-success-links a[href^="/zapis.html"]').forEach(a=>a.href=branchUrl(a.getAttribute('href')));}
+ const cityLabel=$('bookingBranchName');if(cityLabel)cityLabel.textContent=chosen?'Город записи':'Выберите город';
+ document.querySelector('.booking-eyebrow').textContent=chosen?'СОЛНЦАНЕТ · '+city.toUpperCase():'СОЛНЦАНЕТ';
+ document.querySelector('.booking-branch-nav').classList.toggle('is-chosen',chosen);
+ if(params.has('manage')){document.querySelector('.booking-branch-nav').hidden=true;document.querySelector('.booking-heading h1').textContent='Управление записью';document.querySelector('.booking-heading p').textContent='Информация о заявке и запрос на перенос или отмену.';}
+ function syncHomeLinks(){document.querySelectorAll('a[href^="/index.html"]').forEach(a=>a.href='/index.html'+(chosen?'?branch='+branch:''));}syncHomeLinks();
+ if(branch==='tyumen'){document.querySelector('meta[name=description]').content='Онлайн-запись на архитектурное тонирование СОЛНЦАНЕТ в Тюмени. Заявка на бесплатный замер.';}
  const state={step:1,direction:'',kind:'',serviceId:'',date:'',time:'',month:'',services:[],turnstileToken:'',turnstileId:null,started:Date.now(),requestKey:crypto.randomUUID(),submitted:null,files:[],busy:false,uploading:false,abortRequested:false,activeXhr:null,activeSession:null,uploaded:new Set(),slots:[],ready:false,uploadAvailable:false,maxFileSizeBytes:10*1024*1024,siteKey:null};
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const ekbDay=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Yekaterinburg',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -34,7 +37,7 @@
  function selectDirection(direction){
    if(state.direction===direction)return; // Re-selecting the same direction must not erase a previous choice.
    state.direction=direction;state.kind=direction==='Авто'?'Авто':'';state.serviceId='';clearScheduleSelection();
-   document.querySelectorAll('[data-direction]').forEach(x=>x.classList.toggle('selected',x.dataset.direction===direction));
+   document.querySelectorAll('[data-direction]').forEach(x=>{x.classList.toggle('selected',x.dataset.direction===direction);x.setAttribute('aria-pressed',String(x.dataset.direction===direction));});
    $('bookingKinds').hidden=direction!=='Архитектура';$('bookingServiceBox').hidden=direction==='Архитектура';
    document.querySelectorAll('[data-kind]').forEach(x=>x.classList.remove('selected'));
    updateServices();
@@ -42,7 +45,7 @@
  function selectKind(kind){
    if(state.kind===kind){if(kind==='Замер')step(3);return;}
    state.kind=kind;state.serviceId='';clearScheduleSelection();
-   document.querySelectorAll('[data-kind]').forEach(x=>x.classList.toggle('selected',x.dataset.kind===kind));
+   document.querySelectorAll('[data-kind]').forEach(x=>{x.classList.toggle('selected',x.dataset.kind===kind);x.setAttribute('aria-pressed',String(x.dataset.kind===kind));});
    if(kind==='Замер'){
      // Measurement is a callback request, not a timed service reservation.
      $('bookingServiceBox').hidden=true;
@@ -80,7 +83,7 @@
    $('bookingAddressBox').hidden=measure||state.direction!=='Архитектура';
    $('bookingCarBox').hidden=state.direction!=='Авто';
  }
- function renderTurnstile(){if(!state.siteKey||state.turnstileId!==null||!state.ready)return;if(!window.turnstile){setTimeout(renderTurnstile,250);return;}state.turnstileId=window.turnstile.render('#bookingTurnstile',{sitekey:state.siteKey,callback:v=>state.turnstileToken=v,'expired-callback':()=>state.turnstileToken='','error-callback':()=>state.turnstileToken='' });}
+ function renderTurnstile(){if(!state.siteKey||state.turnstileId!==null||!state.ready)return;if(!window.turnstile){setTimeout(renderTurnstile,250);return;}state.turnstileId=window.turnstile.render('#bookingTurnstile',{sitekey:state.siteKey,theme:'dark',size:'flexible',callback:v=>state.turnstileToken=v,'expired-callback':()=>state.turnstileToken='','error-callback':()=>state.turnstileToken='' });}
  const normalizePhone=v=>{let d=v.replace(/\D/g,'');if(d.startsWith('8'))d='7'+d.slice(1);if(d.length===10&&d.startsWith('9'))d='7'+d;return d};
  async function submit(e){e.preventDefault();if(state.busy)return;if(state.submitted){showSuccess();return;}
    const name=$('bookingName').value.trim(),phone=normalizePhone($('bookingPhone').value);
@@ -106,7 +109,7 @@
  function savedUploadKey(file){return `solncanet_upload_${state.submitted.bookingId}_${encodeURIComponent(file.name)}_${file.size}_${file.lastModified}`;}
  function saveSession(){try{sessionStorage.setItem(bookingSessionKey,JSON.stringify({response:state.submitted,details:state.successDetails,savedAt:Date.now()}));}catch{}}
  function showSuccess(){
-   saveSession();const d=state.successDetails||{city};$('bookingSuccessDetails').textContent=[d.city,d.service,d.date&&d.time?d.date.split('-').reverse().join('.')+' в '+d.time:'', 'Ожидает подтверждения'].filter(Boolean).join(' · ');$('bookingCalendarDownload').hidden=!(d.date&&d.time&&!state.submitted.measureLead);$('bookingApp').hidden=true;$('bookingSuccess').hidden=false;
+   saveSession();const d=state.successDetails||{city};$('bookingSuccessDetails').textContent=[d.city,d.service,d.date&&d.time?d.date.split('-').reverse().join('.')+' в '+d.time:'', 'Ожидает подтверждения'].filter(Boolean).join(' · ');$('bookingCalendarDownload').hidden=!(d.date&&d.time&&!state.submitted.measureLead);$('bookingApp').hidden=true;$('bookingSuccess').hidden=false;document.querySelector('.booking-heading').hidden=true;
    $('bookingReference').textContent=state.submitted.reference||'';const measure=Boolean(state.submitted.measureLead);$('bookingSuccessMessage').textContent=measure?'Мы свяжемся с вами для согласования бесплатного замера.':'Мы свяжемся с вами для подтверждения записи.';$('bookingManageLinkBox').hidden=measure;
    $('bookingManageLink').value=location.origin+branchUrl('/zapis.html?manage='+encodeURIComponent(state.submitted.manageToken));
    window.scrollTo({top:0,behavior:'smooth'});
@@ -202,9 +205,9 @@
    $('bookingCopyLink').onclick=()=>navigator.clipboard.writeText($('bookingManageLink').value).then(()=>{$('bookingCopyLink').textContent='Скопировано';}).catch(()=>{$('bookingManageLink').select();});
    $('bookingUploadStart').onclick=async()=>{const complete=await uploadAll();if(complete)showSuccess();};
    $('bookingUploadCancel').onclick=cancelUpload;
-   if(restore)await restoreDraft(restore);const pending=sessionStorage.getItem(bookingSessionKey);let saved=null;try{saved=JSON.parse(pending||'null')}catch{}
+   if(restore&&(!params.has('measure')||(restore.branch===branch&&restore.kind==='Замер')))await restoreDraft(restore);if(params.has('measure')&&state.kind!=='Замер'){selectDirection('Архитектура');selectKind('Замер');}if(params.has('measure')&&state.kind==='Замер'&&state.serviceId){params.delete('measure');const url=new URL(location.href);url.searchParams.delete('measure');history.replaceState(null,'',url);}const pending=sessionStorage.getItem(bookingSessionKey);let saved=null;try{saved=JSON.parse(pending||'null')}catch{}
    if(saved?.response?.bookingId&&saved?.response?.manageToken&&saved?.response?.uploadToken && Date.now()-saved.savedAt<48*3600_000 && !new URLSearchParams(location.search).has('new')){state.submitted=saved.response;state.successDetails=saved.details;showSuccess();}
- }catch(e){$('bookingLoading').textContent='Онлайн-запись временно недоступна. Пожалуйста, позвоните нам.';}}
+ }catch(e){if(initBranch===branch){$('bookingLoading').hidden=false;$('bookingLoading').textContent='Онлайн-запись временно недоступна. Пожалуйста, позвоните нам.';}}}
  const draftKey='solncanet_booking_draft_v4';
  let restoring=false;
  const fields=['bookingName','bookingPhone','bookingAddress','bookingCar','bookingComment'];
@@ -215,7 +218,7 @@
  function formatPhone(){let d=$('bookingPhone').value.replace(/\D/g,'');if(!d){$('bookingPhone').value='';return;}if(d[0]==='8')d='7'+d.slice(1);else if(d[0]!=='7')d='7'+d;d=d.slice(1,11);$('bookingPhone').value='+7'+(d.length?' ('+d.slice(0,3):'')+(d.length>=3?')':'')+(d.length>3?' '+d.slice(3,6):'')+(d.length>6?'-'+d.slice(6,8):'')+(d.length>8?'-'+d.slice(8,10):'');$('bookingPhone').setCustomValidity(d.length===10?'':'Введите номер полностью');}
  fields.forEach(id=>$(id).addEventListener('input',()=>{if(id==='bookingPhone')formatPhone();saveDraft();}));
  $('bookingCalendarDownload').onclick=()=>{const d=state.successDetails;if(!d?.date||!d.time)return;const start=d.date.replace(/-/g,'')+'T'+d.time.replace(':','')+'00';const safe=v=>String(v||'').replace(/[\r\n,;\\]/g,' ');const content=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//SOLNCANET//Booking//RU','BEGIN:VEVENT','UID:'+safe(state.submitted.bookingId)+'@solncanet.ru','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z','DTSTART;TZID=Asia/Yekaterinburg:'+start,'SUMMARY:'+safe('СОЛНЦАНЕТ — '+d.service),'LOCATION:'+safe(d.city),'STATUS:TENTATIVE','DESCRIPTION:Ожидает подтверждения','END:VEVENT','END:VCALENDAR'].join('\r\n');const u=URL.createObjectURL(new Blob([content],{type:'text/calendar;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download='solncanet.ics';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
- async function switchCity(next){if(state.busy||state.uploading||params.has('manage')||(chosen&&next===branch))return;const d={branch,fields:Object.fromEntries(fields.map(id=>[id,$(id).value]))};restoring=true;chosen=true;branch=next;city=branch==='tyumen'?'Тюмень':'Екатеринбург';history.replaceState(null,'','/zapis.html?branch='+branch+'&new=1');bookingSessionKey='solncanet_public_booking_drive_v2'+(branch==='tyumen'?':tyumen':'');state.ready=false;state.submitted=null;state.successDetails=null;state.direction='';state.kind='';state.serviceId='';state.requestKey=crypto.randomUUID();state.started=Date.now();state.turnstileToken='';if(window.turnstile&&state.turnstileId!==null)window.turnstile.remove(state.turnstileId);state.turnstileId=null;clearScheduleSelection();$('bookingConsent').checked=false;$('bookingApp').hidden=false;$('bookingSuccess').hidden=true;$('bookingWizard').hidden=true;$('bookingLoading').hidden=false;$('bookingLoading').textContent='Загружаем доступные услуги…';$('bookingDirections').hidden=branch==='tyumen';document.querySelector('[data-direction="Авто"]').hidden=branch==='tyumen';document.querySelectorAll('[data-direction],[data-kind]').forEach(b=>b.classList.remove('selected'));$('bookingKinds').hidden=true;$('bookingServiceBox').hidden=true;document.querySelectorAll('[data-city]').forEach(a=>a.setAttribute('aria-current',String(a.dataset.city===branch)));$('bookingBranchName').textContent=city;document.querySelector('.booking-heading h1').textContent='Запись на услугу';document.querySelector('.booking-heading p').textContent='Выберите услугу и удобное время или оставьте заявку на бесплатный замер.';document.querySelector('.booking-eyebrow').textContent='СОЛНЦАНЕТ · '+city.toUpperCase();$('bookingAddress').placeholder=city+', улица, дом';for(const [id,tel,label] of (branch==='tyumen'?[['helpPhone1','+73452613244','+7 (345) 261-32-44'],['helpPhone2','+79223962244','+7 (922) 396-22-44']]:[['helpPhone1','+73433612244','8 (343) 361-22-44'],['helpPhone2','+79221812244','+7 (922) 181-22-44']])){$(id).href='tel:'+tel;$(id).textContent=label;}await init(d);restoring=false;saveDraft();}
+ async function switchCity(next){if(state.busy||state.uploading||params.has('manage')||(chosen&&next===branch))return;const d={branch,fields:Object.fromEntries(fields.map(id=>[id,$(id).value]))};restoring=true;chosen=true;branch=next;city=branch==='tyumen'?'Тюмень':'Екатеринбург';history.replaceState(null,'','/zapis.html?branch='+branch+'&new=1'+(params.has('measure')?'&measure=1':''));syncHomeLinks();document.querySelector('.booking-branch-nav').classList.add('is-chosen');document.body.dataset.branch=branch;bookingSessionKey='solncanet_public_booking_drive_v2'+(branch==='tyumen'?':tyumen':'');state.ready=false;state.submitted=null;state.successDetails=null;state.direction='';state.kind='';state.serviceId='';state.requestKey=crypto.randomUUID();state.started=Date.now();state.turnstileToken='';if(window.turnstile&&state.turnstileId!==null)window.turnstile.remove(state.turnstileId);state.turnstileId=null;clearScheduleSelection();$('bookingConsent').checked=false;$('bookingApp').hidden=false;$('bookingSuccess').hidden=true;document.querySelector('.booking-heading').hidden=false;$('bookingWizard').hidden=true;$('bookingLoading').hidden=false;$('bookingLoading').textContent='Загружаем доступные услуги…';$('bookingDirections').hidden=branch==='tyumen';document.querySelector('[data-direction="Авто"]').hidden=branch==='tyumen';document.querySelectorAll('[data-direction],[data-kind]').forEach(b=>b.classList.remove('selected'));$('bookingKinds').hidden=true;$('bookingServiceBox').hidden=true;document.querySelectorAll('[data-city]').forEach(a=>a.setAttribute('aria-current',String(a.dataset.city===branch)));$('bookingBranchName').textContent='Город записи';document.querySelector('.booking-heading h1').textContent='Запись на услугу';document.querySelector('.booking-heading p').textContent='Выберите услугу и удобное время или оставьте заявку на бесплатный замер.';document.querySelector('.booking-eyebrow').textContent='СОЛНЦАНЕТ · '+city.toUpperCase();$('bookingAddress').placeholder=city+', улица, дом';document.querySelector('meta[name=description]').content=branch==='tyumen'?'Онлайн-запись на архитектурное тонирование СОЛНЦАНЕТ в Тюмени. Заявка на бесплатный замер.':'Онлайн-запись на автомобильные и архитектурные услуги СОЛНЦАНЕТ в Екатеринбурге. Заявка на бесплатный замер.';for(const [id,tel,label] of (branch==='tyumen'?[['helpPhone1','+73452613244','+7 (345) 261-32-44'],['helpPhone2','+79223962244','+7 (922) 396-22-44']]:[['helpPhone1','+73433612244','+7 (343) 361-22-44'],['helpPhone2','+79221812244','+7 (922) 181-22-44']])){$(id).href='tel:'+tel;$(id).textContent=label;}await init(d);restoring=false;saveDraft();}
  document.querySelectorAll('[data-city]').forEach(a=>a.addEventListener('click',e=>{if(params.has('manage'))return;e.preventDefault();switchCity(a.dataset.city);}));
  const initialDraft=readDraft();if(chosen){restoring=true;init(initialDraft).finally(()=>{restoring=false;saveDraft();});}
 })();

@@ -1,7 +1,18 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const branch = new URLSearchParams(location.search).get("branch") === "tyumen" ? "tyumen" : "ekb";
-  document.querySelectorAll("[data-city]").forEach(a=>a.setAttribute("aria-current",a.dataset.city===branch?"true":"false"));
-  if(branch==="tyumen"){ const links=document.querySelectorAll(".header-contacts a"); [["+73452613244","+7 (345) 261-32-44"],["+79223962244","+7 (922) 396-22-44"]].forEach(([tel,label],i)=>{links[i].href="tel:"+tel;links[i].textContent=label;}); document.querySelector(".hero .pretitle").textContent="Тюмень · ул. Народная, 26"; document.querySelector(".floating-contact__menu a[href^=\"tel:\"]").href="tel:+73452613244"; }
+  let branch = new URLSearchParams(location.search).get("branch") === "tyumen" ? "tyumen" : "ekb";
+  const setCity = (next, changeUrl=false) => {
+    branch=next;const t=branch==="tyumen";
+    document.body.dataset.branch=branch;
+    document.querySelectorAll("[data-city]").forEach(b=>{const active=b.dataset.city===branch;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));});
+    const numbers=t?[["+73452613244","+7 (345) 261-32-44"],["+79223962244","+7 (922) 396-22-44"]]:[["+73433612244","+7 (343) 361-22-44"],["+79126629235","+7 (912) 662-92-35"]];
+    ["phone","phone2"].forEach((id,i)=>{const a=document.getElementById(id);a.href="tel:"+numbers[i][0];a.textContent=numbers[i][1];});
+    document.getElementById("location").textContent=t?"Тюмень · ул. Народная, 26":"Екатеринбург · ул. Бебеля, 9";
+    document.getElementById("desc").textContent=t?"Окна, фасады и офисы":"Автомобили, окна, фасады и офисы";
+    document.querySelector(".messenger--phone").href="tel:"+numbers[0][0];
+    if(changeUrl){const url=new URL(location.href);url.searchParams.set("branch",branch);history.replaceState(null,"",url);}
+  };
+  document.querySelectorAll("[data-city]").forEach(b=>b.addEventListener("click",()=>setCity(b.dataset.city,true)));
+  setCity(branch);
   const form = document.getElementById("leadForm");
   const note = document.getElementById("formNote");
   const submitBtn = document.getElementById("leadSubmitBtn");
@@ -55,52 +66,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
 
-  async function initHeroVideo() {
-    const media = document.querySelector("[data-hero-media]");
-    if (!media) return;
-
-    const videoSrc = media.dataset.videoSrc || "assets/video/hero.mp4";
-    const poster = media.dataset.videoPoster || "assets/img/hero-solncanet.webp";
-
-    try {
-      const response = await fetch(videoSrc, { method: "HEAD", cache: "no-store" });
-      if (!response.ok) return;
-
-      const video = document.createElement("video");
-      video.autoplay = true;
-      video.muted = true;
-      video.loop = true;
-      video.playsInline = true;
-      video.poster = poster;
-      video.setAttribute("aria-label", "СОЛНЦАНЕТ — видео о продаже и установке плёнок");
-
-      const source = document.createElement("source");
-      source.src = videoSrc;
-      source.type = "video/mp4";
-      video.appendChild(source);
-
-      media.innerHTML = "";
-      media.appendChild(video);
-    } catch (_) {
-      // Если видео ещё не загружено в проект, показываем обычное фото.
-    }
-  }
-
-  initHeroVideo();
-
-  document.querySelectorAll(".floating-contact__main").forEach((button) => {
-    button.addEventListener("click", () => {
-      const root = button.closest(".floating-contact");
-      if (root) root.classList.toggle("is-open");
-    });
-  });
-
-  document.addEventListener("click", (event) => {
-    document.querySelectorAll(".floating-contact.is-open").forEach((root) => {
-      if (!root.contains(event.target)) root.classList.remove("is-open");
-    });
-  });
-
   function setFormState(isLoading, text) {
     if (!submitBtn) return;
     submitBtn.disabled = isLoading;
@@ -119,7 +84,7 @@ document.addEventListener("DOMContentLoaded", () => {
       "Время: " + (data.preferredTime || ""),
       "Адрес: " + (data.address || ""),
       "Информация об объекте: " + (data.objectInfo || ""),
-      "Комментарий: " + (data.task || "")
+      "Комментарий: " + (data.comment || data.task || "")
     ].join("\n");
 
     try {
