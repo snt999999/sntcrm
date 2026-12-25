@@ -1,0 +1,262 @@
+/* v10: shared photo viewport and a focused mobile workspace.
+   Desktop keeps the existing navigation, tables, spacing and visual system. */
+.crm-mobile-only{display:none!important}
+.crm-app-header,.crm-header-row,.crm-date-filter{display:contents}
+.crm-gallery-stage,.crm-single-photo-stage{position:relative;overflow:hidden!important;touch-action:none;overscroll-behavior:contain;isolation:isolate}
+.crm-single-photo-stage{width:100%;height:min(60dvh,700px);min-height:180px;background:#edf2f8;border-radius:12px}
+.crm-gallery-surface{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.crm-gallery-surface img{position:absolute!important;left:0;top:0;display:block!important;max-width:none!important;max-height:none!important;min-height:0!important;transform-origin:0 0;object-fit:contain;touch-action:none!important;user-select:none;-webkit-user-drag:none;background:transparent!important;cursor:zoom-in}
+.crm-gallery-stage.is-zoomed img,.crm-single-photo-stage.is-zoomed img{cursor:grab}
+.crm-gallery-stage.is-dragging img,.crm-single-photo-stage.is-dragging img{cursor:grabbing}
+.crm-zoom-reset{position:absolute!important;bottom:10px;right:10px;z-index:3;min-height:36px!important;min-width:72px!important;padding:7px 10px!important;border:1px solid #dbe5f1!important;border-radius:10px!important;background:#fff!important;color:#285181!important;font-size:12px!important;font-weight:700!important;box-shadow:0 2px 8px #0f172a18!important}
+.crm-zoom-reset[hidden]{display:none!important}
+.crm-gallery-stage .crm-gallery-notice{z-index:2}
+@media(max-width:1000px){
+  html{scroll-behavior:auto}
+  body.logged-in{display:block;width:100%;min-width:0;padding:0!important;background:#f5f7fb;overflow-x:clip}
+  body.logged-in .admin-main{width:100%;min-width:0;max-width:100%;padding:0 12px calc(76px + env(safe-area-inset-bottom,0px))!important;overflow:visible!important}
+  #appPanel,.workspace-section{min-width:0;max-width:100%}
+  #appPanel [hidden],dialog [hidden]{display:none!important}
+  .crm-app-header{display:block;position:sticky;top:0;z-index:950;margin:0 -12px 12px;padding:calc(6px + env(safe-area-inset-top,0px)) 12px 6px;background:#fff;border-bottom:1px solid #e1e7ef;box-shadow:0 2px 9px #0f172a08}
+  .crm-header-row{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;min-width:0}
+  .crm-header-row #mobileMenuBtn,.crm-header-row #mobileGlobalSearchToggle{position:static!important;display:flex!important;align-items:center;justify-content:center;min-height:44px!important;width:44px;height:44px;min-width:44px;max-width:44px;margin:0;padding:0!important;border-radius:12px!important;background:#eef3f8!important;color:#263952!important;border:1px solid #e1e7ef!important;box-shadow:none!important}
+  .crm-menu-label{display:none}
+  .crm-menu-icon{width:18px;height:12px;border-block:2px solid currentColor;position:relative}
+  .crm-menu-icon::after{content:"";position:absolute;top:4px;left:0;right:0;border-top:2px solid currentColor}
+  .crm-search-icon{position:relative;width:15px;height:15px;border:2px solid currentColor;border-radius:50%;margin-right:3px;margin-bottom:3px}
+  .crm-search-icon::after{content:"";position:absolute;width:7px;height:2px;background:currentColor;right:-5px;bottom:-3px;transform:rotate(45deg);border-radius:2px}
+  .crm-header-row .branch-control{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;min-width:0;padding:1px 3px;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0}
+  .crm-header-row .branch-control label{font-size:10px;line-height:1.2;color:#64748b;font-weight:600}
+  .crm-header-row .branch-control b{font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+  .crm-header-row .branch-control select{width:100%;max-width:100%;min-width:0!important;height:32px!important;min-height:32px!important;font-size:16px!important;padding:2px 4px!important;border:0!important;background:transparent!important;color:#172033!important;font-weight:700!important;border-radius:6px!important}
+  .crm-app-header #adminTopbar{display:none!important}
+  .crm-app-header.crm-search-open #adminTopbar{display:block!important;padding:8px 0 2px!important;margin:0!important;border:0!important;box-shadow:none!important;background:transparent!important}
+  .crm-app-header .topbar-left,.crm-app-header .topbar-right{display:none!important}
+  .crm-app-header .global-search-wrap{width:100%;min-width:0}
+  .crm-app-header .global-search-wrap input{min-height:44px!important}
+  .crm-app-header .global-search-results{max-height:50dvh}
+  body.logged-in .sidebar{padding-top:calc(18px + env(safe-area-inset-top,0px))!important}
+  body.sidebar-open .sidebar{padding-top:calc(44px + env(safe-area-inset-top,0px))!important}
+  .sidebar .sidebar-close-btn{top:calc(7px + env(safe-area-inset-top,0px));right:10px}
+  .sidebar-nav{gap:4px!important}
+  .sidebar-nav a{min-height:44px!important;padding:10px 12px!important;font-size:14px!important;border-radius:10px!important}
+  #mobileMenuTools{display:grid!important;gap:6px;margin-top:12px;border-top:1px solid #ffffff24;padding-top:12px}
+  #mobileMenuTools>button,#mobileMenuTools>a{display:flex;align-items:center;min-height:44px;padding:10px 12px;border:1px solid #ffffff25!important;border-radius:10px!important;background:#ffffff0d!important;color:#fff!important;text-decoration:none;text-align:left;font-size:14px!important;box-shadow:none!important}
+  #mobilePushSlot .crm-push-panel{display:grid!important;gap:6px;padding:9px!important;margin:0!important;background:#ffffff0d!important;border-color:#ffffff30!important;box-shadow:none!important}
+  #mobilePushSlot .crm-push-panel button{min-height:44px!important;font-size:13px!important}
+  #mobilePushSlot .crm-push-panel span{color:#e2e8f0!important;font-size:12px!important}
+  #mobileBottomNav{display:flex!important;position:fixed;left:0;right:0;bottom:0;z-index:1100;align-items:stretch;gap:2px;margin:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:#fff;border:0;border-top:1px solid #e1e7ef;border-radius:0;box-shadow:0 -3px 14px #0f172a0b}
+  body.logged-out #mobileBottomNav{display:none!important}
+  body.sidebar-open #mobileBottomNav{visibility:hidden}
+  #mobileBottomNav button{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:50px!important;padding:4px 1px!important;background:transparent!important;border:0!important;border-radius:10px!important;color:#526174!important;font-size:11px!important;line-height:1.1;font-weight:600!important;box-shadow:none!important}
+  #mobileBottomNav button.active{background:#eaf1ff!important;color:#1d4ed8!important}
+  #mobileBottomNav button.mobile-bottom-primary{background:#2563eb!important;color:#fff!important}
+  #mobileBottomNav button[hidden]{display:none!important}
+  .crm-nav-icon{position:relative;display:block;width:18px;height:18px;border:1.7px solid currentColor;border-radius:4px;flex:none}
+  .crm-nav-list::before,.crm-nav-list::after{content:"";position:absolute;left:4px;right:4px;border-top:1.7px solid currentColor;top:5px}
+  .crm-nav-list::after{top:10px}
+  .crm-nav-calendar::before{content:"";position:absolute;left:0;right:0;top:5px;border-top:1.7px solid currentColor}
+  .crm-nav-calendar::after{content:"";position:absolute;left:4px;right:4px;top:-3px;height:5px;border-inline:1.7px solid currentColor}
+  .crm-nav-person{border:0}
+  .crm-nav-person::before{content:"";position:absolute;left:5px;top:0;width:8px;height:8px;border:1.7px solid currentColor;border-radius:50%}
+  .crm-nav-person::after{content:"";position:absolute;left:1px;right:1px;bottom:0;height:7px;border:1.7px solid currentColor;border-radius:8px 8px 3px 3px}
+  .crm-nav-folder{height:13px;margin-top:4px}
+  .crm-nav-folder::before{content:"";position:absolute;top:-5px;left:-1.7px;width:9px;height:5px;border:1.7px solid currentColor;border-bottom:0;border-radius:3px 3px 0 0}
+  .crm-nav-plus{border:0}
+  .crm-nav-plus::before,.crm-nav-plus::after{content:"";position:absolute;left:2px;right:2px;top:8px;height:2px;background:currentColor;border-radius:2px}
+  .crm-nav-plus::after{transform:rotate(90deg)}
+  .workspace-section .admin-head{display:block!important;margin:0 0 10px}
+  .workspace-section .admin-head h1{font-size:23px!important;line-height:1.2;margin:0 0 4px;font-weight:750!important;letter-spacing:-.02em}
+  .workspace-section .admin-head p{margin:4px 0;font-size:13px!important}
+  #requestsSection>.admin-head>.actions{display:none!important}
+  body[data-mobile-section="calendar"] .crm-requests-heading{display:none}
+  body[data-mobile-section="calendar"] .crm-calendar-heading{display:inline!important}
+  body[data-mobile-section="calendar"] #requestsSection>.crm-stats-toggle,body[data-mobile-section="calendar"] #requestsSection>.crm-collapsible-stats,body[data-mobile-section="calendar"] #onlineBookingPanel{display:none!important}
+  .workspace-section>.card,.workspace-section>.table-card,.workspace-section>.file-search-panel,.workspace-section>.section-filters,.workspace-section>.filters{margin-inline:0!important}
+  body.logged-in .card,body.logged-in .filters,body.logged-in .section-filters,body.logged-in .file-search-panel{border-radius:13px!important;box-shadow:none!important}
+  .workspace-section :is(.card,.filters,.section-filters,.file-search-panel){min-width:0;max-width:100%}
+  .workspace-section :is(button,input,select,textarea),dialog :is(button,input,select,textarea){min-width:0;max-width:100%}
+  #appPanel :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]),select,textarea),dialog :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]),select,textarea){box-sizing:border-box;min-width:0!important;max-width:100%;font-size:16px!important;min-height:44px!important;border:1px solid #d5dce7!important;background:#fff!important;color:#172033!important;border-radius:10px!important;padding:8px 10px!important}
+  #appPanel :is(input[type=date],input[type=time]),dialog :is(input[type=date],input[type=time]){width:100%!important;min-width:0!important;max-width:100%!important;-webkit-appearance:none;appearance:none;display:block;text-align:left}
+  input::-webkit-date-and-time-value{text-align:left;min-width:0}
+  #appPanel :is(input,textarea)::placeholder,dialog :is(input,textarea)::placeholder{color:#8190a3;opacity:1}
+  #appPanel button:not(.workspace-pill):not(.calendar-day-number):not(.calendar-event-chip){white-space:normal;overflow-wrap:anywhere}
+  .workspace-section .crm-mobile-filters{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center;gap:8px!important;padding:9px!important;margin:0 0 10px!important;min-width:0}
+  .crm-mobile-filters>.crm-mobile-filter-search{grid-column:1;min-width:0;width:100%;margin:0}
+  .crm-mobile-filters>.crm-filter-toggle{display:inline-flex!important;grid-column:2;align-items:center;justify-content:center;min-height:44px!important;width:auto!important;padding:8px 11px!important;border:1px solid #dbe4ef!important;border-radius:10px!important;background:#f0f5fc!important;color:#285181!important;font-size:13px!important;font-weight:650!important;box-shadow:none!important;white-space:nowrap!important}
+  .crm-mobile-filters>.crm-filter-toggle[aria-expanded=true]{background:#e1ebff!important;color:#1d4ed8!important}
+  .crm-mobile-filters:not(.crm-filters-open)>.crm-filter-extra{display:none!important}
+  .crm-mobile-filters.crm-filters-open>.crm-filter-extra{grid-column:1/-1;width:100%;min-width:0}
+  .crm-mobile-filters.crm-filters-open>.crm-date-filter{grid-column:1/-1;display:grid;grid-template-columns:63px minmax(0,1fr);align-items:center;gap:8px}
+  .crm-date-filter>.crm-mobile-only{display:block!important;font-size:12px;font-weight:600;color:#64748b}
+  .crm-mobile-filters .workspace-select-hidden{display:none!important}
+  .crm-mobile-filters .workspace-segment{display:flex!important;gap:3px!important;padding:3px!important;border-radius:11px!important;overflow:hidden;min-height:42px;width:100%;box-shadow:none!important;background:#eff3f9!important}
+  .crm-mobile-filters .workspace-pill{flex:1 1 0;min-width:0;min-height:38px!important;width:auto!important;padding:6px 3px!important;font-size:12px!important;font-weight:650!important;border:0!important;border-radius:8px!important;color:#43536a!important;background:transparent!important;box-shadow:none!important}
+  .crm-mobile-filters .workspace-pill.active{color:#fff!important;background:#2563eb!important}
+  .crm-mobile-filters :is(#clearFiltersBtn,#clientsResetBtn,#clearHistoryLocalBtn){color:#475569!important;background:#f4f6fa!important;border:1px solid #dbe4ef!important;box-shadow:none!important;font-size:14px!important}
+  .crm-stats-toggle{display:inline-flex!important;min-height:36px!important;align-items:center;justify-content:center;gap:5px;padding:5px 12px!important;margin:0 0 9px;border:1px solid #dce5ef!important;border-radius:9px!important;background:#fff!important;color:#526174!important;font-size:13px!important;font-weight:600!important;box-shadow:none!important}
+  .crm-stats-toggle::after{content:"⌄";font-size:15px}
+  .crm-stats-toggle[aria-expanded=true]::after{content:"⌃"}
+  .crm-collapsible-stats:not(.crm-stats-open){display:none!important}
+  .workspace-section .stats,.workspace-section .stats-six{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;margin-bottom:10px}
+  .workspace-section .stats>div{min-width:0;min-height:65px!important;padding:9px 10px!important;border-radius:11px!important;box-shadow:none!important}
+  .workspace-section .stats b{font-size:19px!important;line-height:1.25;overflow-wrap:anywhere}
+  .workspace-section .stats span{font-size:11px!important;line-height:1.25}
+  #onlineBookingPanel{margin:0 0 10px!important;border-radius:12px!important}
+  #onlineBookingPanel summary{padding:10px 12px!important;min-height:44px}
+  .online-booking-summary-hint{font-size:12px}
+  .online-booking-head,.online-booking-actions{flex-wrap:wrap}
+  #appPanel .crm-mobile-table-host,dialog .crm-mobile-table-host{overflow:visible!important;min-width:0!important;max-width:100%!important;width:100%;margin-inline:0!important;padding:0!important;background:transparent!important;box-shadow:none!important;border:0!important}
+  table.crm-mobile-table,#listView table.crm-mobile-table{display:block!important;min-width:0!important;max-width:100%!important;width:100%!important;border-spacing:0!important;background:transparent!important;table-layout:auto!important}
+  table.crm-mobile-table thead{display:none!important}
+  table.crm-mobile-table tbody,#listView #requestsBody{display:grid!important;grid-template-columns:minmax(0,1fr);gap:8px!important;width:100%!important;min-width:0;max-width:100%}
+  table.crm-mobile-table tbody tr,#listView #requestsBody tr{display:grid!important;grid-template-columns:minmax(0,1fr);align-items:start;gap:0!important;min-width:0;max-width:100%;width:100%!important;background:#fff!important;border:1px solid #e1e7ef!important;border-radius:13px!important;padding:9px 11px!important;box-shadow:none!important;overflow:hidden!important;min-height:0!important}
+  table.crm-mobile-table tbody td,#listView #requestsBody td{display:grid!important;grid-template-columns:minmax(0,88px) minmax(0,1fr)!important;gap:8px!important;align-items:start;justify-content:start!important;min-width:0;max-width:100%;width:100%!important;height:auto!important;min-height:0!important;border:0!important;padding:5px 0!important;background:transparent!important;font-size:13px!important;font-weight:400;line-height:1.35;white-space:normal!important;text-align:left!important;overflow-wrap:anywhere;word-break:normal!important}
+  table.crm-mobile-table tbody td::before,#listView #requestsBody td::before{content:attr(data-mobile-label)!important;display:block!important;position:static!important;width:auto!important;height:auto!important;min-width:0!important;max-width:none!important;margin:0!important;align-self:start;padding:1px 0;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#64748b!important;text-align:left;font-size:11px!important;line-height:1.45;font-weight:600!important;text-transform:none!important}
+  table.crm-mobile-table td .crm-cell-value{min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal!important}
+  table.crm-mobile-table td .crm-cell-value>*{max-width:100%;min-width:0}
+  table.crm-mobile-table td small{white-space:normal!important;overflow-wrap:anywhere;font-size:11px!important}
+  table.crm-mobile-table td .status{width:auto!important;min-width:0!important;max-width:100%!important;font-size:11px!important;padding:5px 8px!important}
+  table.crm-mobile-table td.crm-cell-empty,#listView #requestsBody td.crm-cell-empty,#listView #requestsBody .bulk-check-cell{display:none!important}
+  table.crm-mobile-table td.crm-cell-actions,#listView #requestsBody td.crm-cell-actions{display:block!important;order:30;border-top:1px solid #edf1f5!important;padding-top:7px!important;margin-top:3px}
+  table.crm-mobile-table td.crm-cell-actions::before,#listView #requestsBody td.crm-cell-actions::before,table.crm-mobile-table tr.crm-empty-row td::before{display:none!important}
+  table.crm-mobile-table td.crm-cell-actions .crm-cell-value{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  table.crm-mobile-table :is(.open-btn,.restore-btn),#listView #requestsBody .open-btn{width:auto!important;min-height:42px!important;flex:0 1 auto;padding:8px 15px!important;font-size:13px!important;background:#edf4ff!important;color:#285181!important;border:1px solid #d9e5f6!important;border-radius:9px!important;box-shadow:none!important}
+  table.crm-mobile-table td button:not(.open-btn):not(.restore-btn){min-height:40px!important;font-size:13px!important}
+  table.crm-mobile-table tr.crm-empty-row td{display:block!important;text-align:center!important;color:#64748b!important;padding:12px 0!important}
+  :is(#requestsBody,#trashBody,#clientsBody,#installerDetailsBody,#smsQueueBody) td[data-mobile-label="Клиент"]{order:-3;border-bottom:1px solid #edf1f5!important;padding-bottom:7px!important;margin-bottom:3px}
+  :is(#requestsBody,#trashBody,#clientsBody,#installerDetailsBody,#smsQueueBody) td[data-mobile-label="Клиент"] b{font-size:16px!important;line-height:1.3}
+  :is(#requestsBody,#trashBody,#smsQueueBody) td[data-mobile-label="Статус"]{order:-2}
+  #smsQueueBody td[data-mobile-label="ID / доставка"]{font-size:11px!important}
+  #smsQueueBody .sms-actions .crm-cell-value{display:flex;flex-wrap:wrap;gap:6px}
+  #calendarView.calendar-month-view{padding:10px!important;margin:0!important;border-radius:13px!important;box-shadow:none!important;min-width:0}
+  #calendarView .calendar-monthbar{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:5px;margin:0 0 6px}
+  #calendarView .calendar-monthbar>button{width:40px;min-height:40px!important;padding:0!important}
+  #calendarView .monthbar-title h2{font-size:18px!important;line-height:1.2;margin:0}
+  #calendarView .monthbar-title p{font-size:11px!important;margin:2px 0}
+  #calendarView .calendar-month-tools{display:flex!important;justify-content:flex-end;align-items:center;padding:0!important;margin:0 0 6px;background:transparent;border:0}
+  #calendarView .calendar-month-tools span{display:none}
+  #calendarView #calendarTodayBtn{width:auto!important;min-height:34px!important;padding:4px 10px!important;font-size:12px!important}
+  #calendarView .calendar-weekdays,#calendarView .calendar-grid-month{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:2px!important;min-width:0;width:100%}
+  #calendarView .calendar-weekdays b{padding:5px 0!important;font-size:11px!important}
+  #calendarView .calendar-day{display:flex!important;flex-direction:column;align-items:center;justify-content:center;min-width:0!important;min-height:47px!important;height:47px;padding:2px!important;gap:1px!important;border-radius:6px!important;overflow:hidden}
+  #calendarView .calendar-day-number{display:flex;align-items:center;justify-content:center;width:25px;height:25px;min-height:25px!important;min-width:25px!important;font-size:13px!important;padding:0!important}
+  #calendarView .calendar-day-events{display:none!important}
+  #calendarView .crm-calendar-count{display:block!important;font-size:10px;font-weight:700;line-height:13px;color:#1d4ed8;padding:0 5px;border-radius:8px;background:#e8f1ff;min-height:13px}
+  #calendarView .crm-calendar-count:empty{visibility:hidden}
+  #calendarView .calendar-day-agenda{padding:10px 0!important;margin-top:10px!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+  #calendarView .calendar-day-agenda-head{display:flex!important;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px;padding:0 0 8px}
+  #calendarView .calendar-day-agenda h3{font-size:16px!important;line-height:1.3;margin:0}
+  #calendarView .calendar-day-agenda-head p{font-size:12px!important;margin:2px 0}
+  #calendarView #calendarCreateDayBtn{width:auto!important;min-height:42px!important;padding:6px 10px!important;font-size:12px!important;border-radius:9px!important}
+  #calendarView .calendar-time-slot{display:grid;grid-template-columns:49px minmax(0,1fr);gap:8px;align-items:start}
+  #calendarView .calendar-time-slot-label{position:static;padding:8px 2px;font-size:11px;border-radius:7px}
+  #calendarView .calendar-time-slot-items{min-width:0;gap:6px}
+  #calendarView .calendar-time-slot-items::before,#calendarView .calendar-time-slot-items .calendar-agenda-item::before{display:none!important}
+  #calendarView .calendar-time-slot-items .calendar-agenda-item{margin:0!important}
+  #calendarView .calendar-agenda-item{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:6px!important;padding:9px!important;min-width:0;border-radius:10px!important}
+  #calendarView .calendar-agenda-time{display:flex;gap:5px}
+  #calendarView .calendar-agenda-time b{font-size:14px!important}
+  #calendarView .calendar-agenda-content{min-width:0;overflow-wrap:anywhere}
+  #calendarView .calendar-agenda-content h4{font-size:14px!important}
+  #calendarView .calendar-agenda-item .open-btn{width:auto!important;min-height:40px!important;padding:6px 12px!important;justify-self:start}
+  #calendarView .calendar-create-slot{min-height:40px!important;padding:7px!important;font-size:12px!important}
+  #calendarView .calendar-create-slot small{display:none}
+  .workspace-section .actions{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+  .workspace-section .actions button{min-height:44px!important;font-size:13px!important;padding:8px!important}
+  #smsSection .notification-card{padding:9px!important;min-width:0;overflow-wrap:anywhere}
+  #smsSection .sms-overview-grid{gap:6px}
+  #smsSection .sms-section-title{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  #smsSection .sms-section-title h2{font-size:17px!important}
+  #smsSection .sms-section-title button{font-size:12px!important;min-height:40px}
+  .personal-payroll-controls,.personal-payroll-payout{padding:10px!important}
+  .personal-payroll-periods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:10px}
+  .personal-payroll-periods button{min-width:0;min-height:42px!important;padding:6px!important;font-size:13px!important;box-shadow:none!important;border-radius:9px!important}
+  .personal-payroll-periods button[aria-pressed=true]{background:#e8f1ff!important;color:#1d4ed8!important;border-color:#c5dafa!important}
+  #myPayrollSection .personal-payroll-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:8px}
+  #myPayrollWorkerLabel,#myPayrollRefresh,#payoutSave,#payoutComment{min-width:0;max-width:100%}
+  #myPayrollWorkerLabel,#myPayrollRefresh,#payoutSave,.personal-payroll-payout .personal-payroll-filters label:has(#payoutComment){grid-column:1/-1}
+  #myPayrollSection .personal-payroll-filters label{min-width:0;font-size:12px}
+  #myPayrollSection .personal-payroll-filters button{min-height:44px!important;font-size:14px!important}
+  #myPayrollSection .personal-payroll-payout:not(.crm-payout-open)>:not(#mobilePayoutToggle){display:none!important}
+  #mobilePayoutToggle{display:flex!important;align-items:center;justify-content:center;width:100%;min-height:44px!important;font-size:14px!important;background:#edf4ff!important;color:#285181!important;border:1px solid #d9e5f6!important;box-shadow:none!important;border-radius:10px!important}
+  #myPayrollSection .personal-payroll-payout h2{display:none}
+  #myPayrollSection .personal-payroll-payout p{display:none}
+  #myPayrollSection .personal-payroll-payout.crm-payout-open .personal-payroll-filters{margin-top:10px}
+  .personal-payroll-breakdown h2,.personal-payroll-result h2{font-size:17px!important}
+  .personal-payroll-breakdown dt,.personal-payroll-breakdown dd{font-size:13px!important;overflow-wrap:anywhere}
+  dialog[open]{width:calc(100% - 12px)!important;max-width:calc(100% - 12px)!important;max-height:calc(100dvh - 12px)!important;border-radius:14px!important}
+  dialog>form{min-width:0;max-height:calc(100dvh - 12px)!important;padding:13px 12px calc(12px + env(safe-area-inset-bottom,0px))!important;overflow-x:hidden}
+  dialog h2{font-size:20px!important;line-height:1.25;overflow-wrap:anywhere}
+  dialog h3{font-size:16px!important}
+  dialog .dialog-grid{grid-template-columns:minmax(0,1fr)!important;gap:9px!important}
+  dialog .dialog-grid label,dialog label{min-width:0;font-size:13px!important}
+  dialog fieldset{margin:10px 0!important;padding:9px!important;border-radius:11px!important}
+  dialog fieldset :is(input[type=checkbox],input[type=radio]){width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;accent-color:#2563eb;flex:none}
+  dialog .directory-choices{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+  dialog .directory-choices label{display:flex!important;align-items:center;gap:6px;min-width:0;padding:7px!important;min-height:44px;font-size:12px!important;overflow-wrap:anywhere}
+  #requestDialog .request-dialog-title-row{display:block!important;margin-bottom:8px}
+  #requestDialog .dialog-title-actions{display:flex;flex-wrap:wrap;gap:5px}
+  #mobileRequestMore{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 auto!important;min-height:38px!important;padding:6px 10px!important;border:1px solid #dce5ef!important;background:#f2f6fb!important;color:#526174!important;font-size:12px!important;box-shadow:none!important;border-radius:9px!important}
+  #requestDialog.crm-request-create #mobileRequestMore,#requestDialog:not(.crm-request-more-open) .dialog-title-actions>button:not(#mobileRequestMore),#requestDialog:not(.crm-request-more-open) .cancel-box,#requestDialog:not(.crm-request-more-open) #cancelRequestBtn{display:none!important}
+  #requestDialog .dialog-title-actions>button:not(#mobileRequestMore){flex:1 1 125px;min-height:42px!important;font-size:12px!important}
+  #requestDialog .google-calendar-box,#quickAddDialog .quick-google-sync{display:none!important}
+  #requestDialog .autosave-status{display:block;font-size:11px!important;margin-top:6px}
+  #requestDialog .compact-section-head .muted-text,#requestDialog #editOrderBonusHelp{display:none!important}
+  #requestDialog .client-edit-box,#requestDialog .request-payroll-bonus,#requestDialog .files-box{padding:10px!important;border-radius:11px!important}
+  #requestDialog .auto-services-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:5px}
+  #requestDialog #editAddServiceBtn,#quickAddDialog #quickAddServiceBtn{width:auto!important;min-height:42px!important;font-size:13px!important;padding:7px 11px!important;box-shadow:none!important}
+  dialog .auto-service-row,dialog .order-bonus-row{min-width:0;grid-template-columns:minmax(0,1fr)!important;gap:6px!important;padding:8px!important}
+  dialog .dialog-actions{display:flex!important;position:static!important;gap:7px!important;padding:9px 0 0!important;border-top:1px solid #edf1f5!important}
+  dialog .dialog-actions>button,dialog .dialog-actions>a{min-height:44px!important;font-size:13px!important;padding:8px 10px!important;border-radius:10px!important;flex:1 1 90px}
+  #requestDialog .dialog-actions>#saveRequestBtn,#quickAddDialog .dialog-actions>#quickSaveBtn{flex:2 1 120px!important}
+  #requestDialog .dialog-actions>#cancelRequestBtn{flex:1 1 100%!important;order:4}
+  .crm-upload-drop .crm-upload-pick{min-height:64px!important;padding:9px!important}
+  .crm-upload-copy .crm-upload-drag{display:none!important}
+  .crm-upload-copy strong{font-size:14px!important}
+  .crm-upload-copy small{font-size:11px!important}
+  .crm-upload-tools{gap:5px!important;flex-wrap:wrap}
+  .crm-upload-tools .fv-limit{font-size:11px!important}
+  #requestDialog .crm-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+  .crm-gallery-grid>*,.crm-gallery-tile img{min-width:0!important;max-width:100%!important}
+  #filePreviewDialog>form{padding:10px!important}
+  #filePreviewDialog #filePreviewTitle{font-size:16px!important;min-height:38px!important;margin:0 0 5px;overflow-wrap:anywhere}
+  #filePreviewDialog #filePreviewMeta{font-size:12px!important;margin:0 0 8px;padding:0!important;border:0!important;background:transparent!important}
+  #filePreviewDialog .file-preview-content.gallery-mode{max-height:none!important;padding:0!important;overflow:hidden!important;min-height:0!important}
+  .crm-gallery-stage,.crm-single-photo-stage{height:55dvh;min-height:150px}
+  .crm-gallery-nav{gap:5px!important;padding:5px!important}
+  .crm-gallery-nav>button.gallery-arrow{min-width:40px!important;width:40px!important;min-height:44px!important}
+  .crm-gallery-nav>button.gallery-download{min-height:44px!important;padding:6px 8px!important;font-size:12px!important}
+  .crm-zoom-reset{min-height:44px!important}
+  #filePreviewDialog:has(.gallery-mode) .dialog-actions{display:none!important}
+  .report-cards,.settings-grid,.directory-grid{grid-template-columns:minmax(0,1fr)!important}
+}
+@media(max-width:360px){#mobileBottomNav button{font-size:10px!important}body.logged-in .admin-main{padding-inline:9px!important}.crm-app-header{margin-inline:-9px;padding-inline:9px}.crm-mobile-filters>.crm-filter-toggle{font-size:12px!important;padding-inline:8px!important}}
+@media(max-width:1000px) and (max-height:450px){.crm-app-header{position:relative}.crm-gallery-stage,.crm-single-photo-stage{height:54dvh;min-height:120px}#mobileBottomNav{position:fixed}}
+@media(max-width:1000px){
+  #mobileUserBadge{font-size:13px;font-weight:650;color:#e2e8f0;margin:0 0 4px;overflow-wrap:anywhere}
+  body.crm-keyboard-open #mobileBottomNav{visibility:hidden}
+  #appPanel #branchSelect{height:34px!important;min-height:34px!important;padding:2px 3px!important;border:0!important;background:transparent!important}
+  #smsSection .crm-sms-tools{display:inline-flex!important;align-items:center;min-height:40px!important;padding:7px 12px!important;background:#fff!important;color:#526174!important;border:1px solid #dce5ef!important;border-radius:9px!important;box-shadow:none!important;font-size:13px!important;margin-bottom:8px}
+  #smsSection:not(.crm-sms-tools-open)>.admin-head>.actions,#smsSection:not(.crm-sms-tools-open)>.sms-overview-grid,#smsSection:not(.crm-sms-tools-open)>.sms-service-status{display:none!important}
+  #smsSection .sms-queue-toolbar.crm-mobile-filters{grid-template-columns:minmax(0,1fr) auto!important}
+  #smsSection .sms-queue-toolbar.crm-mobile-filters>.crm-filter-toggle{width:auto!important}
+  #smsQueueBody .sms-message-preview{min-width:0;max-width:100%;white-space:normal!important;overflow-wrap:anywhere}
+  #smsQueueBody .sms-id-cell{min-width:0;max-width:100%;white-space:normal!important;overflow-wrap:anywhere}
+  #smsQueueBody .sms-actions button:not([data-sms-open-card]):not([data-sms-restore]){display:none!important}
+  #smsQueueBody td[data-mobile-label="ID / доставка"]{display:none!important}
+  #clientsClearFiltersBtn,#objectsClearFiltersBtn,#installersClearFiltersBtn,#installerDetailsClearBtn{background:#f4f6fa!important;color:#475569!important;border:1px solid #dbe4ef!important;box-shadow:none!important}
+  #appPanel .crm-mobile-filters .workspace-select-hidden{display:none!important}
+  body[data-branch="tyumen"] #appPanel .workspace-segment{display:none!important}
+  .directory-form-grid,.settings-grid{grid-template-columns:minmax(0,1fr)!important}
+  .report-preview,.payroll-table-wrap{min-width:0;max-width:100%}
+  .file-chip__actions button,.file-chip__actions a{min-height:42px}
+  #filePreviewDialog:has(.crm-single-photo-stage) .file-preview-content{display:block;max-height:none;min-height:0;overflow:hidden;padding:0}
+}
+
+/* Phone landscape: retain full-width content and a shorter navigation bar. */
+@media(max-width:1000px) and (max-height:450px){
+  #mobileBottomNav button{flex-direction:row;gap:5px;min-height:44px!important}
+  #mobileBottomNav .crm-nav-icon{transform:scale(.88)}
+  body.logged-in .admin-main{padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))!important}
+}

@@ -409,6 +409,7 @@ function init() {
   initOnlineBookingPanel();
   initMobileSidebar();
   initMobileBottomNav();
+  initMobileWorkspace();
   initAccidentalActionProtection();
   initClickableRows();
   initContextMenu();
@@ -553,6 +554,130 @@ function init() {
   renderPayrollSettings();
 }
 
+function initMobileWorkspace(){
+ const mq=window.matchMedia('(max-width: 1000px)');
+ const header=document.querySelector('.crm-app-header'),search=$('mobileGlobalSearchToggle'),input=$('globalSearchInput');
+ const searchHints={globalSearchInput:'Поиск по CRM',searchInput:'Поиск заявок',clientsSearchInput:'Поиск клиентов',objectsSearchInput:'Поиск объектов',installersSearchInput:'Поиск монтажников',installerDetailsSearchInput:'Поиск работ',smsQueueSearch:'Поиск SMS',filesSearchInput:'Поиск файлов',historySearchInput:'Поиск по истории',calendarImportSearch:'Поиск записей'};
+ const originalHints=new Map(Object.keys(searchHints).map(id=>[id,$(id)?.placeholder||'']));
+ const closeSearch=()=>{header?.classList.remove('crm-search-open');search?.setAttribute('aria-expanded','false');};
+ search?.addEventListener('click',()=>{
+  const open=header.classList.toggle('crm-search-open');search.setAttribute('aria-expanded',String(open));
+  if(open)input.focus({preventScroll:true});else{input.blur();$('globalSearchResults').hidden=true;}
+ });
+ $('mobileRefreshBtn')?.addEventListener('click',()=>{closeMobileSidebar();load();});
+ $('mobileLogoutBtn')?.addEventListener('click',()=>{$('logoutBtn').click();});
+ // On phones, move the real push controls into the menu rather than creating duplicate handlers.
+ const push=document.querySelector('.crm-push-panel'),pushAnchor=document.createComment('push-controls');
+ if(push)push.before(pushAnchor);
+ function setupFilters(){
+  for(const panel of document.querySelectorAll('.filters,.section-filters,.file-search-panel,.sms-queue-toolbar')){
+   if(panel.classList.contains('crm-mobile-filters'))continue;
+   const children=[...panel.children],primary=children.find(n=>n.matches('input:not([type=date]):not([type=number]):not([type=hidden])'));
+   if(!primary)continue;
+   panel.classList.add('crm-mobile-filters');primary.classList.add('crm-mobile-filter-search');
+   const btn=document.createElement('button');btn.type='button';btn.className='crm-mobile-only crm-filter-toggle';btn.textContent='Фильтры';btn.setAttribute('aria-expanded','false');
+   primary.after(btn);
+   for(const node of children){
+    if(node===primary)continue;
+    if(node.matches('input[type=date]')){
+     const label=document.createElement('label');label.className='crm-date-filter crm-filter-extra';
+     const title=document.createElement('span');title.className='crm-mobile-only';title.textContent=node.title||(/from/i.test(node.id)?'С даты':'По дату');
+     node.before(label);label.append(title,node);
+    }else node.classList.add('crm-filter-extra');
+   }
+   const update=()=>{
+    const active=[...panel.querySelectorAll('.crm-filter-extra input,.crm-filter-extra select,input.crm-filter-extra,select.crm-filter-extra')].filter(el=>el.value&&el.value!=='all'&&el.id!=='workspaceSelect').length;
+    const mode=panel.querySelector('.workspace-pill.active');const direction=mode&&mode.dataset.workspaceMode!=='all'&&document.body.dataset.branch!=='tyumen'?1:0;
+    btn.textContent='Фильтры'+(active+direction?' · '+(active+direction):'');
+   };
+   btn.addEventListener('click',()=>{const open=panel.classList.toggle('crm-filters-open');btn.setAttribute('aria-expanded',String(open));});
+   panel.addEventListener('input',update);panel.addEventListener('change',update);
+   panel.addEventListener('click',()=>queueMicrotask(update));panel.addEventListener('crm-filter-sync',update);update();
+  }
+ }
+ // Statistics are accessible on demand, leaving the first screen for records.
+ for(const stats of document.querySelectorAll('.workspace-section > .stats:not(.personal-payroll-stats)')){
+  const btn=document.createElement('button');btn.type='button';btn.className='crm-mobile-only crm-stats-toggle';btn.setAttribute('aria-expanded','false');
+  stats.classList.add('crm-collapsible-stats');stats.before(btn);
+  btn.textContent='Сводка';
+  btn.addEventListener('click',()=>{const open=stats.classList.toggle('crm-stats-open');btn.setAttribute('aria-expanded',String(open));btn.textContent=open?'Скрыть сводку':'Сводка';});
+ }
+ const sms=$('smsSection'),smsHead=sms?.querySelector('.admin-head');
+ if(smsHead){
+  const toggle=document.createElement('button');toggle.type='button';toggle.className='crm-mobile-only crm-sms-tools';toggle.textContent='Управление SMS';toggle.setAttribute('aria-expanded','false');
+  smsHead.after(toggle);
+  toggle.addEventListener('click',()=>{const open=sms.classList.toggle('crm-sms-tools-open');toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'Скрыть управление':'Управление SMS';});
+ }
+ const payout=$('payoutForm'),payoutToggle=$('mobilePayoutToggle');
+ payoutToggle?.addEventListener('click',()=>{const open=payout.classList.toggle('crm-payout-open');payoutToggle.setAttribute('aria-expanded',String(open));payoutToggle.textContent=open?'Свернуть форму':'+ Добавить выплату';});
+ const request=$('requestDialog'),more=$('mobileRequestMore');
+ more?.addEventListener('click',()=>{const open=request.classList.toggle('crm-request-more-open');more.setAttribute('aria-expanded',String(open));more.textContent=open?'Скрыть действия':'Ещё действия';});
+ request?.addEventListener('close',()=>{request.classList.remove('crm-request-more-open');more?.setAttribute('aria-expanded','false');if(more)more.textContent='Ещё действия';});
+ setupFilters();
+ // The same live tables are used on both devices: preserve cells and their listeners,
+ // wrapping their values only in mobile mode. Labels are derived from actual headers.
+ const selector='.table-card table,.directory-table table,.personal-payroll-table table,.payroll-table-wrap table,#reportPreview table';
+ let scheduled=false;
+ const updateTables=()=>{
+  scheduled=false;
+  for(const table of document.querySelectorAll(selector)){
+   if(table.closest('#filePreviewDialog')||table.parentElement.closest('table'))continue;
+   if(!mq.matches){
+    if(!table.classList.contains('crm-mobile-table'))continue;
+    table.classList.remove('crm-mobile-table');table.parentElement.classList.remove('crm-mobile-table-host');
+    for(const value of table.querySelectorAll('.crm-cell-value'))value.replaceWith(...value.childNodes);
+    continue;
+   }
+   const heads=table.tHead?.rows;
+   if(!heads||heads.length!==1)continue;
+   const labels=[...heads[0].cells].map(h=>h.textContent.trim());
+   if(!labels.length||[...heads[0].cells].some(h=>h.colSpan!==1))continue;
+   const rows=[...table.tBodies].flatMap(b=>[...b.rows]);
+   if(rows.some(r=>r.cells.length!==labels.length&&!(r.cells.length===1&&r.cells[0].colSpan>1)))continue;
+   table.classList.add('crm-mobile-table');table.parentElement.classList.add('crm-mobile-table-host');
+   for(const row of rows){
+    if(row.cells.length===1&&row.cells[0].colSpan>1){row.classList.add('crm-empty-row');continue;}
+    for(const [i,cell] of [...row.cells].entries()){
+     let label=labels[i];
+     if(cell.classList.contains('bulk-check-cell'))label='Выбор';
+     else if(!label)label=(cell.querySelector('button,a')?'Действия':'');
+     cell.dataset.mobileLabel=label;
+     cell.classList.toggle('crm-cell-actions',!labels[i]&&!!cell.querySelector('button,a')||label==='Действия'||cell.classList.contains('sms-actions'));
+     const plain=cell.textContent.trim();
+     cell.classList.toggle('crm-cell-empty',!cell.querySelector('input,button,select,a,textarea')&&(!plain||plain==='—'||plain==='-'));
+     if(!cell.querySelector(':scope > .crm-cell-value')){
+      const value=document.createElement('div');value.className='crm-cell-value';value.append(...cell.childNodes);cell.append(value);
+     }
+    }
+   }
+  }
+ };
+ const scheduleTables=()=>{if(!scheduled){scheduled=true;requestAnimationFrame(updateTables);}};
+ const observer=new MutationObserver(changes=>{
+  if(!mq.matches)return;
+  if(changes.some(change=>change.target instanceof Element&&(change.target.closest('table')||[...change.addedNodes].some(n=>n instanceof Element&&(n.matches('table')||n.querySelector('table'))))))scheduleTables();
+ });
+ observer.observe(document.body,{childList:true,subtree:true});
+ function responsive(){
+  for(const [id,placeholder] of originalHints){const el=$(id);if(el)el.placeholder=mq.matches?searchHints[id]:placeholder;}
+  if(push){if(mq.matches)$('mobilePushSlot')?.append(push);else pushAnchor.after(push);}
+  if(!mq.matches)closeSearch();
+  scheduleTables();
+ }
+ if(mq.addEventListener)mq.addEventListener('change',responsive);else mq.addListener(responsive);
+ responsive();
+ const vv=window.visualViewport;
+ if(vv){
+  let base=vv.height;
+  const keyboard=()=>{const focused=document.activeElement?.matches('input:not([type=checkbox]):not([type=radio]),textarea,[contenteditable=true]');
+   if(!focused)base=vv.height;
+   document.body.classList.toggle('crm-keyboard-open',mq.matches&&!!focused&&base-vv.height>130);
+  };
+  vv.addEventListener('resize',keyboard);document.addEventListener('focusin',keyboard);document.addEventListener('focusout',()=>setTimeout(keyboard,150));
+  window.addEventListener('orientationchange',()=>{base=vv.height;document.body.classList.remove('crm-keyboard-open');});
+ }
+}
+
 function initMobileSidebar() {
   if (els.mobileMenuBtn) els.mobileMenuBtn.addEventListener("click", openMobileSidebar);
   if (els.sidebarCloseBtn) els.sidebarCloseBtn.addEventListener("click", closeMobileSidebar);
@@ -563,8 +688,8 @@ function initMobileSidebar() {
   });
   document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeMobileSidebar(); });
 }
-function openMobileSidebar() { document.body.classList.add("sidebar-open"); }
-function closeMobileSidebar() { document.body.classList.remove("sidebar-open"); }
+function openMobileSidebar() { document.body.classList.add("sidebar-open");$("mobileMenuBtn")?.setAttribute("aria-expanded","true"); }
+function closeMobileSidebar() { document.body.classList.remove("sidebar-open");$("mobileMenuBtn")?.setAttribute("aria-expanded","false"); }
 
 
 function initMobileBottomNav() {
@@ -574,11 +699,11 @@ function initMobileBottomNav() {
   nav.className = "mobile-bottom-nav";
   nav.setAttribute("aria-label", "Быстрая навигация");
   nav.innerHTML = `
-    <button type="button" data-mobile-section="requests"><span>Заявки</span></button>
-    <button type="button" data-mobile-section="calendar"><span>Календарь</span></button>
-    <button type="button" data-mobile-section="clients"><span>Клиенты</span></button>
-    <button type="button" data-mobile-section="files"><span>Файлы</span></button>
-    <button type="button" class="mobile-bottom-primary" data-mobile-quick="1"><span>+ Запись</span></button>`;
+    <button type="button" data-mobile-section="requests"><i class="crm-nav-icon crm-nav-list" aria-hidden="true"></i><span>Заявки</span></button>
+    <button type="button" data-mobile-section="calendar"><i class="crm-nav-icon crm-nav-calendar" aria-hidden="true"></i><span>Календарь</span></button>
+    <button type="button" data-mobile-section="clients"><i class="crm-nav-icon crm-nav-person" aria-hidden="true"></i><span>Клиенты</span></button>
+    <button type="button" data-mobile-section="files"><i class="crm-nav-icon crm-nav-folder" aria-hidden="true"></i><span>Файлы</span></button>
+    <button type="button" class="mobile-bottom-primary" data-mobile-quick="1"><i class="crm-nav-icon crm-nav-plus" aria-hidden="true"></i><span>Запись</span></button>`;
   document.body.appendChild(nav);
   nav.addEventListener("click", (event) => {
     const quick = event.target.closest("[data-mobile-quick]");
@@ -591,6 +716,7 @@ function initMobileBottomNav() {
   updateMobileBottomNavActive();
 }
 function updateMobileBottomNavActive() {
+  document.body.dataset.mobileSection=activeSection;
   document.querySelectorAll("#mobileBottomNav [data-mobile-section]").forEach((btn) => {
     const active = btn.dataset.mobileSection === activeSection;
     btn.classList.toggle("active", active);
@@ -910,6 +1036,7 @@ function updateWorkspaceUI() {
   if (els.userBadge) {
     const name = currentUser?.name || localStorage.getItem(storage.userName) || "Сотрудник";
     els.userBadge.textContent = name+" · "+crmCityName()+(tyumenMode()?"":" · "+(WORKSPACES[currentWorkspace]||"Все"));
+    if($("mobileUserBadge"))$("mobileUserBadge").textContent=name;
   }
   document.body.dataset.workspace = currentWorkspace;
   document.querySelectorAll("[data-workspace-mode]").forEach((button) => {
@@ -1066,6 +1193,7 @@ function startAutoRefresh() {
 }
 
 function setSection(section) {
+  if(window.matchMedia("(max-width: 1000px)").matches){document.querySelector(".crm-app-header")?.classList.remove("crm-search-open");$("mobileGlobalSearchToggle")?.setAttribute("aria-expanded","false");if($("globalSearchResults"))$("globalSearchResults").hidden=true;window.scrollTo({top:0,behavior:"instant"});}
   closeMobileSidebar();
   if (!canAccessSection(section)) section = "requests";
   activeSection = section === "calendar" ? "calendar" : section;
@@ -1126,7 +1254,7 @@ function filtered(includeTrash = false) {
 }
 function sortByDateDesc(a, b) { const af = a.fields || {}, bf = b.fields || {}; return (String(bf["Дата записи"] || "") + " " + String(bf["Время записи"] || "")).localeCompare(String(af["Дата записи"] || "") + " " + String(af["Время записи"] || "")); }
 
-function renderAll() { render(); renderClients(); renderObjects(); if(hasFullAccess()){renderInstallers();renderInstallerDetails();} renderTrash(); renderFiles(); renderHistorySection(); renderCalendarImport(); renderSmsQueue(); renderActivity(); renderGlobalSearch(false); }
+function renderAll() { document.querySelectorAll(".crm-mobile-filters").forEach(panel=>panel.dispatchEvent(new Event("crm-filter-sync"))); render(); renderClients(); renderObjects(); if(hasFullAccess()){renderInstallers();renderInstallerDetails();} renderTrash(); renderFiles(); renderHistorySection(); renderCalendarImport(); renderSmsQueue(); renderActivity(); renderGlobalSearch(false); }
 function render() {
   const arr = filtered(false);
   bulkLastPageIds = arr.map((r) => String(r.id));
@@ -1174,7 +1302,8 @@ function renderCalendar(arr) {
     const topItems = items.slice(0, 3);
     const hasItems = items.length > 0;
     html += `<div class="day calendar-day ${d.getMonth() !== m ? "muted" : ""} ${ymd === todayStr ? "today" : ""} ${ymd === selectedCalendarDate ? "selected" : ""} ${hasItems ? "has-events" : ""}" data-calendar-day="${e(ymd)}">
-      <button class="calendar-day-number" type="button" data-calendar-select-day="${e(ymd)}" aria-label="Открыть ${e(formatDateRu(ymd))}">${d.getDate()}</button>
+      <button class="calendar-day-number" type="button" data-calendar-select-day="${e(ymd)}" aria-label="Открыть ${e(formatDateRu(ymd))}, событий: ${items.length}">${d.getDate()}</button>
+      <span class="crm-mobile-only crm-calendar-count" aria-hidden="true">${items.length?items.length:''}</span>
       <div class="calendar-day-events">
         ${topItems.map((r) => calendarMonthEventButton(r)).join("")}
         ${items.length > 3 ? `<button class="calendar-more" type="button" data-calendar-select-day="${e(ymd)}">+${items.length - 3} ещё</button>` : ""}
@@ -1232,7 +1361,7 @@ function renderCalendarSelectedDay(items) {
 function openCalendarDayAgenda(scroll = false) {
   if (!els.calendarDayAgenda) return;
   els.calendarDayAgenda.classList.remove("calendar-day-agenda-flash");
-  if (scroll) {
+  if (scroll && !window.matchMedia("(max-width: 1000px)").matches) {
     requestAnimationFrame(() => {
       els.calendarDayAgenda.scrollIntoView({ behavior: "smooth", block: "start" });
       setTimeout(() => els.calendarDayAgenda.classList.add("calendar-day-agenda-flash"), 120);
@@ -2582,6 +2711,9 @@ function applyQuickClient(record) {
 }
 
 function setRequestCreateModeUI(isCreate) {
+  els.dialog?.classList.toggle("crm-request-create",Boolean(isCreate));
+  els.dialog?.classList.remove("crm-request-more-open");
+  const more=$("mobileRequestMore");if(more){more.setAttribute("aria-expanded","false");more.textContent="Ещё действия";}
   [els.copyRequestTopBtn, els.editRequestTopBtn, els.editClientTopBtn].filter(Boolean).forEach((btn) => { btn.hidden = Boolean(isCreate); });
   if (els.saveRequestBtn) els.saveRequestBtn.textContent = isCreate ? "Создать заявку" : "Сохранить";
   if (els.cancelRequestBtn) {
@@ -3095,7 +3227,7 @@ function renderInstallerDetails() {
   els.installerDetailsBody.innerHTML = detailRows.join("") || '<tr><td colspan="11">По этому монтажнику ничего не найдено</td></tr>';
   bindActionButtons();
 }
-function renderTrash() { const arr = records.filter(isTrashRecord).sort(sortByDateDesc); els.trashBody.innerHTML = arr.map((r) => { const f = r.fields || {}; return `<tr class="clickable-row" data-open-row="${e(r.id)}"><td>${e(f["Дата записи"] || "")}<br><small>${e(requestDisplayNumber(r))}</small></td><td><b>${e(f["Имя клиента"] || "—")}</b></td><td>${e(f["Компания"] || "—")}</td><td>${phoneLink(f["Телефон"])}</td><td>${e(f["Услуга"] || "")}</td><td>${e(f["Адрес"] || "")}</td><td>${nl2br(f["Причина отмены"] || lastCancelReason(f) || f["Комментарий администратора"] || "")}</td><td class="status-cell"><span class="status" data-status="${e(f["Статус"] || "")}">${e(f["Статус"] || "—")}</span></td><td><button class="open-btn" data-open="${e(r.id)}">Открыть</button> ${isOnlineBookingRecord(r)?'':`<button class="restore-btn" data-restore="${e(r.id)}">Восстановить</button>`}</td></tr>`; }).join("") || '<tr><td colspan="8">Корзина пустая</td></tr>'; bindActionButtons(); }
+function renderTrash() { const arr = records.filter(isTrashRecord).sort(sortByDateDesc); els.trashBody.innerHTML = arr.map((r) => { const f = r.fields || {}; return `<tr class="clickable-row" data-open-row="${e(r.id)}"><td>${e(f["Дата записи"] || "")}<br><small>${e(requestDisplayNumber(r))}</small></td><td><b>${e(f["Имя клиента"] || "—")}</b></td><td>${e(f["Компания"] || "—")}</td><td>${phoneLink(f["Телефон"])}</td><td>${e(f["Услуга"] || "")}</td><td>${e(f["Адрес"] || "")}</td><td>${nl2br(f["Причина отмены"] || lastCancelReason(f) || f["Комментарий администратора"] || "")}</td><td class="status-cell"><span class="status" data-status="${e(f["Статус"] || "")}">${e(f["Статус"] || "—")}</span></td><td><button class="open-btn" data-open="${e(r.id)}">Открыть</button> ${isOnlineBookingRecord(r)?'':`<button class="restore-btn" data-restore="${e(r.id)}">Восстановить</button>`}</td></tr>`; }).join("") || '<tr><td colspan="9">Корзина пустая</td></tr>'; bindActionButtons(); }
 function renderFiles() {
   renderFilesRequestSelect();
   const q = norm(els.filesSearchInput?.value || ""), type = norm(els.filesTypeFilter?.value || "");
@@ -3920,7 +4052,7 @@ async function testB2Storage(){
  buttons.forEach(b=>{b.disabled=true;b.textContent='Проверяю…';});
  setB2ConnectionStatus('pending','Проверяем Backblaze B2: загрузка, чтение и удаление тестового файла…');
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);
- try{const vr=await crmFetch('/app-version?_='+Date.now(),{cache:'no-store',signal:controller.signal});const v=await vr.json();if(v.version!=='2026.12.25-9')throw Error('На сервере работает версия '+(v.version||'неизвестна')+'. Требуется 2026.12.25-9. Проверьте Production deployment Cloudflare Pages.');const d=await b2Api('test',{method:'POST',signal:controller.signal});if(d.version!==v.version)throw Error('Ответ B2 получен от старого обработчика. Требуется Production deployment новой версии.');const text='Backblaze B2 подключён. '+d.message+' · '+d.bucket+' · сервер: '+d.version;setB2ConnectionStatus('success',text);msg(text);}
+ try{const vr=await crmFetch('/app-version?_='+Date.now(),{cache:'no-store',signal:controller.signal});const v=await vr.json();if(v.version!=='2026.12.25-10')throw Error('На сервере работает версия '+(v.version||'неизвестна')+'. Требуется 2026.12.25-10. Проверьте Production deployment Cloudflare Pages.');const d=await b2Api('test',{method:'POST',signal:controller.signal});if(d.version!==v.version)throw Error('Ответ B2 получен от старого обработчика. Требуется Production deployment новой версии.');const text='Backblaze B2 подключён. '+d.message+' · '+d.bucket+' · сервер: '+d.version;setB2ConnectionStatus('success',text);msg(text);}
  catch(e){const text='Проверка не пройдена: '+(e.name==='AbortError'?'сервер не ответил за 45 секунд. Повторите проверку.':e.message);setB2ConnectionStatus('error',text);msg(text);}
  finally{clearTimeout(timer);b2TestRunning=false;buttons.forEach((b,i)=>{b.disabled=false;b.textContent=labels[i];});}
 }
@@ -4119,6 +4251,7 @@ async function previewB2(file){
   const view=document.createElement('div');view.className='fv-view';content.replaceChildren(view);
   if(!window.CRMFileViewer)throw Error('Просмотрщик не загрузился. Обновите CRM.');
   await window.CRMFileViewer.render(blob,file.originalName||file.name,view,ctx);
+  const photo=view.querySelector("img.fv-image");if(active()&&photo)ctx.cleanup(attachSinglePhotoViewport(photo,view));
  }catch(e){if(active()){content.textContent='Не удалось показать файл: '+e.message+(b2PreviewUrl?' · Скачайте оригинал.':'');}}
 }
 async function downloadB2(file){
@@ -4462,6 +4595,7 @@ function openFilePreview(key) {
   }
 
   if(!dialog.open)dialog.showModal();
+  const photo=content.querySelector(":scope > img");if(photo)b2PreviewCleanup.push(attachSinglePhotoViewport(photo,content));
 }
 
 async function downloadAdminFile(key) {
@@ -5758,6 +5892,7 @@ async function loadPersonalPayroll(){
   if(!worker){$("myPayrollMessage").textContent="Добавьте монтажника и выберите сотрудника."; $("myPayrollResult").innerHTML="";return;}
   $("myPayrollName").textContent=workerLabel(worker);
   const from=$("myPayrollFrom").value,to=$("myPayrollTo").value;
+  document.querySelectorAll("[data-payroll-period]").forEach(b=>{const period=b.dataset.payrollPeriod,now=today(),d=new Date(now.slice(0,7)+"-01T12:00:00+05:00");d.setUTCDate(0);const last=dateY(d);const active=period==="all"?!from&&!to:period==="month"?from===monthStart()&&to===now:period==="year"?from===now.slice(0,4)+"-01-01"&&to===now:from===last.slice(0,7)+"-01"&&to===last;b.setAttribute("aria-pressed",String(Boolean(active)));});
   const status=$("myPayrollMessage"),result=$("myPayrollResult");
   result.innerHTML="";
   if(from&&to&&from>to){status.textContent="Укажите корректные даты начала и окончания.";return;}
@@ -5936,6 +6071,109 @@ function renderGallery(box,files){
  let next=0;const run=async()=>{while(active()&&next<jobs.length)await jobs[next++]();};
  box.prepend(panel);void Promise.all([run(),run(),run()]);
 }
+// A local image viewport, independent of page scrolling and browser zoom.
+// Scale is relative to the image fitted inside the stage (1 = fit).
+function createPhotoViewport(stage,surface,onSwipe){
+ let image=null,scale=1,x=0,y=0,w=0,h=0,vw=0,vh=0,dead=false;
+ const pointers=new Map(),listeners=[];let start=null,multi=false,dragged=false;
+ const reset=document.createElement('button');reset.type='button';reset.className='crm-zoom-reset';reset.hidden=true;
+ reset.title='Вернуть исходный масштаб';reset.setAttribute('aria-label','Сбросить масштаб фото');stage.append(reset);
+ const add=(target,name,fn,options)=>{target.addEventListener(name,fn,options);listeners.push(()=>target.removeEventListener(name,fn,options));};
+ const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
+ const draw=()=>{
+  if(!image||!w||!h||!vw||!vh)return;
+  x=w*scale<=vw?(vw-w*scale)/2:clamp(x,vw-w*scale,0);
+  y=h*scale<=vh?(vh-h*scale)/2:clamp(y,vh-h*scale,0);
+  image.style.width=w+'px';image.style.height=h+'px';image.style.transform='translate('+x+'px,'+y+'px) scale('+scale+')';
+  stage.classList.toggle('is-zoomed',scale>1.001);reset.hidden=scale<=1.001;reset.textContent=Math.round(scale*100)+'% · сброс';
+ };
+ const center=()=>({u:w?clamp((vw/2-x)/(w*scale),0,1):.5,v:h?clamp((vh/2-y)/(h*scale),0,1):.5});
+ const fit=(preserve=true,point=null)=>{
+  const c=point||center();vw=stage.clientWidth;vh=stage.clientHeight;
+  if(!image||!vw||!vh||!image.naturalWidth||!image.naturalHeight)return;
+  const ratio=Math.min(vw/image.naturalWidth,vh/image.naturalHeight);
+  w=image.naturalWidth*ratio;h=image.naturalHeight*ratio;
+  if(!preserve)scale=1;
+  x=vw/2-(preserve?c.u:.5)*w*scale;y=vh/2-(preserve?c.v:.5)*h*scale;draw();
+ };
+ const local=ev=>{const r=stage.getBoundingClientRect();return {x:ev.clientX-r.left,y:ev.clientY-r.top};};
+ const zoom=(target,at)=>{
+  if(!image)return;
+  const next=clamp(target,1,16),k=next/scale;
+  x=at.x-(at.x-x)*k;y=at.y-(at.y-y)*k;scale=next;draw();
+ };
+ const resetZoom=()=>{scale=1;x=0;y=0;draw();};
+ add(reset,'click',resetZoom);
+ add(stage,'wheel',ev=>{
+  if(!image||!surface.contains(ev.target))return;
+  ev.preventDefault();const delta=ev.deltaY*(ev.deltaMode===1?16:ev.deltaMode===2?vh:1);
+  zoom(scale*Math.exp(-clamp(delta,-600,600)*.002),local(ev));
+ },{passive:false});
+ const pair=()=>[...pointers.values()].slice(0,2);
+ const midpoint=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+ const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ add(stage,'pointerdown',ev=>{
+  if(!image||!surface.contains(ev.target)||(ev.pointerType==='mouse'&&ev.button!==0))return;
+  const p=local(ev);pointers.set(ev.pointerId,p);
+  if(pointers.size===1){start={...p,type:ev.pointerType};dragged=false;multi=false;}
+  else{multi=true;dragged=true;}
+  try{stage.setPointerCapture(ev.pointerId);}catch(_){}
+  if(scale>1||pointers.size>1)stage.classList.add('is-dragging');
+  ev.preventDefault();
+ });
+ add(stage,'pointermove',ev=>{
+  const old=pointers.get(ev.pointerId);if(!old)return;
+  const current=local(ev),before=pair();
+  pointers.set(ev.pointerId,current);
+  if(pointers.size>=2){
+   const after=pair(),a=midpoint(...before),b=midpoint(...after);
+   const d0=distance(...before),d1=distance(...after);
+   if(d0>2&&d1>2)zoom(scale*d1/d0,a);
+   x+=b.x-a.x;y+=b.y-a.y;draw();
+   multi=true;dragged=true;
+  }else if(scale>1.001){
+   x+=current.x-old.x;y+=current.y-old.y;draw();dragged=true;
+  }
+  ev.preventDefault();
+ });
+ const end=(ev,cancel=false)=>{
+  if(!pointers.has(ev.pointerId))return;
+  const p=local(ev);pointers.delete(ev.pointerId);
+  if(!pointers.size){
+   stage.classList.remove('is-dragging');
+   if(!cancel&&!multi&&!dragged&&start?.type==='touch'&&scale<=1.001){
+    const dx=p.x-start.x,dy=p.y-start.y;
+    if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.3)onSwipe?.(dx<0?1:-1);
+   }
+   start=null;multi=false;dragged=false;
+  }
+ };
+ add(stage,'pointerup',ev=>end(ev));
+ add(stage,'pointercancel',ev=>end(ev,true));
+ add(stage,'lostpointercapture',ev=>end(ev,true));
+ add(stage,'dblclick',ev=>{if(image&&surface.contains(ev.target)){ev.preventDefault();scale>1.001?resetZoom():zoom(2.5,local(ev));}});
+ add(stage,'keydown',ev=>{
+  if(!image||!['+','=','-','0'].includes(ev.key))return;
+  ev.preventDefault();if(ev.key==='0')resetZoom();else zoom(scale*(ev.key==='-'?1/1.35:1.35),{x:vw/2,y:vh/2});
+ });
+ const resize=()=>{if(!dead)fit(true);};
+ let observer=null;if(typeof ResizeObserver==='function'){observer=new ResizeObserver(resize);observer.observe(stage);}else add(window,'resize',resize);
+ return {
+  setImage(img,preserve=false){const c=center();image=img;img.draggable=false;surface.replaceChildren(img);fit(preserve,c);},
+  clear(){image=null;scale=1;x=y=w=h=0;surface.replaceChildren();reset.hidden=true;pointers.clear();start=null;stage.classList.remove('is-zoomed','is-dragging');},
+  destroy(){dead=true;observer?.disconnect();listeners.forEach(fn=>fn());pointers.clear();reset.remove();}
+ };
+}
+function attachSinglePhotoViewport(img,container){
+ const stage=document.createElement('div');stage.className='crm-single-photo-stage';stage.tabIndex=0;
+ stage.setAttribute('aria-label','Фото: колесо мыши или жест двумя пальцами для масштаба, перетаскивание для перемещения');
+ const surface=document.createElement('div');surface.className='crm-gallery-surface';stage.append(surface);img.before(stage);
+ const view=createPhotoViewport(stage,surface);
+ const show=()=>{if(img.naturalWidth&&stage.isConnected)view.setImage(img);};
+ if(img.complete){if(img.naturalWidth)show();else stage.remove();}
+ else{surface.append(img);img.addEventListener('load',show,{once:true});img.addEventListener('error',()=>stage.remove(),{once:true});}
+ return ()=>{img.removeEventListener('load',show);view.destroy();};
+}
 function galleryOpen(file,photos){
  photos=photos||sortFileList(filesCache.filter(f=>String(f.requestId)===String(file.requestId)&&f.provider==='b2'&&galleryIsPhoto(f)));
  if(!photos.some(f=>f.key===file.key))photos=[file];
@@ -5963,6 +6201,8 @@ function galleryOpen(file,photos){
  const surface=document.createElement('div');surface.className='crm-gallery-surface';
  const notice=document.createElement('div');notice.className='crm-gallery-notice';notice.setAttribute('role','status');
  stage.append(surface,notice);wrap.append(nav,stage);content.replaceChildren(wrap);
+ stage.tabIndex=0;stage.setAttribute('aria-label','Фото: колесо мыши или жест двумя пальцами для масштаба, перетаскивание для перемещения');
+ const viewport=createPhotoViewport(stage,surface,n=>move(n));
  const select=q=>{quality=q;sd.setAttribute('aria-pressed',String(q==='SD'));hd.setAttribute('aria-pressed',String(q==='HD'));};
  const loading=q=>{notice.dataset.state='loading';notice.hidden=false;notice.replaceChildren(gallerySpinner(),document.createTextNode(q==='HD'?'Загрузка HD…':'Загрузка фото…'));stage.setAttribute('aria-busy','true');};
  const error=(q,err)=>{notice.dataset.state='error';notice.hidden=false;notice.replaceChildren(document.createTextNode(q==='HD'?'Не удалось загрузить HD. ':'Не удалось загрузить SD. '),button('Повторить','gallery-retry',()=>show(q)));notice.title=err?.message||'';};
@@ -5974,27 +6214,22 @@ function galleryOpen(file,photos){
   if(same&&displayed===q){++frame;controller?.abort();select(q);notice.hidden=true;stage.removeAttribute('aria-busy');return;}
   if(quality===q&&same&&stage.getAttribute('aria-busy')==='true')return;
   const ticket=++frame;controller?.abort();controller=new AbortController();const signal=controller.signal;
-  if(!same){surface.replaceChildren();img=null;displayed='';displayedKey='';stage.classList.remove('has-image');stage.scrollTop=stage.scrollLeft=0;}
+  if(!same){viewport.clear();img=null;displayed='';displayedKey='';stage.classList.remove('has-image');}
   select(q);$('filePreviewTitle').textContent=name;$('filePreviewMeta').textContent=`Фото ${index+1} из ${photos.length}`;loading(q);
   const currentFrame=()=>active()&&ticket===frame&&!signal.aborted;
   try{
    const blob=q==='HD'?await galleryRead(f,'HD',signal):await gallerySmall(f);
    if(!currentFrame())return;
    const candidate=await galleryImage(blob,name);if(!currentFrame())return;
-   if(same&&img?.classList.contains('gallery-zoom'))candidate.classList.add('gallery-zoom');
-   candidate.onclick=()=>candidate.classList.toggle('gallery-zoom');
-   surface.replaceChildren(candidate);img=candidate;displayed=q;displayedKey=key;stage.classList.add('has-image');notice.hidden=true;
+   viewport.setImage(candidate,same);img=candidate;displayed=q;displayedKey=key;stage.classList.add('has-image');notice.hidden=true;
   }catch(err){
    if(currentFrame()){if(same)select(displayed);error(q,err);}
   }finally{if(currentFrame())stage.removeAttribute('aria-busy');}
  };
  const move=n=>{if(photos.length<2)return;index=(index+n+photos.length)%photos.length;void show('SD');};
- let x=0,y=0;
- stage.addEventListener('touchstart',ev=>{if(ev.touches.length!==1){x=y=NaN;return;}x=ev.touches[0].clientX;y=ev.touches[0].clientY;},{passive:true});
- stage.addEventListener('touchend',ev=>{const dx=ev.changedTouches[0].clientX-x,dy=ev.changedTouches[0].clientY-y;if(!img?.classList.contains('gallery-zoom')&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.3)move(dx<0?1:-1);},{passive:true});
  const keys=ev=>{if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){ev.preventDefault();move(ev.key==='ArrowLeft'?-1:1);}};
  d.addEventListener('keydown',keys);
- b2PreviewCleanup.push(()=>{controller?.abort();d.removeEventListener('keydown',keys);content.classList.remove('gallery-mode');content.replaceChildren();});
+ b2PreviewCleanup.push(()=>{controller?.abort();viewport.destroy();d.removeEventListener('keydown',keys);content.classList.remove('gallery-mode');content.replaceChildren();});
  void show('SD');
 }
 // ZIP STORE, UTF-8 filenames, CRC32; bounded memory on mobile.

@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>Админ-панель — СОЛНЦАНЕТ</title>
 
   <link rel="manifest" href="/manifest.webmanifest" />
@@ -12,12 +12,12 @@
   <meta name="apple-mobile-web-app-title" content="СОЛНЦАНЕТ" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="assets/admin.css?v=20261225-v9" />
+  <link rel="stylesheet" href="assets/admin.css?v=20261225-v10" />
+  <link rel="stylesheet" href="assets/admin-mobile.css?v=20261225-v10" />
 
 
 </head>
 <body class="logged-out">
-  <button id="mobileMenuBtn" class="mobile-menu-btn" type="button" aria-label="Открыть меню">☰ Меню</button>
   <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
   <aside class="sidebar" id="sidebar">
     <button id="sidebarCloseBtn" class="sidebar-close-btn" type="button" aria-label="Закрыть меню">×</button>
@@ -38,6 +38,13 @@
       <a href="#settings" data-section="settings">Настройки</a>
       <a href="#calendarImport" data-section="calendarImport">Импорт календаря</a>
     </nav>
+    <div id="mobileMenuTools" class="crm-mobile-only crm-menu-tools">
+      <p id="mobileUserBadge" class="crm-mobile-user"></p>
+      <div id="mobilePushSlot"></div>
+      <button id="mobileRefreshBtn" type="button">Обновить данные</button>
+      <a href="zapis.html" target="_blank" rel="noopener">Страница онлайн-записи</a>
+      <button id="mobileLogoutBtn" type="button">Выйти из аккаунта</button>
+    </div>
   </aside>
 
   <main class="admin-main">
@@ -53,7 +60,12 @@
     </section>
 
     <section id="appPanel" style="display:none">
-      <div class="branch-control"><label for="branchSelect">Филиал</label><select id="branchSelect" aria-label="Выбрать филиал" hidden></select><b id="branchName" hidden></b></div>
+      <div class="crm-app-header">
+        <div class="crm-header-row">
+          <button id="mobileMenuBtn" class="mobile-menu-btn" type="button" aria-label="Открыть меню" aria-controls="sidebar" aria-expanded="false"><span class="crm-menu-icon" aria-hidden="true"></span><span class="crm-menu-label">Меню</span></button>
+          <div class="branch-control"><label for="branchSelect">Филиал</label><select id="branchSelect" aria-label="Выбрать филиал" hidden></select><b id="branchName" hidden></b></div>
+          <button id="mobileGlobalSearchToggle" class="crm-mobile-only crm-header-search" type="button" aria-label="Поиск по CRM" aria-controls="adminTopbar" aria-expanded="false"><span class="crm-search-icon" aria-hidden="true"></span></button>
+        </div>
       <section class="admin-topbar" id="adminTopbar">
         <div class="topbar-left">
           <button id="topQuickAddBtn" class="primary" type="button">+ Быстрая запись</button>
@@ -70,6 +82,7 @@
           <a href="zapis.html" target="_blank" rel="noopener">Запись</a>
         </div>
       </section>
+      </div>
 
       <section id="requestsSection" class="workspace-section">
         <section class="crm-push-panel" aria-label="Уведомления календаря">
@@ -79,7 +92,7 @@
         </section>
         <header class="admin-head">
           <div>
-            <h1>Заявки</h1>
+            <h1><span class="crm-requests-heading">Заявки</span><span class="crm-mobile-only crm-calendar-heading">Календарь</span></h1>
           </div>
           <div class="actions">
             <button id="quickAddBtn" class="primary" type="button">+ Быстрая запись</button>
@@ -137,8 +150,8 @@
             <button type="button" class="workspace-pill workspace-pill-auto" data-workspace-mode="auto">Авто</button>
           </div>
           <select id="installerFilter"><option value="">Все монтажники</option></select>
-          <input id="dateFrom" type="date" />
-          <input id="dateTo" type="date" />
+          <input id="dateFrom" type="date" title="С даты" />
+          <input id="dateTo" type="date" title="По дату" />
           <button id="clearFiltersBtn" type="button">Сбросить</button>
           <button id="refreshBtn" type="button">Обновить</button>
         </section>
@@ -330,7 +343,7 @@
 
       <section id="trashSection" class="workspace-section" style="display:none">
         <header class="admin-head"><div><h1>Корзина отмен</h1></div></header>
-        <section class="card table-card"><table><thead><tr><th>Дата</th><th>Клиент</th><th>Телефон</th><th>Услуга</th><th>Адрес</th><th>Причина / комментарий</th><th>Статус</th><th></th></tr></thead><tbody id="trashBody"></tbody></table></section>
+        <section class="card table-card"><table><thead><tr><th>Дата</th><th>Клиент</th><th>Компания</th><th>Телефон</th><th>Услуга</th><th>Адрес</th><th>Причина / комментарий</th><th>Статус</th><th></th></tr></thead><tbody id="trashBody"></tbody></table></section>
       </section>
 
       <section id="historySection" class="workspace-section" style="display:none">
@@ -362,8 +375,8 @@
           <div class="sms-queue-toolbar">
             <input id="smsQueueSearch" type="search" placeholder="Поиск: клиент, телефон, ID SIGMA, компания, текст, статус..." />
             <select id="smsQueueStatus"><option value="">Все статусы</option><option value="Запланировано">Запланировано</option><option value="Отправляется">Отправляется</option><option value="Отправлено">Отправлено</option><option value="Ошибка">Ошибка</option><option value="Отменено">Отменено</option><option value="Пропущено">Пропущено</option></select>
-            <input id="smsQueueFrom" type="date" />
-            <input id="smsQueueTo" type="date" />
+            <input id="smsQueueFrom" type="date" title="С даты" />
+            <input id="smsQueueTo" type="date" title="По дату" />
           </div>
           <div class="table-card sms-queue-table"><table><thead><tr><th>Дата / время</th><th>Клиент</th><th>Телефон</th><th>Сообщение</th><th>ID / доставка</th><th>Статус</th><th>Действия</th></tr></thead><tbody id="smsQueueBody"><tr><td colspan="7">Очередь ещё не загружена</td></tr></tbody></table></div>
           <p id="smsQueueStatusText" class="muted-text"></p>
@@ -394,6 +407,7 @@
           <p id="myPayrollMessage" class="muted-text" role="status" aria-live="polite"></p>
         </section>
         <form id="payoutForm" class="card personal-payroll-payout" hidden>
+          <button id="mobilePayoutToggle" class="crm-mobile-only crm-payout-toggle" type="button" aria-expanded="false">+ Добавить выплату</button>
           <h2>Добавить выплату</h2>
           <p class="muted-text">Укажите дату и сумму выплаты сотруднику.</p>
           <div class="personal-payroll-filters">
@@ -471,6 +485,7 @@
         <div>
           <h2 id="dialogTitle">Заявка</h2>
           <div class="dialog-title-actions">
+            <button class="crm-mobile-only crm-request-more" id="mobileRequestMore" type="button" aria-expanded="false">Ещё действия</button>
             <button id="copyRequestTopBtn" type="button" class="ghost-small">Скопировать заявку</button>
             <button id="editRequestTopBtn" type="button" class="ghost-small">Редактировать заявку</button>
             <button id="editClientTopBtn" type="button" class="ghost-small">Редактировать карточку клиента</button>
@@ -666,9 +681,9 @@
   </dialog>
 
   <script src="assets/ekb-streets.js?v=20260902-client-suggest-fix-v1"></script>
-  <script src="assets/file-viewer.js?v=20261225-v9"></script>
-  <script src="assets/admin.js?v=20261225-v9"></script>
-  <script src="assets/pwa.js?v=20261225-v9"></script>
-  <script src="assets/calendar-push.js?v=20261225-v9"></script>
+  <script src="assets/file-viewer.js?v=20261225-v10"></script>
+  <script src="assets/admin.js?v=20261225-v10"></script>
+  <script src="assets/pwa.js?v=20261225-v10"></script>
+  <script src="assets/calendar-push.js?v=20261225-v10"></script>
 </body>
 </html>
